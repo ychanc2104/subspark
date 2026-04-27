@@ -1,6 +1,6 @@
 # AiQan 專案設計規範書
 
-> 版本：v0.3 | 更新日期：2026-04-16
+> 版本：v0.4 | 更新日期：2026-04-23
 > **核心理念：人與人互動即可訂閱 — 微型勞務 ＆ 情緒經濟平台**
 > 定位：凡是可透過網路進行的人際互動與服務，均可在此訂閱或單次購買。初期以**在台東南亞社群**（移工、新住民、留學生）為首發市場，逐步擴展至全台及東南亞本地。
 > 市場策略：台灣首發 → 擴展至東南亞本地市場
@@ -155,105 +155,218 @@ Email（Supabase 免費）       ← 兜底方案
 
 ## 4. 資料庫 Schema
 
+> **注意：** 以下為實際執行後的 schema（migrations 001–009），是目前 local Docker 環境的 ground truth。
+> 設計初稿中的 `contents`、`pending_creators` 表已於 migration 008 移除；
+> 欄位（如 `tiktok_url`、`ig_url`、`platform`、`video_id`）亦已清除。
+
+### 表一覽
+
+| 表名 | 用途 |
+|:-----|:-----|
+| `creators` | 創作者帳號與展示資料 |
+| `subscription_plans` | 每位創作者的訂閱方案定義 |
+| `creator_posts` | 創作者原生文章（不含外部嵌入影片） |
+| `user_profiles` | 一般用戶帳號，可關聯 Supabase Auth |
+| `conversations` | 用戶↔創作者 1:1 聊天室 |
+| `messages` | 聊天訊息，含打賞金額與已讀狀態 |
+| `notifications` | 站內通知（按讚、訂閱、打賞、付款等） |
+| `subscriptions` | 用戶與創作者的訂閱關係 |
+| `payment_requests` | 綠界 (ECPay) 付款單，記錄從建立到完成 |
+| `user_likes` | 按讚互動，觸發器同步 `creator_posts.like_count` |
+| `user_saves` | 收藏互動，觸發器同步 `creator_posts.save_count` |
+| `phone_otp_challenges` | 手機 OTP 驗證碼，含到期時間與消耗狀態 |
+
+---
+
+### 完整 DDL
+
 ```sql
--- 啟用 UUID 擴充
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
--- 創作者（合作夥伴）
+-- ─── 創作者 ────────────────────────────────────────────────────────────────
 CREATE TABLE creators (
-  id          UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-  handle      TEXT UNIQUE NOT NULL,           -- @username
-  display_name TEXT NOT NULL,
-  bio         TEXT,
-  avatar_url  TEXT,
-  tiktok_url  TEXT,
-  ig_url      TEXT,
-  is_active   BOOLEAN DEFAULT true,
-  tier        TEXT DEFAULT 'standard',        -- 'standard', 'premium'
-  created_at  TIMESTAMPTZ DEFAULT NOW()
+    id           UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    handle       TEXT NOT NULL UNIQUE,
+    display_name TEXT NOT NULL,
+    bio          TEXT,
+    avatar_url   TEXT,
+    avatar_color TEXT,
+    banner_url   TEXT,
+    banner_color TEXT,
+    like_count   BIGINT NOT NULL DEFAULT 0,
+    is_active    BOOLEAN NOT NULL DEFAULT true,
+    tier         TEXT NOT NULL DEFAULT 'standard',  -- 'standard' | 'premium'
+    country_code TEXT,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 內容索引（只存 metadata，不存影片）
-CREATE TABLE contents (
-  id              UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-  creator_id      UUID REFERENCES creators(id) ON DELETE CASCADE,
-  platform        TEXT NOT NULL,              -- 'tiktok', 'ig', 'manual'
-  external_id     TEXT UNIQUE,               -- TikTok video_id
-  external_url    TEXT NOT NULL,             -- 原始連結
-  thumbnail_url   TEXT,
-  original_desc   TEXT,                      -- 原文描述
-  translations    JSONB DEFAULT '{}',        -- {"th": "...", "vi": "...", "id": "..."}
-  is_premium      BOOLEAN DEFAULT false,     -- 付費牆
-  is_visible      BOOLEAN DEFAULT true,
-  published_at    TIMESTAMPTZ,
-  created_at      TIMESTAMPTZ DEFAULT NOW()
-);
-CREATE INDEX idx_contents_creator ON contents(creator_id);
-CREATE INDEX idx_contents_published ON contents(published_at DESC);
-
--- 使用者（由 Supabase Auth 管理，此表擴充資料）
-CREATE TABLE user_profiles (
-  id              UUID REFERENCES auth.users(id) PRIMARY KEY,
-  display_name    TEXT,
-  phone           TEXT,                       -- 台灣門號 +886
-  origin_country  TEXT,                       -- 母國：'VN', 'ID', 'TH', 'PH', 'MY'
-  preferred_lang  TEXT DEFAULT 'zh-TW',       -- 預設繁中，可切換母語
-  line_notify_token TEXT,                     -- LINE Notify 綁定 token（通知用）
-  is_verified_age BOOLEAN DEFAULT false,      -- 18+ 確認
-  created_at      TIMESTAMPTZ DEFAULT NOW()
-);
-
--- 訂閱方案
+-- ─── 訂閱方案 ──────────────────────────────────────────────────────────────
 CREATE TABLE subscription_plans (
-  id          UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-  creator_id  UUID REFERENCES creators(id),
-  name        TEXT NOT NULL,
-  price       NUMERIC NOT NULL,
-  currency    TEXT NOT NULL DEFAULT 'TWD',    -- 台灣市場首發用 TWD，後期擴充 VND/IDR/THB
-  duration_days INT DEFAULT 30,
-  is_active   BOOLEAN DEFAULT true
+    id         UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    creator_id UUID NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
+    slug       TEXT NOT NULL,
+    name       TEXT NOT NULL,
+    price      INT  NOT NULL,           -- 月費，TWD；0 = 免費
+    currency   TEXT NOT NULL DEFAULT 'TWD',
+    perks      TEXT[] NOT NULL DEFAULT '{}',
+    sort_order INT  NOT NULL DEFAULT 0,
+    is_active  BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (creator_id, slug)
 );
 
--- 使用者訂閱狀態
+-- ─── 創作者文章（原生內容，不含嵌入影片）──────────────────────────────────
+CREATE TABLE creator_posts (
+    id               UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    creator_id       UUID NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
+    title            TEXT,
+    body             TEXT NOT NULL,
+    audience         TEXT NOT NULL DEFAULT 'public'
+                     CHECK (audience IN ('public','follow','subscribers','premium','private')),
+    copyright        TEXT NOT NULL DEFAULT 'original',
+    like_count       INT  NOT NULL DEFAULT 0,
+    save_count       INT  NOT NULL DEFAULT 0,
+    tip_count        INT  NOT NULL DEFAULT 0,
+    view_count_label TEXT,
+    published_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    scheduled_at     TIMESTAMPTZ,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ─── 用戶帳號 ──────────────────────────────────────────────────────────────
+-- 獨立建表，不直接繼承 auth.users；透過 supabase_user_id 關聯 Supabase Auth。
+CREATE TABLE user_profiles (
+    id                UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    handle            TEXT UNIQUE NOT NULL,
+    nickname          TEXT NOT NULL,
+    nationality       TEXT,
+    avatar_url        TEXT,
+    banner_url        TEXT,
+    bio               TEXT NOT NULL DEFAULT '',
+    is_creator        BOOLEAN NOT NULL DEFAULT false,
+    creator_id        UUID REFERENCES creators(id) ON DELETE SET NULL,
+    -- Auth (migration 007)
+    supabase_user_id  UUID UNIQUE,
+    email             TEXT UNIQUE,
+    phone             TEXT UNIQUE,
+    phone_verified    BOOLEAN NOT NULL DEFAULT false,
+    oauth_provider    TEXT,   -- 'google' | 'instagram' | 'tiktok' | 'email' | 'phone'
+    oauth_provider_id TEXT,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ─── 聊天室 ────────────────────────────────────────────────────────────────
+CREATE TABLE conversations (
+    id                     UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id                UUID NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+    participant_creator_id UUID NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
+    is_priority            BOOLEAN NOT NULL DEFAULT false,
+    last_message_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_at             TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (user_id, participant_creator_id)
+);
+
+-- ─── 訊息 ──────────────────────────────────────────────────────────────────
+CREATE TABLE messages (
+    id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    conversation_id UUID NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    sender_type     TEXT NOT NULL CHECK (sender_type IN ('user','creator','system')),
+    body            TEXT NOT NULL,
+    tip_amount      INT,          -- NT$ 打賞金額，NULL 表示非打賞訊息
+    is_read         BOOLEAN NOT NULL DEFAULT false,
+    sent_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ─── 通知 ──────────────────────────────────────────────────────────────────
+CREATE TABLE notifications (
+    id         UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id    UUID NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+    type       TEXT NOT NULL CHECK (type IN ('like','comment','subscribe','tip','payment','new_post')),
+    actor_name TEXT NOT NULL,
+    body       TEXT NOT NULL,
+    link_to    TEXT,
+    is_read    BOOLEAN NOT NULL DEFAULT false,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ─── 訂閱關係 ──────────────────────────────────────────────────────────────
 CREATE TABLE subscriptions (
-  id          UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-  user_id     UUID REFERENCES auth.users(id),
-  creator_id  UUID REFERENCES creators(id),
-  plan_id     UUID REFERENCES subscription_plans(id),
-  status      TEXT DEFAULT 'inactive',       -- 'active', 'inactive', 'expired'
-  expires_at  TIMESTAMPTZ,
-  created_at  TIMESTAMPTZ DEFAULT NOW(),
-  UNIQUE(user_id, creator_id)
+    id         UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id    UUID NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+    creator_id UUID NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
+    plan_id    UUID REFERENCES subscription_plans(id) ON DELETE SET NULL,
+    status     TEXT NOT NULL DEFAULT 'active'
+               CHECK (status IN ('pending','active','expired','cancelled')),
+    expires_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (user_id, creator_id)
 );
-CREATE INDEX idx_subs_user ON subscriptions(user_id);
 
--- 付款訂單（支援人工截圖 & 永豐虛擬帳號兩種模式）
+-- ─── 付款單（綠界 ECPay） ──────────────────────────────────────────────────
 CREATE TABLE payment_requests (
-  id              UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-  user_id         UUID REFERENCES auth.users(id),
-  plan_id         UUID REFERENCES subscription_plans(id),
-  amount          NUMERIC NOT NULL,
-  currency        TEXT NOT NULL DEFAULT 'TWD',
-  payment_method  TEXT DEFAULT 'manual',     -- 'manual'（截圖）| 'sinopac_va'（虛擬帳號）
-
-  -- 人工截圖模式
-  receipt_url     TEXT,                      -- Supabase Storage 路徑
-
-  -- 永豐虛擬帳號模式
-  virtual_account TEXT,                      -- 永豐配發的虛擬帳號
-  va_expires_at   TIMESTAMPTZ,               -- 虛擬帳號到期時間
-  sinopac_txn_id  TEXT,                      -- 永豐回傳的交易序號
-
-  status          TEXT DEFAULT 'pending',    -- 'pending', 'verified', 'rejected', 'expired'
-  admin_note      TEXT,
-  reviewed_by     UUID REFERENCES auth.users(id),  -- NULL 表示系統自動核銷
-  reviewed_at     TIMESTAMPTZ,
-  notified        BOOLEAN DEFAULT false,     -- LINE Notify 是否已推播
-  created_at      TIMESTAMPTZ DEFAULT NOW()
+    id                    UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id               UUID NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+    creator_id            UUID NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
+    plan_id               UUID NOT NULL REFERENCES subscription_plans(id) ON DELETE CASCADE,
+    provider              TEXT NOT NULL DEFAULT 'ecpay'
+                          CHECK (provider IN ('ecpay','sinopac','line_pay','manual')),
+    merchant_trade_no     TEXT NOT NULL UNIQUE,  -- ECPay MerchantTradeNo（≤20 字元）
+    amount                INT NOT NULL,
+    currency              TEXT NOT NULL DEFAULT 'TWD',
+    status                TEXT NOT NULL DEFAULT 'pending'
+                          CHECK (status IN ('pending','paid','failed','cancelled','expired')),
+    provider_payment_type TEXT,    -- ECPay 回傳的付款方式
+    provider_trade_no     TEXT,    -- ECPay 交易序號
+    raw_callback          JSONB,   -- ECPay Webhook 原始參數
+    verified_at           TIMESTAMPTZ,
+    created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX idx_payments_status ON payment_requests(status);
-CREATE INDEX idx_payments_user ON payment_requests(user_id);
-CREATE INDEX idx_payments_va ON payment_requests(virtual_account) WHERE virtual_account IS NOT NULL;
+
+-- ─── 按讚 ──────────────────────────────────────────────────────────────────
+-- 觸發器自動同步 creator_posts.like_count
+CREATE TABLE user_likes (
+    user_id    UUID NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+    post_id    UUID NOT NULL REFERENCES creator_posts(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, post_id)
+);
+
+-- ─── 收藏 ──────────────────────────────────────────────────────────────────
+-- 觸發器自動同步 creator_posts.save_count
+CREATE TABLE user_saves (
+    user_id    UUID NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+    post_id    UUID NOT NULL REFERENCES creator_posts(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, post_id)
+);
+
+-- ─── 手機 OTP 驗證 ─────────────────────────────────────────────────────────
+CREATE TABLE phone_otp_challenges (
+    id         UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    phone      TEXT NOT NULL,
+    code       TEXT NOT NULL,     -- 開發期明文；正式環境應 hash
+    attempts   INT  NOT NULL DEFAULT 0,
+    purpose    TEXT NOT NULL DEFAULT 'creator_verify'
+               CHECK (purpose IN ('creator_verify','login','update_phone')),
+    consumed   BOOLEAN NOT NULL DEFAULT false,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+```
+
+### 跨表關聯圖（簡化）
+
+```
+user_profiles ──┬── conversations ── messages
+                ├── subscriptions  ── subscription_plans ── creators
+                ├── payment_requests ── subscription_plans
+                ├── user_likes  ──┐
+                ├── user_saves  ──┴── creator_posts ── creators
+                └── notifications
+
+creators ── subscription_plans
+         ── creator_posts
+         ── conversations
 ```
 
 ---
@@ -942,3 +1055,317 @@ APScheduler（內嵌）     →     Celery + Upstash Redis    →   AWS SQS / Ka
 - 達到 500 付費訂閱用戶 → 升級 Supabase Pro
 - 台灣流量穩定 → 開設越南/印尼本地語系站點
 - 月收入 > NT$50,000 → 評估超商代碼繳費 API 成本
+
+---
+
+## 10. 即時通話功能設計（視訊 / 語音）
+
+### 架構原則
+
+媒體串流採 **WebRTC P2P**，不經過自有後端，節省頻寬與伺服器資源。
+
+```
+創作者瀏覽器  ──── P2P 媒體串流 ────  用戶瀏覽器
+      │                                    │
+      └──── Agora SDK (信令 + TURN) ────────┘
+                        │
+              後端只負責產生 Agora Token
+              POST /api/v1/calls/token
+```
+
+### 技術選型：Agora.io
+
+| 項目 | 說明 |
+|:-----|:-----|
+| **SDK** | `agora-rtc-sdk-ng`（Web）|
+| **免費額度** | 10,000 分鐘 / 月（1-on-1 通話基本夠用）|
+| **延遲** | 亞洲節點覆蓋佳，適合 SEA 市場 |
+| **後端工作** | 僅需產生 `rtcToken`，~10 行 Python |
+
+### 前端現有 UI（stub，待後端整合）
+
+`app/messages/page.tsx` 已實作：
+
+- **通話設定 Modal（`StartCallModal`）**：創作者點擊視訊／語音按鈕後出現，可選時限（15 / 30 / 60 / 90 分或自訂），確認後送出邀請訊息。
+- **通話視窗（`CallWindow`）**：設定完成後彈出覆蓋式彈窗，包含：
+  - 倒數計時器（時限到自動結束）
+  - 麥克風 / 鏡頭開關按鈕
+  - 結束通話紅色按鈕
+  - `TODO` 標記處為 Agora 串接點
+
+### 後端整合步驟（待實作）
+
+```python
+# routers/calls.py
+@router.post("/calls/token")
+async def generate_call_token(
+    channel: str,
+    uid: int,
+    role: int,  # 1=publisher, 2=subscriber
+    expire_seconds: int,
+    current_user: User = Depends(get_current_user),
+):
+    # Agora RtcTokenBuilder.buildTokenWithUid(...)
+    return {"token": rtc_token, "channel": channel, "uid": uid}
+```
+
+前端 `handleStartCall()` 中已留有 `TODO` 註解，屆時替換為：
+1. `POST /api/v1/calls/token` 取得 token
+2. `AgoraRTC.createClient()` 初始化
+3. `client.join(appId, channel, token, uid)` 進入頻道
+4. 發布本地音視訊軌道
+
+### 通話中聊天（彈窗內）
+
+`CallWindow` 下方有獨立輸入列，通話期間可傳文字訊息與上傳檔案，訊息同步顯示在對話紀錄中。
+
+**到期規則：**
+- 計時器歸零 → `expired = true` → 輸入列 `disabled`，無法再傳送
+- 歷史訊息（含通話期間的）永久可讀取
+- 前端以 `elapsed >= limitSeconds` 控制；後端以 `call_sessions.expired_at` 為 source of truth
+
+### DB Schema 改動（需新增）
+
+```sql
+-- 新增通話 session 表
+CREATE TABLE call_sessions (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  conversation_id UUID NOT NULL REFERENCES conversations(id),
+  initiator_id    UUID NOT NULL REFERENCES users(id),
+  call_type       TEXT NOT NULL CHECK (call_type IN ('video', 'voice')),
+  limit_minutes   INTEGER NOT NULL,
+  started_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ended_at        TIMESTAMPTZ,           -- 主動結束時填入
+  expired_at      TIMESTAMPTZ NOT NULL   -- = started_at + limit_minutes * interval '1 min'
+);
+
+-- messages 表加欄位，關聯通話 session
+ALTER TABLE messages
+  ADD COLUMN call_session_id UUID REFERENCES call_sessions(id) ON DELETE SET NULL,
+  ADD COLUMN is_call_message BOOLEAN NOT NULL DEFAULT FALSE;
+```
+
+`is_call_message = TRUE` 的訊息可在前端以不同樣式呈現（如淺色背景標示「通話中」）。
+
+### 權限規則
+
+- **只有創作者**可發起通話（`userProfile.isCreator` 判斷）
+- 非創作者不顯示視訊 / 語音按鈕
+- 通話視窗為 `position: fixed` 浮動彈窗，不影響訊息頁其他操作
+- 通話到期後輸入列自動停用，但歷史內容保留可讀
+
+---
+
+## 14. 同步發文到 Instagram / TikTok（規劃）
+
+### 目標
+創作者在 AiQan 發布 native post 時，可勾選「同步發布到 IG / TikTok」，後端非同步轉發到創作者自己已授權的帳號，失敗不影響 AiQan 本站發布。定位為**創作者導流工具**，而非爬蟲／抓取他人內容。
+
+> 本功能會觸及各平台的 Content Publishing 審核流程（IG 需 Meta App Review、TikTok 需 Content Posting API 審核），**不是開完帳號就能用**，評估期 1–4 週。建議列為 Phase 2 後的功能。
+
+---
+
+### 14.1 內容相容性矩陣
+
+| AiQan 原貼文類型 | → Instagram | → TikTok | 處理方式 |
+|:---|:---|:---|:---|
+| 純文字（title + body） | ⚠️ 需轉圖片 | ❌ 不支援 | 後端產生「語錄卡」圖片（title 當標題、body 截斷），僅 IG 可發 |
+| 單張圖 + 文字 | ✅ IG Feed Image | ❌ 不支援 | 直接上傳 |
+| 多張圖（≤10） | ✅ IG Carousel | ❌ 不支援 | 直接上傳 |
+| 短影片（≤60s） | ✅ IG Reels | ✅ TikTok Video | 雙平台同步 |
+| 長影片 | ⚠️ IG 60s 上限 | ✅ TikTok（最長 10 分鐘） | IG 需切片或跳過 |
+
+TikTok 必須有影片；IG 則「至少要有圖」。**純文字貼文只能同步到 IG**（經圖片化處理）。
+
+---
+
+### 14.2 授權流程（OAuth）
+
+```
+創作者後台 → [綁定 Instagram] → OAuth redirect → Meta 授權頁
+   → 回跳 /api/v1/auth/oauth/instagram/callback?code=...
+   → 後端以 code 換 long-lived access_token（60 天）
+   → 存進 creator_social_accounts 表
+   → 背景任務到期前自動 refresh（IG 支援 refresh_long_lived_token）
+
+TikTok 同理，OAuth 後換 access_token (24h) + refresh_token (365d)
+```
+
+**審核需求：**
+
+| 平台 | 必要條件 | 審核時程 |
+|:---|:---|:---|
+| **Instagram** | Meta Developer Account + Business 驗證 + App Review（`instagram_business_content_publish`）+ IG 帳號必須是 **Business / Creator**（個人帳號不行）+ 需綁 Facebook Page | 2–4 週 |
+| **TikTok** | TikTok for Developers App + Login Kit + Content Posting API → 申請 **`video.publish`** scope（Direct Post） | 1–2 週（沙箱期間可先測自己帳號） |
+
+Sandbox 限制：未過審時只能發到「自己」的帳號，無法給其他創作者使用。
+
+---
+
+### 14.3 資料庫 Schema（預留，待實作）
+
+```sql
+-- 創作者的第三方社群帳號綁定
+CREATE TABLE creator_social_accounts (
+    id                  UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    creator_id          UUID NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
+    provider            TEXT NOT NULL CHECK (provider IN ('instagram','tiktok')),
+    provider_user_id    TEXT NOT NULL,        -- IG: ig_user_id / TikTok: open_id
+    provider_username   TEXT,
+    access_token        TEXT NOT NULL,        -- 建議以 pgcrypto 加密；或放 Supabase Vault
+    refresh_token       TEXT,
+    token_expires_at    TIMESTAMPTZ,
+    scopes              TEXT[] NOT NULL DEFAULT '{}',
+    is_active           BOOLEAN NOT NULL DEFAULT true,
+    connected_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (creator_id, provider)
+);
+
+-- 每篇 AiQan 貼文要同步到哪些平台、各自的狀態
+CREATE TABLE cross_post_jobs (
+    id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    post_id         UUID NOT NULL REFERENCES creator_posts(id) ON DELETE CASCADE,
+    provider        TEXT NOT NULL CHECK (provider IN ('instagram','tiktok')),
+    status          TEXT NOT NULL DEFAULT 'pending'
+                    CHECK (status IN ('pending','running','success','failed','skipped')),
+    -- 成功時填入
+    external_post_id TEXT,
+    external_url     TEXT,
+    -- 失敗時填入
+    error_code      TEXT,
+    error_message   TEXT,
+    attempts        INT  NOT NULL DEFAULT 0,
+    next_attempt_at TIMESTAMPTZ,
+    completed_at    TIMESTAMPTZ,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_cross_jobs_status ON cross_post_jobs(status) WHERE status IN ('pending','running');
+CREATE INDEX idx_cross_jobs_post   ON cross_post_jobs(post_id);
+```
+
+---
+
+### 14.4 API 端點（預留）
+
+```
+/api/v1/auth/oauth
+  /instagram/start          GET   回傳授權 URL（state 存 Redis，5 分鐘 TTL）
+  /instagram/callback       GET   處理 code → 存 access_token
+  /tiktok/start             GET
+  /tiktok/callback          GET
+
+/api/v1/creator/social
+  /                         GET   目前綁定的第三方帳號清單
+  /{provider}               DELETE 解除綁定（撤銷 token + 軟刪）
+
+/api/v1/posts
+  /                         POST  原端點擴充 body：
+                                  {
+                                    title, body, audience, ...,
+                                    cross_post_to: ["instagram","tiktok"],
+                                    cross_post_media_url?: "https://..."  // 影片或圖片 URL
+                                  }
+                                  → 立即建立 creator_posts 列 + cross_post_jobs 列（status=pending）
+  /{id}/cross-post          POST  手動補發（重跑失敗 job）
+  /{id}/cross-post-status   GET   回傳該貼文的 cross_post_jobs 狀態
+
+/api/v1/webhooks
+  /instagram                POST  Meta 的 deauth webhook（用戶撤銷授權時清空 token）
+  /tiktok                   POST  同上
+```
+
+---
+
+### 14.5 流程
+
+```
+創作者按「發文」並勾選「同步到 IG + TikTok」
+   │
+   ▼
+ POST /api/v1/posts
+   ├─ creator_posts 立即寫入（本站貼文立刻顯示）
+   └─ cross_post_jobs × N（pending）
+   │
+   ▼
+ APScheduler / 背景 worker（每 10 秒掃一次 pending jobs）
+   │
+   ├─ Instagram 流程
+   │    1. 取 creator_social_accounts.access_token
+   │    2. POST /{ig-user-id}/media       ← upload container
+   │    3. POST /{ig-user-id}/media_publish ← publish
+   │    4. 成功 → cross_post_jobs.status='success', external_post_id=...
+   │
+   └─ TikTok 流程
+        1. POST /v2/post/publish/inbox/video/init/
+        2. PUT 影片 binary
+        3. 輪詢 /v2/post/publish/status/fetch/ 直到 publish_status='PUBLISH_COMPLETE'
+        4. 成功 → external_url='https://www.tiktok.com/@{handle}/video/{id}'
+   │
+   ▼
+ 失敗 → 指數退避重試（1分、5分、30分、2小時，最多 4 次）
+       → 超過後標 status='failed'，前端通知欄顯示錯誤原因
+```
+
+**Redis 分散鎖**：每個 `(creator_id, provider)` 同時只能跑一個 job，避免重複上傳。
+
+---
+
+### 14.6 前端 UX
+
+**發文頁面新增：**
+
+```
+┌─────────────────────────────────────┐
+│  同步到其他平台                     │
+│                                     │
+│  ☑ Instagram    （已綁定 @mindtita） │
+│  ☐ TikTok       ⚠️ 尚未綁定 [去綁定] │
+│                                     │
+│  ℹ 純文字貼文會自動轉成語錄圖發到 IG │
+└─────────────────────────────────────┘
+```
+
+**貼文詳情頁新增：**
+
+```
+同步狀態：
+  📸 Instagram  ✅ 已發布  查看原貼文 ↗
+  🎵 TikTok     ❌ 失敗（影片檔太大） 重試
+```
+
+**個人設定頁新增：**
+
+```
+┌─────────────────────────────────────┐
+│  已連結帳號                         │
+│                                     │
+│  📸 Instagram  @mindtita   [解除綁定] │
+│  🎵 TikTok     未連結      [連結]     │
+└─────────────────────────────────────┘
+```
+
+---
+
+### 14.7 風險與限制
+
+| 風險 | 緩解 |
+|:-----|:-----|
+| IG / TikTok 變更 API 或拒審 | 同步失敗不擋本站發文；UI 顯示 degraded 狀態 |
+| Access token 過期 | 背景任務到期前 7 天自動 refresh；refresh 失敗則標 `is_active=false` 並發通知 |
+| 影片檔太大 / 格式不支援 | 上傳前以 ffmpeg 驗證（dims / codec / size）；超標時 `status='skipped'` + 原因回傳 |
+| API rate limit | 單創作者單平台同時最多 1 個 in-flight；全域 queue 限 10 QPS |
+| 純文字轉圖品質 | 用 Satori / Pillow 生成語錄圖，保留原文 latin + 中文字體；若 body > 200 字只截前兩段 |
+| 用戶撤銷授權 | IG / TikTok 的 deauth webhook 觸發 → 清空 token + 標記帳號失效 |
+
+---
+
+### 14.8 Phase 規劃
+
+| 階段 | 功能 | 備註 |
+|:---|:---|:---|
+| **Phase 2 後（可選）** | OAuth 綁定流程 + UI（僅綁定，不實際發文） | 先走完 IG / TikTok 開發者帳號申請與審核 |
+| **Phase 3** | 影片內容單向同步（AiQan → IG Reels + TikTok） | 最有價值的起點：創作者只上傳一次 |
+| **Phase 3.5** | 純文字轉語錄圖 → IG Feed | 提升純知識型創作者的觸及 |
+| **Phase 4** | 雙向監控（external_url 被刪除時回報本站） | 需 IG Insights API + TikTok webhooks |
+
+**不做的方向：** 反向抓取（從 IG/TikTok 抓回 AiQan）——違反原 ToS 且已於本專案明確排除爬蟲路線。

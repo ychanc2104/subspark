@@ -15,7 +15,7 @@ services:
       test: ["CMD-SHELL", "pg_isready -U aiqan -d aiqan"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   redis:
     image: redis:7-alpine
@@ -28,7 +28,34 @@ services:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aiqan_api
+    environment:
+      DATABASE_URL: postgresql://aiqan:aiqan_local@postgres:5432/aiqan
+      REDIS_URL: redis://redis:6379/0
+      ADMIN_SECRET: dev_secret_change_me
+      DEV_USER_ID: 00000000-0000-0000-0000-000000000001
+      ALLOWED_ORIGINS: "*"
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount source for hot reload during local dev.
+      - ./app:/app/app:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      uvicorn app.main:app
+        --host 0.0.0.0
+        --port 8000
+        --reload
 
 volumes:
   postgres_data:

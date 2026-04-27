@@ -5,7 +5,7 @@
 export type FeedFilter = 'all' | 'liked' | 'saved' | 'subscribed'
 
 // ─── Post Visibility (matches 4-option radio in /post/new) ────────────────────
-export type ViewerAudience = 'public' | 'subscribers' | 'premium' | 'private'
+export type ViewerAudience = 'public' | 'follow' | 'subscribers' | 'premium' | 'private'
 
 // ─── Copyright ────────────────────────────────────────────────────────────────
 export type CopyrightSetting = 'original' | 'cc-by' | 'cc-by-nc' | 'all-rights-reserved'
@@ -38,6 +38,44 @@ export interface CreatorProfile {
   postCount: number
   likeCount: number
   plans: SubscriptionPlan[]
+  /** Whether the current viewer is subscribed to this creator */
+  isSubscribed?: boolean
+  /** The plan slug the viewer is subscribed to, if any */
+  myPlanSlug?: string | null
+}
+
+export interface Subscription {
+  id: string
+  creatorId: string
+  creatorHandle: string
+  creatorName: string
+  avatarColor: string | null
+  planId: string | null
+  planName: string | null
+  planPrice: number | null
+  status: 'pending' | 'active' | 'expired' | 'cancelled'
+  expiresAt: string | null
+  createdAt: string
+}
+
+export interface PaymentSession {
+  paymentId: string
+  merchantTradeNo: string
+  actionUrl: string
+  params: Record<string, string>
+}
+
+export interface PaymentStatus {
+  id: string
+  status: 'pending' | 'paid' | 'failed' | 'cancelled' | 'expired'
+  amount: number
+  currency: string
+  merchantTradeNo: string
+  provider: string
+  providerPaymentType: string | null
+  providerTradeNo: string | null
+  verifiedAt: string | null
+  createdAt: string
 }
 
 // ─── Creator Posts ────────────────────────────────────────────────────────────
@@ -45,15 +83,14 @@ export interface CreatorProfile {
 export interface CreatorPost {
   id: string
   creatorId: string
-  platform: 'tiktok' | 'youtube' | 'instagram' | 'native'
-  videoId?: string
-  originalUrl?: string
   title?: string
   body: string
   audience: ViewerAudience
   likes: number
   saves: number
   tips: number
+  isLiked?: boolean
+  isSaved?: boolean
   viewCount: string
   publishedAt: string
 }
@@ -67,6 +104,8 @@ export interface Message {
   sentAt: string
   /** NT$ tip amount, present when this is a tip message */
   tip?: number
+  /** For messages I sent: true once the other side has read it. */
+  isRead?: boolean
 }
 
 export interface Conversation {
@@ -107,3 +146,68 @@ export interface AppNotification {
   createdAt: string
   linkTo?: string
 }
+
+// ─── Creator Portal (studio/settings/withdraw) ───────────────────────────────
+export interface CreatorPayoutAccount {
+  id: string
+  bankCode: string
+  bankAccountMasked: string
+  accountName: string | null
+  isActive: boolean
+  createdAt: string
+}
+
+export interface CreatorPortalSettings {
+  monthlyPrice: number
+  singleUnlockPrice: number
+  allowNonSubscriberComment: boolean
+  watermarkEnabled: boolean
+  payoutAccount: CreatorPayoutAccount | null
+  updatedAt: string
+}
+
+export interface CreatorStudioPostPerformance {
+  postId: string
+  title: string
+  publishedAt: string
+  engagementLabel: string
+}
+
+export interface CreatorStudioSummary {
+  monthlyRevenue: number
+  monthlyRevenueDeltaPct: number
+  activeSubscribers: number
+  activeSubscribersDeltaPct: number
+  messageEngagementRate: number
+  messageEngagementRateDeltaPct: number
+  weeklyTipTotal: number
+  weeklyTipTotalDeltaPct: number
+  recentPosts: CreatorStudioPostPerformance[]
+  reminders: string[]
+  withdrawableBalance: number
+  processingWithdrawal: number
+  minimumWithdrawal: number
+}
+
+export interface CreatorWithdrawalSummary {
+  withdrawableBalance: number
+  processingWithdrawal: number
+  minimumWithdrawal: number
+  payoutAccounts: CreatorPayoutAccount[]
+}
+
+export interface CreatorWithdrawal {
+  id: string
+  requestNo: string
+  amount: number
+  fee: number
+  netAmount: number
+  status: 'pending' | 'processing' | 'approved' | 'paid' | 'rejected' | 'cancelled'
+  note: string | null
+  bankCode: string
+  bankAccountMasked: string
+  createdAt: string
+  reviewedAt: string | null
+  paidAt: string | null
+}
+

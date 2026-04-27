@@ -60,3 +60,13 @@ The CSP `frame-src` in `app/layout.tsx` explicitly allows TikTok, YouTube, and I
 ### Planned Backend (not yet implemented)
 
 See `design.md` for the full spec. Key stack: FastAPI, Supabase (Postgres + Auth, Japan region), Upstash Redis, Google Translate API, LINE Notify, APScheduler for scraping. Deployment target: Koyeb free tier.
+
+### Real-time Calls (video / voice)
+
+Frontend stub exists in `app/messages/page.tsx`. Creators see phone + video camera icon buttons in the chat header. Flow:
+1. Click icon → `StartCallModal` (set time limit: 15/30/60/90 min or custom)
+2. Confirm → sends invitation message + opens `CallWindow` floating popup
+3. `CallWindow` shows countdown timer, mic/camera toggles, end-call button
+4. Timer expiry or end-call button → sends "通話已結束" message, closes popup
+
+All `TODO` comments in `handleStartCall()` and `CallWindow` mark where Agora SDK integration goes. Backend only needs `POST /api/v1/calls/token` (Agora RtcTokenBuilder). See `design.md §10` for full spec.

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AiQan - 貼文編輯器</title>
+<!-- Google Fonts: Be Vietnam Pro -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-container": "#003b26",
+                    "primary-fixed": "#ffdad8",
+                    "on-surface-variant": "#584140",
+                    "error": "#ba1a1a",
+                    "background": "#f8f9fb",
+                    "on-tertiary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "surface-container-lowest": "#ffffff",
+                    "outline-variant": "#e0bfbd",
+                    "secondary-container": "#95f2f4",
+                    "secondary": "#00696b",
+                    "surface-container-low": "#f3f4f6",
+                    "on-secondary": "#ffffff",
+                    "tertiary-fixed-dim": "#52dea2",
+                    "surface-container-high": "#e7e8ea",
+                    "surface": "#f8f9fb",
+                    "on-secondary-container": "#007072",
+                    "secondary-fixed": "#95f2f4",
+                    "primary": "#ae2f34",
+                    "on-error-container": "#93000a",
+                    "surface-tint": "#ae2f34",
+                    "outline": "#8c706f",
+                    "on-secondary-fixed": "#002020",
+                    "on-primary-fixed": "#410006",
+                    "tertiary-container": "#00b179",
+                    "on-secondary-fixed-variant": "#004f51",
+                    "inverse-surface": "#2e3132",
+                    "on-primary-fixed-variant": "#8c1520",
+                    "secondary-fixed-dim": "#78d5d7",
+                    "on-primary": "#ffffff",
+                    "primary-fixed-dim": "#ffb3b0",
+                    "on-primary-container": "#6d0010",
+                    "tertiary-fixed": "#72fbbc",
+                    "primary-container": "#ff6b6b",
+                    "error-container": "#ffdad6",
+                    "on-tertiary-fixed": "#002113",
+                    "on-tertiary-fixed-variant": "#005236",
+                    "surface-variant": "#e1e2e4",
+                    "inverse-on-surface": "#f0f1f3",
+                    "surface-dim": "#d9dadc",
+                    "surface-container": "#edeef0",
+                    "on-background": "#191c1e",
+                    "surface-bright": "#f8f9fb",
+                    "surface-container-highest": "#e1e2e4",
+                    "on-surface": "#191c1e",
+                    "tertiary": "#006c48",
+                    "inverse-primary": "#ffb3b0"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": [
+                            "Be Vietnam Pro"
+                    ],
+                    "body": [
+                            "Be Vietnam Pro"
+                    ],
+                    "label": [
+                            "Be Vietnam Pro"
+                    ]
+            }
+          },
+        },
+      }
+    </script>
+<style type="text/tailwindcss">
+        @layer utilities {
+            .material-symbols-outlined {
+                font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            }
+        }
+        /* Custom Scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #e0bfbd;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary-container selection:text-on-secondary-container">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-2xl shadow-[0_24px_40px_-15px_rgba(25,28,30,0.08)] flex justify-between items-center px-8 py-4">
+<div class="text-2xl font-black tracking-tighter text-primary font-headline select-none">
+            AiQan
+        </div>
+<div class="flex items-center gap-5">
+<button class="p-2 text-on-surface-variant hover:text-primary transition-all duration-300 active:scale-95 flex items-center justify-center rounded-full hover:bg-surface-container-lowest">
+<span class="material-symbols-outlined">home</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-all duration-300 active:scale-95 flex items-center justify-center rounded-full hover:bg-surface-container-lowest">
+<span class="material-symbols-outlined">mail</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-all duration-300 active:scale-95 flex items-center justify-center rounded-full hover:bg-surface-container-lowest relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full"></span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-all duration-300 active:scale-95 flex items-center justify-center rounded-full hover:bg-surface-container-lowest">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-all duration-300 active:scale-95 flex items-center justify-center rounded-full hover:bg-surface-container-lowest">
+<span class="material-symbols-outlined">language</span>
+</button>
+<div class="ml-4 pl-4 border-l border-outline-variant/30">
+<img alt="User Profile Avatar" class="w-10 h-10 rounded-full object-cover shadow-sm cursor-pointer hover:ring-2 ring-outline-variant/50 transition-all" data-alt="Close up portrait of an elegant young woman with natural makeup in soft diffused studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAFAwMEPPl10Op2V-3UQfXRFxtdSnMqLsFbElGwDO-hvlM2XahMBrhUoMJIY2YCNyOAee-NFIdyKGtx7R6CqnKRrfgRvkdtI_JwVsN5tXYEg-NjN9xywqFXd_QQ-EavN3A4MlgJhKsxq6ExZjLWQvcX5-dFxJK2Jg8hbT9BzrXboRNUd5i7BVX1qSLTZUTE_2nGLnx9oYuRy_1OrtP14nwsibXCdhsnG1iLDeyr0sR5OC8FdbYN4r74ADmtX7d8eDRX6yWYgrmHaw"/>
+</div>
+</div>
+</nav>
+<!-- App Container -->
+<div class="flex pt-[72px] min-h-screen">
+<!-- Left Sidebar (Post Settings) -->
+<aside class="w-80 fixed left-0 top-[72px] bottom-0 bg-surface-container-low flex flex-col overflow-y-auto border-r border-outline-variant/10">
+<div class="p-6 flex-1 flex flex-col space-y-8">
+<!-- Header -->
+<div>
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors group mb-6 w-fit rounded-lg px-2 py-1 -ml-2">
+<span class="material-symbols-outlined text-[20px] group-hover:-translate-x-1 transition-transform">arrow_back</span>
+<span class="font-medium text-sm">返回</span>
+</button>
+<h1 class="font-headline text-xl font-bold text-on-surface">發佈設定</h1>
+</div>
+<!-- Publishing Section -->
+<section class="space-y-4">
+<h2 class="text-xs font-semibold text-on-surface-variant tracking-widest px-1">發佈時間</h2>
+<div class="space-y-2">
+<!-- Post Immediately -->
+<label class="flex items-center gap-3 p-4 rounded-xl bg-white shadow-sm border border-transparent cursor-pointer transition-all hover:border-[#FF6B6B]/30">
+<div class="relative flex items-center justify-center w-5 h-5">
+<input checked="" class="peer appearance-none w-5 h-5 border-2 border-outline-variant rounded-full checked:border-[#FF6B6B] transition-colors cursor-pointer focus:ring-0 focus:ring-offset-0 bg-white" name="publish_mode" type="radio" value="immediate"/>
+<div class="absolute w-2.5 h-2.5 bg-[#FF6B6B] rounded-full scale-0 peer-checked:scale-100 transition-transform pointer-events-none"></div>
+</div>
+<span class="font-medium text-on-surface">立即發佈</span>
+</label>
+<!-- Schedule Post -->
+<div class="rounded-xl bg-surface-container-highest/30 border border-outline-variant/20 overflow-hidden transition-all">
+<label class="flex items-center gap-3 p-4 cursor-pointer hover:bg-surface-container-highest/50 transition-colors">
+<div class="relative flex items-center justify-center w-5 h-5">
+<input class="peer appearance-none w-5 h-5 border-2 border-outline-variant rounded-full checked:border-[#FF6B6B] transition-colors cursor-pointer focus:ring-0 focus:ring-offset-0" name="publish_mode" type="radio" value="schedule"/>
+</div>
+<span class="font-medium text-on-surface">排程發佈</span>
+</label>
+<!-- Date Picker UI (Inactive state visually represented) -->
+<div class="px-4 pb-4 pt-1 flex gap-2 opacity-60">
+<button class="flex-1 bg-surface-container-lowest px-3 py-2.5 rounded-lg flex items-center gap-2 border border-outline-variant/30 hover:border-outline-variant transition-colors text-sm text-left group">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary transition-colors">calendar_today</span>
+<span class="text-on-surface flex-1">選擇日期</span>
+</button>
+<button class="w-[100px] bg-surface-container-lowest px-3 py-2.5 rounded-lg flex items-center gap-2 border border-outline-variant/30 hover:border-outline-variant transition-colors text-sm group">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary transition-colors">schedule</span>
+<span class="text-on-surface">時間</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Visibility Section -->
+<section class="space-y-4">
+<h2 class="text-xs font-semibold text-on-surface-variant tracking-widest px-1">觀看權限</h2>
+<div class="space-y-1"><label class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container-highest/50 cursor-pointer transition-colors group">
+<div class="relative flex items-center justify-center w-5 h-5">
+<input checked="" class="peer appearance-none w-5 h-5 border-2 border-outline-variant rounded-full checked:border-[#FF6B6B] bg-white transition-colors cursor-pointer focus:ring-0 focus:ring-offset-0" name="visibility" type="radio" value="public"/>
+<div class="absolute w-2.5 h-2.5 bg-[#FF6B6B] rounded-full scale-0 peer-checked:scale-100 transition-transform pointer-events-none"></div>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-[#FF6B6B] transition-colors">public</span>
+<div class="flex flex-col">
+<span class="font-medium text-on-surface text-sm">公開</span>
+<span class="text-[11px] text-on-surface-variant/70 font-normal leading-none mt-0.5">所有人皆可查看此貼文</span>
+</div>
+</div>
+</label>
+<label class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container-highest/50 cursor-pointer transition-colors group"><div class="relative flex items-center justify-center w-5 h-5">
+<input class="peer appearance-none w-5 h-5 border-2 border-outline-variant rounded-full checked:border-[#FF6B6B] transition-colors cursor-pointer focus:ring-0 focus:ring-offset-0" name="visibility" type="radio" value="paid"/>
+<div class="absolute w-2.5 h-2.5 bg-[#FF6B6B] rounded-full scale-0 peer-checked:scale-100 transition-transform pointer-events-none"></div>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-[#FF6B6B] transition-colors">monetization_on</span>
+<div class="flex flex-col">
+<span class="font-medium text-on-surface text-sm">付費</span>
+<span class="text-[11px] text-on-surface-variant/70 font-normal leading-none mt-0.5">需單次付費購買後才可查看內容</span>
+</div>
+</div></label>
+<label class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container-highest/50 cursor-pointer transition-colors group"><div class="relative flex items-center justify-center w-5 h-5">
+<input class="peer appearance-none w-5 h-5 border-2 border-outline-variant rounded-full checked:border-[#FF6B6B] transition-colors cursor-pointer focus:ring-0 focus:ring-offset-0" name="visibility" type="radio" value="subscribers"/>
+<div class="absolute w-2.5 h-2.5 bg-[#FF6B6B] rounded-full scale-0 peer-checked:scale-100 transition-transform pointer-events-none"></div>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-[#FF6B6B] transition-colors">group</span>
+<div class="flex flex-col">
+<span class="font-medium text-on-surface text-sm">訂閱者</span>
+<span class="text-[11px] text-on-surface-variant/70 font-normal leading-none mt-0.5">僅限您的月訂閱會員可以查看內容</span>
+</div>
+</div></label></div>
+</section>
+<!-- Watermark Section -->
+<section class="space-y-4">
+<h2 class="text-xs font-semibold text-on-surface-variant tracking-widest px-1">進階設定</h2>
+<label class="flex items-center justify-between p-4 rounded-xl bg-surface-container-highest/30 border border-outline-variant/20 hover:border-outline-variant/40 cursor-pointer transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">branding_watermark</span>
+<span class="font-medium text-on-surface text-sm">浮水印</span>
+</div>
+<div class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-outline-variant/50 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</div>
+</label>
+</section>
+</div>
+<!-- Footer Actions -->
+<div class="p-6 bg-surface-container-low border-t border-outline-variant/10 space-y-3 mt-auto sticky bottom-0">
+<button class="w-full py-3.5 px-4 rounded-full font-semibold text-sm text-on-surface bg-surface-container-lowest border border-outline-variant/30 shadow-[0_4px_12px_rgba(25,28,30,0.02)] hover:shadow-[0_8px_16px_rgba(25,28,30,0.04)] hover:border-outline-variant transition-all flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">save</span>
+                    儲存草稿
+                </button>
+<button class="w-full py-3.5 px-4 rounded-full font-bold text-sm text-white bg-gradient-to-br from-primary to-primary-container shadow-[0_8px_20px_rgba(174,47,52,0.2)] hover:shadow-[0_12px_24px_rgba(174,47,52,0.3)] active:scale-[0.98] transition-all">
+                    發佈貼文
+                </button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-80 flex-1 bg-surface relative">
+<!-- Sticky Toolbar -->
+<div class="sticky top-[72px] z-40 bg-surface border-b border-surface-container-high px-12 py-3 flex items-center gap-1 shadow-sm">
+<!-- Text Formatting -->
+<div class="flex items-center bg-surface-container-low rounded-lg p-1">
+<button class="p-2 rounded-md hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors" title="粗體">
+<span class="material-symbols-outlined text-[20px]">format_bold</span>
+</button>
+<button class="p-2 rounded-md hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors" title="斜體">
+<span class="material-symbols-outlined text-[20px]">format_italic</span>
+</button>
+<button class="p-2 rounded-md hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors" title="底線">
+<span class="material-symbols-outlined text-[20px]">format_underlined</span>
+</button>
+<button class="p-2 rounded-md hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors" title="刪除線">
+<span class="material-symbols-outlined text-[20px]">format_strikethrough</span>
+</button>
+</div>
+<div class="w-px h-6 bg-outline-variant/30 mx-2"></div>
+<!-- Typography Structure -->
+<div class="flex items-center bg-surface-container-low rounded-lg p-1">
+<button class="p-2 rounded-md hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1 px-3" title="段落樣式">
+<span class="text-sm font-medium">一般文字</span>
+<span class="material-symbols-outlined text-[18px]">arrow_drop_down</span>
+</button>
+<button class="p-2 rounded-md hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors" title="引言">
+<span class="material-symbols-outlined text-[20px]">format_quote</span>
+</button>
+<button class="p-2 rounded-md hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors" title="程式碼">
+<span class="material-symbols-outlined text-[20px]">code</span>
+</button>
+</div>
+<div class="w-px h-6 bg-outline-variant/30 mx-2"></div>
+<!-- Inserts -->
+<div class="flex items-center bg-surface-container-low rounded-lg p-1">
+<button class="p-2 rounded-md hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors" title="插入連結">
+<span class="material-symbols-outlined text-[20px]">link</span>
+</button>
+<button class="p-2 rounded-md hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors" title="插入圖片">
+<span class="material-symbols-outlined text-[20px]">image</span>
+</button>
+<button class="p-2 rounded-md hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors" title="插入分隔線">
+<span class="material-symbols-outlined text-[20px]">horizontal_rule</span>
+</button>
+</div>
+<div class="flex-1"></div>
+<!-- Status -->
+<div class="text-xs text-on-surface-variant/70 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">cloud_done</span>
+                    已儲存
+                </div>
+</div>
+<!-- Editor Canvas -->
+<div class="max-w-[800px] mx-auto pt-16 pb-32 px-8">
+<!-- Title Input -->
+<input class="w-full bg-transparent border-none text-[40px] leading-tight font-headline font-bold text-on-surface placeholder:text-outline-variant focus:ring-0 p-0 mb-10 outline-none tracking-tight" placeholder="輸入標題..." type="text"/>
+<!-- Media Drop Zone -->
+<div class="w-full h-[280px] border-2 border-dashed border-[#FF6B6B]/20 rounded-2xl bg-[#f8f5f5] flex flex-col items-center justify-center gap-4 hover:bg-[#FF6B6B]/5 hover:border-[#FF6B6B]/40 transition-all cursor-pointer group mb-10 shadow-sm">
+<div class="h-20 w-20 rounded-full bg-white flex items-center justify-center shadow-lg shadow-[#FF6B6B]/10 group-hover:scale-110 group-hover:shadow-xl group-hover:shadow-[#FF6B6B]/20 transition-all duration-500">
+<span class="material-symbols-outlined text-[36px] text-[#FF6B6B]">cloud_upload</span>
+</div>
+<div class="text-center">
+<p class="text-xl font-display font-semibold text-[#230f0f] mb-2">拖曳上傳或點擊選擇媒體</p>
+<p class="text-sm text-on-surface-variant/80">支援 JPG, PNG, GIF, MP4 (最大上傳限制 500MB)</p>
+</div>
+</div>
+<!-- Text Area Content (Simulated with a div acting as contenteditable in a real scenario) -->
+<div class="w-full min-h-[400px] outline-none text-lg text-on-surface leading-loose font-body placeholder:text-outline-variant" contenteditable="true" placeholder="寫下你的故事..."><span class="text-outline-variant italic">在此輸入您的精彩故事...</span></div>
+</div>
+</main>
+</div>
+</body></html>

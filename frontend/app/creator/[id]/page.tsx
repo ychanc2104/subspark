@@ -9,6 +9,7 @@ export function generateStaticParams() {
   return CREATOR_IDS.map(id => ({ id }))
 }
 
-export default function CreatorRoute({ params }: { params: { id: string } }) {
-  return <CreatorPage id={params.id} />
+export default async function CreatorRoute({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  return <CreatorPage id={id} />
 }

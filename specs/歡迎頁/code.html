@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AiQan - Landing Page</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary": "#00696b",
+                      "on-surface-variant": "#584140",
+                      "on-secondary-container": "#007072",
+                      "on-primary-fixed": "#410006",
+                      "surface-container": "#edeef0",
+                      "primary-container": "#ff6b6b",
+                      "primary": "#ae2f34",
+                      "inverse-surface": "#2e3132",
+                      "on-secondary-fixed-variant": "#004f51",
+                      "on-primary-container": "#6d0010",
+                      "surface": "#f8f9fb",
+                      "error-container": "#ffdad6",
+                      "outline-variant": "#e0bfbd",
+                      "outline": "#8c706f",
+                      "inverse-primary": "#ffb3b0",
+                      "tertiary-container": "#00b179",
+                      "secondary-fixed": "#95f2f4",
+                      "primary-fixed": "#ffdad8",
+                      "on-tertiary": "#ffffff",
+                      "surface-tint": "#ae2f34",
+                      "secondary-container": "#95f2f4",
+                      "tertiary": "#006c48",
+                      "surface-dim": "#d9dadc",
+                      "on-error": "#ffffff",
+                      "on-tertiary-fixed": "#002113",
+                      "surface-container-high": "#e7e8ea",
+                      "on-error-container": "#93000a",
+                      "primary-fixed-dim": "#ffb3b0",
+                      "surface-container-low": "#f3f4f6",
+                      "on-background": "#191c1e",
+                      "surface-container-highest": "#e1e2e4",
+                      "on-surface": "#191c1e",
+                      "background": "#f8f9fb",
+                      "tertiary-fixed": "#72fbbc",
+                      "inverse-on-surface": "#f0f1f3",
+                      "surface-bright": "#f8f9fb",
+                      "tertiary-fixed-dim": "#52dea2",
+                      "on-tertiary-container": "#003b26",
+                      "secondary-fixed-dim": "#78d5d7",
+                      "surface-variant": "#e1e2e4",
+                      "on-secondary": "#ffffff",
+                      "error": "#ba1a1a",
+                      "on-primary-fixed-variant": "#8c1520",
+                      "on-secondary-fixed": "#002020",
+                      "on-primary": "#ffffff",
+                      "surface-container-lowest": "#ffffff",
+                      "on-tertiary-fixed-variant": "#005236"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {},
+              "fontFamily": {
+                      "headline": [
+                              "Be Vietnam Pro"
+                      ],
+                      "body": [
+                              "Be Vietnam Pro"
+                      ],
+                      "label": [
+                              "Be Vietnam Pro"
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+</head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar -->
+<nav class="sticky top-0 w-full z-[100] bg-surface-container-lowest/80 backdrop-blur-[20px] shadow-lg shadow-black/5">
+<div class="flex justify-between items-center px-8 h-20 w-full max-w-7xl mx-auto">
+<div class="flex items-center gap-8">
+<a class="text-2xl font-black text-primary font-headline tracking-tight" href="index.html">AiQan</a>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden md:flex items-center gap-4 mr-2">
+<a class="text-on-surface-variant hover:opacity-80 transition-all duration-300 flex items-center justify-center w-10 h-10" href="home.html">
+<span class="material-symbols-outlined">home</span>
+</a>
+<a class="text-on-surface-variant hover:opacity-80 transition-all duration-300 flex items-center justify-center w-10 h-10" href="#">
+<span class="material-symbols-outlined">mail</span>
+</a>
+</div>
+<button class="text-on-surface-variant hover:opacity-80 transition-all duration-300 hidden md:block w-10 h-10 flex items-center justify-center">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:opacity-80 transition-all duration-300 hidden md:block w-10 h-10 flex items-center justify-center">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<button class="bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-2.5 rounded-full font-medium hover:opacity-90 transition-all shadow-md shadow-primary/20 ml-2">
+                    登入
+                </button>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-full border border-outline-variant/50 text-on-surface-variant hover:bg-surface-container-low transition-all text-sm font-medium ml-2">
+<span class="material-symbols-outlined text-[18px]">language</span>
+<span>繁體中文</span>
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+</div>
+</div>
+</nav>
+<main>
+<!-- Hero Section -->
+<section class="relative pt-24 pb-32 px-6 lg:px-12 max-w-7xl mx-auto overflow-hidden">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+<div class="z-10 order-2 lg:order-1 space-y-8 pr-0 lg:pr-12">
+<div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary-container text-on-secondary-container text-sm font-semibold mb-4">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+                        創作者優先平台
+                    </div>
+<h1 class="font-headline font-black text-[3.5rem] leading-[1.1] tracking-[-0.02em] text-on-surface">
+                        保留 <span class="text-transparent bg-clip-text bg-gradient-to-br from-primary to-primary-container">80%</span> 的創作收入。
+                    </h1>
+<p class="text-lg text-on-surface-variant leading-relaxed max-w-xl">
+                        傳統平台抽成太高。我們相信創作者值得擁有最大份額。加入 AiQan，透過業界領先的分潤機制，將你的熱情轉化為永續經營的事業。
+                    </p>
+<div class="flex flex-col sm:flex-row gap-4 pt-4">
+<button class="bg-gradient-to-br from-primary to-primary-container text-on-primary px-8 py-4 rounded-full font-bold text-lg hover:-translate-y-1 hover:shadow-xl shadow-primary/25 transition-all duration-300 flex items-center justify-center gap-2">
+                            以創作者身分加入
+                            <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+<button class="bg-surface-container-lowest text-on-surface px-8 py-4 rounded-full font-bold text-lg border border-outline-variant/20 hover:bg-surface-container-low transition-all duration-300">
+                            了解更多
+                        </button>
+</div>
+</div>
+<div class="relative order-1 lg:order-2">
+<!-- Decorative background blur -->
+<div class="absolute -inset-4 bg-gradient-to-br from-primary-container/30 to-secondary-container/30 blur-3xl -z-10 rounded-full opacity-50"></div>
+<div class="relative rounded-[2rem] overflow-hidden shadow-2xl shadow-primary/10 aspect-[4/5] lg:aspect-square group">
+<img alt="Creative person working on a laptop in a bright, modern studio" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Young female creator smiling confidently while working on a laptop in a sunlit, aesthetic minimalist home studio setup with plants." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCd1Nfb4aq_AvFmnuPTOHU8VlJl68o-KCo1M8Uw6fBUNdB9OEtWq26or7kJvSDuTGQZ2OBQCaJDwWZmkF37YiFib0o3yKVxNK5Ajw9zgBM_fCHGGwA4jGO4CxwmZmVzQnxqUTWJc7qk13s2BgFoMgUYtsOZfn-ZdPgi1xW7yki10ZUHom2PvDydLbc54TN1qyygrPuGMHD8-oLo8EctjVDfQDyUJnCSovspmH1R8jYbJV-SCilFF3Mag8ZrQ9yD3qprVpNKcrsZVA"/>
+<!-- Glass floating card -->
+<div class="absolute bottom-8 left-8 right-8 bg-surface-container-lowest/80 backdrop-blur-md p-6 rounded-2xl border border-outline-variant/20 shadow-xl flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-tertiary-container flex items-center justify-center text-on-tertiary-container">
+<span class="material-symbols-outlined">trending_up</span>
+</div>
+<div>
+<p class="text-sm text-on-surface-variant font-medium">每月營收</p>
+<p class="text-xl font-bold text-on-surface">$4,250.00</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Features Section (Bento Grid Style) -->
+<section class="py-24 bg-surface-container-low px-6 lg:px-12">
+<div class="max-w-7xl mx-auto">
+<div class="mb-16 max-w-2xl">
+<h2 class="font-headline text-[2.5rem] font-bold text-on-surface leading-tight mb-4">為你的成功而打造。</h2>
+<p class="text-on-surface-variant text-lg">擴大受眾群體和內容變現所需的一切，不再有技術上的困擾。</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-[minmax(240px,auto)]">
+<!-- Feature 1: High Profit (Large Card) -->
+<div class="lg:col-span-2 bg-surface-container-lowest p-8 lg:p-10 rounded-[1.5rem] shadow-sm hover:shadow-md transition-shadow duration-300 relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-primary-container/20 to-transparent rounded-bl-[100%] -z-0 transition-transform duration-500 group-hover:scale-110"></div>
+<div class="relative z-10 h-full flex flex-col justify-between">
+<div class="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-primary-container text-on-primary flex items-center justify-center mb-6 shadow-md shadow-primary/20">
+<span class="material-symbols-outlined text-[28px]">payments</span>
+</div>
+<div>
+<h3 class="font-headline text-2xl font-bold text-on-surface mb-3">業界領先的分潤</h3>
+<p class="text-on-surface-variant text-lg max-w-md">帶走 80% 的收入。只有當你賺錢時我們才賺錢，讓我們的成功與你一致。</p>
+</div>
+</div>
+</div>
+<!-- Feature 2: Secure Payments -->
+<div class="bg-surface-container-lowest p-8 rounded-[1.5rem] shadow-sm hover:shadow-md transition-shadow duration-300 border border-outline-variant/10">
+<div class="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-[24px]">shield</span>
+</div>
+<h3 class="font-headline text-xl font-bold text-on-surface mb-2">安全付款</h3>
+<p class="text-on-surface-variant">全球付款選項，銀行級安全性和自動稅務合規處理。</p>
+</div>
+<!-- Feature 3: Easy Setup -->
+<div class="bg-surface-container-lowest p-8 rounded-[1.5rem] shadow-sm hover:shadow-md transition-shadow duration-300 border border-outline-variant/10">
+<div class="w-12 h-12 rounded-xl bg-tertiary-container text-on-tertiary-container flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-[24px]">bolt</span>
+</div>
+<h3 class="font-headline text-xl font-bold text-on-surface mb-2">極速設定</h3>
+<p class="text-on-surface-variant">不到 5 分鐘即可發布你的頁面。不需要任何程式碼或設計技能。</p>
+</div>
+<!-- Feature 4: Target Audience (Medium Card) -->
+<div class="md:col-span-2 lg:col-span-2 bg-surface-container-lowest p-8 rounded-[1.5rem] shadow-sm hover:shadow-md transition-shadow duration-300 border border-outline-variant/10 flex flex-col sm:flex-row gap-8 items-center">
+<div class="flex-1">
+<div class="w-12 h-12 rounded-xl bg-surface-container-highest text-on-surface flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-[24px]">group_add</span>
+</div>
+<h3 class="font-headline text-xl font-bold text-on-surface mb-2">觸及目標受眾</h3>
+<p class="text-on-surface-variant">進階探索工具和 SEO 最佳化，協助新粉絲輕鬆找到你的內容。</p>
+</div>
+<div class="w-full sm:w-1/2 h-40 rounded-xl overflow-hidden relative">
+<img alt="Data analytics dashboard" class="w-full h-full object-cover" data-alt="Abstract visualization of a data dashboard with soft coral and teal charts on a clean white background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6xCk3Als4Wsd-_5sus6OiiPYuLRwY4rvE71iuH2XuhgTIXXHxj1ZS3rGKY_V7j7obmnjvXEPfc1oZBz9ULFAryQIbWgL2-aYg-gO95cc2QKprrUeumvvDeurG5LC5tvlgCNeUtan58X3CpY6Dt9cmpjhOW3__fxvEjKc07_1YhRJWKi8sIS_2c6184y2iwWiYIvPS2GsFJHBNb9COgbTcAmX1295y3RhCMSlp4pbfMww0KAvWqhpaidDrA-OSk7FBkSAJueCYLg"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Recommended Creators Section -->
+<section class="py-24 px-6 lg:px-12 bg-surface">
+<div class="max-w-7xl mx-auto">
+<div class="mb-12 text-center">
+<h2 class="font-headline text-[2.5rem] font-bold text-on-surface mb-4">推薦創作者</h2>
+<p class="text-on-surface-variant text-lg">在 AiQan 上探索正在建立自己社群的靈感人物。</p>
+</div>
+<div class="max-w-md mx-auto">
+<div class="relative overflow-hidden w-full">
+<div class="flex transition-transform duration-300 ease-in-out">
+<!-- Creator Card 1 (Active) -->
+<div class="w-full flex-shrink-0 px-2">
+<div class="bg-surface-container-lowest p-8 rounded-[1.5rem] shadow-sm border border-outline-variant/10 flex flex-col items-center text-center hover:shadow-md transition-shadow duration-300">
+<img alt="Profile of Creator 1" class="w-24 h-24 rounded-full mb-4 object-cover border-4 border-surface-container-low" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1DdZwwk6EGZNPdaeyn4O5NtoJ6aSDrDZGdNNfX3ncf76-Ia0ZQphhJfcWSQrkKjDhPHH-epcMJbIPlPUf-w24lKKkxhRO6AUOf-4TTbGja1xjYGCJj0FBXCz8EPbMPCsA0GsOyRRIwGYGqufkVYh9CC6NqJr8Fgd6PxwPsoAc4MUwvpCVjDab2l-hVIyqs1S-EzImMx8RU3oPsKeYs-iDnaDqdZU_uYjk4WZNaep6TlMRqOlCY__9FH0IhJJ5IJqa3qxb8GJb-w"/>
+<h3 class="font-headline font-bold text-xl text-on-surface mb-1">Sarah Jenkins</h3>
+<p class="text-on-surface-variant text-sm mb-6 flex-grow">數位藝術家與插畫家，分享每週教學與資源。</p>
+<button class="w-full py-2.5 rounded-full border-2 border-primary text-primary font-bold hover:bg-primary hover:text-on-primary transition-colors duration-300">追蹤</button>
+</div>
+</div>
+<!-- Creator Card 2 -->
+<div class="w-full flex-shrink-0 px-2 hidden">
+<div class="bg-surface-container-lowest p-8 rounded-[1.5rem] shadow-sm border border-outline-variant/10 flex flex-col items-center text-center hover:shadow-md transition-shadow duration-300">
+<img alt="Profile of Creator 2" class="w-24 h-24 rounded-full mb-4 object-cover border-4 border-surface-container-low" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXfJ0HpV4lo_OmskPbxtOOAgrVYxp5VVln5av13vLY5w7yPdcC5dw7yS58vMTefmu0XbAnhP9gB_OgmYFxrshRZfZm_pvY5KmI7IkRi0fdGi7feldG7Gb5fWThP7kqosWSgUsRGIuxXgEim5Dwsjc347X609wPqmwe6XZPlE7KtHp2TCiTQqS1_1hDAoV0jPRvKzLu6n73UH9Pp2HnoyS4nzH6m7grhBZ_SJ1K6l_VSZhSw1X24Rm2KTWSJqmEGdHE86CUYWjYbA"/>
+<h3 class="font-headline font-bold text-xl text-on-surface mb-1">Marcus Doe</h3>
+<p class="text-on-surface-variant text-sm mb-6 flex-grow">科技評論家與軟體開發者，討論最新趨勢。</p>
+<button class="w-full py-2.5 rounded-full border-2 border-primary text-primary font-bold hover:bg-primary hover:text-on-primary transition-colors duration-300">追蹤</button>
+</div>
+</div>
+<!-- Creator Card 3 -->
+<div class="w-full flex-shrink-0 px-2 hidden">
+<div class="bg-surface-container-lowest p-8 rounded-[1.5rem] shadow-sm border border-outline-variant/10 flex flex-col items-center text-center hover:shadow-md transition-shadow duration-300">
+<img alt="Profile of Creator 3" class="w-24 h-24 rounded-full mb-4 object-cover border-4 border-surface-container-low" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkcqUWP8zJCFnHYSZSQ7d9H8a1ncl9heg4WI_lM4FDBqXIB17UiScYCs7KhJ2nVXggg7jkYl6xNsCKAFgjyn2wpk0_rtaytbV3kYFR-cd4vBWwuiPmZCIeOKjLBNxGOYhFcm9nXiqitvEF5x20doRoZVhRgQIIk6OYg9991iqrSmFSZFTVy8E6q4z83XZQqQNmS8p8OoW1HQHXec8P1Sly_j5jkpgElfzEx897cN-YwWHCeOPtaUT7o-YN9z6bsmDoYkwkZLE0eQ"/>
+<h3 class="font-headline font-bold text-xl text-on-surface mb-1">Elena Rostova</h3>
+<p class="text-on-surface-variant text-sm mb-6 flex-grow">生活風格 Vlog 創作者與攝影師，捕捉日常之美。</p>
+<button class="w-full py-2.5 rounded-full border-2 border-primary text-primary font-bold hover:bg-primary hover:text-on-primary transition-colors duration-300">追蹤</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Slider Controls -->
+<div class="flex justify-center items-center gap-6 mt-8">
+<button aria-label="Previous creator" class="w-10 h-10 rounded-full border border-outline-variant/50 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low transition-colors duration-300">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<div class="flex gap-2 items-center">
+<span class="w-2 h-2 rounded-full bg-primary transition-colors duration-300 cursor-pointer"></span>
+<span class="w-2 h-2 rounded-full bg-outline-variant/50 hover:bg-primary/50 transition-colors duration-300 cursor-pointer"></span>
+<span class="w-2 h-2 rounded-full bg-outline-variant/50 hover:bg-primary/50 transition-colors duration-300 cursor-pointer"></span>
+</div>
+<button aria-label="Next creator" class="w-10 h-10 rounded-full border border-outline-variant/50 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low transition-colors duration-300">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Call to Action Section -->
+<section class="py-32 px-6 relative overflow-hidden">
+<!-- Background Texture -->
+<div class="absolute inset-0 bg-surface z-0"></div>
+<div class="absolute -top-[20%] -right-[10%] w-[60%] h-[140%] bg-gradient-to-bl from-primary-container/10 to-transparent rounded-full blur-[100px] z-0"></div>
+<div class="max-w-4xl mx-auto relative z-10 text-center">
+<h2 class="font-headline text-[3rem] font-bold text-on-surface mb-6 leading-tight">準備好擁有自己的受眾了嗎？</h2>
+<p class="text-xl text-on-surface-variant mb-10 max-w-2xl mx-auto">加入成千上萬位已經轉向更公平平台的創作者行列。</p>
+<button class="bg-gradient-to-br from-primary to-primary-container text-on-primary px-10 py-5 rounded-full font-bold text-xl hover:shadow-xl shadow-primary/20 transition-all duration-300 hover:scale-105">
+                     今天就開始創作
+                 </button>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full mt-0 bg-surface-container-low border-t border-outline-variant/20">
+<div class="max-w-7xl mx-auto px-8 py-16 grid grid-cols-1 md:grid-cols-3 gap-12">
+<!-- Brand Column -->
+<div class="space-y-4">
+<div class="font-bold text-2xl text-primary font-headline tracking-tight">AiQan</div>
+<p class="font-body text-sm leading-relaxed text-on-surface-variant max-w-xs">
+                    賦能創作者透過公平分潤和精美工具建立永續事業。
+                </p>
+<div class="pt-4">
+<p class="text-sm text-on-surface-variant opacity-70">© 2024 AiQan. 保留所有權利。</p>
+</div>
+</div>
+<!-- Links Column -->
+<div>
+<h4 class="font-headline font-semibold text-on-surface mb-6">探索</h4>
+<ul class="space-y-4">
+<li><a class="text-sm text-on-surface-variant hover:text-primary transition-colors duration-200" href="#">歡迎頁</a></li>
+<li><a class="text-sm text-on-surface-variant hover:text-primary transition-colors duration-200" href="#">首頁</a></li>
+<li><a class="text-sm text-on-surface-variant hover:text-primary transition-colors duration-200" href="#">常見問題</a></li>
+</ul>
+</div>
+<!-- Contacts Column -->
+<div>
+<h4 class="font-headline font-semibold text-on-surface mb-6">連結與聯絡我們</h4>
+<ul class="space-y-4">
+<li><a class="text-sm text-on-surface-variant hover:text-primary transition-colors duration-200" href="#">隱私權政策</a></li>
+<li><a class="text-sm text-on-surface-variant hover:text-primary transition-colors duration-200" href="#">使用者條款</a></li>
+<li><a class="text-sm text-on-surface-variant hover:text-primary transition-colors duration-200" href="#">退款政策</a></li>
+<li><a class="text-sm text-on-surface-variant hover:text-primary transition-colors duration-200" href="#">常見問題</a></li>
+</ul>
+</div>
+</div>
+</footer>
+</body></html>

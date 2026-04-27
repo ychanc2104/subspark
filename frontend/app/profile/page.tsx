@@ -5,6 +5,7 @@ import Header from '@/components/layout/Header'
 import BottomNav from '@/components/layout/BottomNav'
 import { getUserProfile, updateUserProfile } from '@/lib/api'
 import type { UserProfile } from '@/lib/types'
+import { useViewerRole } from '@/lib/viewerRole'
 
 const NATIONALITIES = [
   { code: '', label: '未設定' },
@@ -26,11 +27,14 @@ const CREATOR_CATEGORIES = [
   '成人內容(文章/照片/影片)(男男)',
 ]
 
-function Card({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
+function Card({ title, subtitle, icon, children }: { title: string; subtitle?: string; icon?: string; children: React.ReactNode }) {
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 p-5 mb-4 shadow-sm transition-colors">
-      <h2 className="font-semibold text-gray-900 dark:text-white text-sm mb-1">{title}</h2>
-      {subtitle && <p className="text-xs text-gray-400 dark:text-gray-500 mb-3">{subtitle}</p>}
+    <div className="bg-surface-container-lowest rounded-xl shadow-card p-5 mb-4">
+      <div className="flex items-center gap-2 mb-1">
+        {icon && <span className="material-symbols-outlined text-primary text-[18px]">{icon}</span>}
+        <h2 className="font-semibold text-on-surface text-sm">{title}</h2>
+      </div>
+      {subtitle && <p className="text-xs text-on-surface-variant mb-3">{subtitle}</p>}
       {!subtitle && <div className="mb-3" />}
       {children}
     </div>
@@ -54,21 +58,21 @@ function PersonalTab({ profile, form, setForm, onSave, saving, saved }: {
   return (
     <>
       {/* 暱稱 */}
-      <Card title="暱稱設定" subtitle="您在FansOne的專屬暱稱">
+      <Card title="Nickname" subtitle="您在平台的專屬暱稱" icon="badge">
         <input
           value={form.nickname ?? ''}
           onChange={e => setForm(f => ({ ...f, nickname: e.target.value }))}
           placeholder="輸入暱稱"
-          className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+          className="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface placeholder-on-surface-variant/50 focus:outline-none focus:ring-1 focus:ring-secondary/40 focus:bg-surface-container-lowest transition-all border-0"
         />
       </Card>
 
       {/* 國籍 */}
-      <Card title="國籍">
+      <Card title="Nationality" icon="flag">
         <select
           value={form.nationality ?? ''}
           onChange={e => setForm(f => ({ ...f, nationality: e.target.value }))}
-          className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+          className="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary/40 focus:bg-surface-container-lowest transition-all border-0"
         >
           {NATIONALITIES.map(n => (
             <option key={n.code} value={n.code}>{n.label}</option>
@@ -76,149 +80,138 @@ function PersonalTab({ profile, form, setForm, onSave, saving, saved }: {
         </select>
       </Card>
 
-      {/* 頭像 */}
-      <Card title="上傳頭像">
+      {/* Media Assets */}
+      <Card title="Media Assets" icon="perm_media">
+        {/* Cover photo */}
+        <p className="text-xs text-on-surface-variant mb-2">Cover Photo</p>
+        <button
+          onClick={() => bannerInputRef.current?.click()}
+          className="w-full h-32 rounded-xl bg-surface-container-low flex items-center justify-center hover:opacity-80 transition-opacity border-2 border-dashed border-outline-variant/30 mb-4"
+          aria-label="上傳封面"
+        >
+          {form.bannerUrl ? (
+            <img src={form.bannerUrl} alt="banner" className="w-full h-full rounded-xl object-cover" />
+          ) : (
+            <span className="material-symbols-outlined text-3xl text-on-surface-variant/40">add_photo_alternate</span>
+          )}
+        </button>
+        <input ref={bannerInputRef} type="file" accept="image/*" className="hidden" />
+
+        {/* Avatar */}
         <div className="flex items-center gap-4">
-          <button
-            onClick={() => avatarInputRef.current?.click()}
-            className="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-800 border-2 border-dashed border-gray-300 dark:border-gray-700 flex items-center justify-center hover:opacity-80 transition-opacity flex-shrink-0"
-            aria-label="上傳頭像"
-          >
+          <div className="w-16 h-16 rounded-full overflow-hidden flex-shrink-0 bg-surface-container">
             {form.avatarUrl ? (
-              <img src={form.avatarUrl} alt="avatar" className="w-full h-full rounded-full object-cover" />
+              <img src={form.avatarUrl} alt="avatar" className="w-full h-full object-cover" />
             ) : (
-              <span className="text-gray-400 text-xl">📷</span>
+              <div className="w-full h-full flex items-center justify-center">
+                <span className="material-symbols-outlined text-2xl text-on-surface-variant/40">person</span>
+              </div>
             )}
-          </button>
-          <button
-            onClick={() => avatarInputRef.current?.click()}
-            className="text-sm text-blue-600 dark:text-blue-400 font-medium hover:underline"
-          >
-            更換頭像
-          </button>
+          </div>
+          <div>
+            <button
+              onClick={() => avatarInputRef.current?.click()}
+              className="text-sm font-semibold text-primary hover:opacity-80 transition-opacity"
+            >
+              Upload New Avatar
+            </button>
+            <p className="text-xs text-on-surface-variant mt-0.5">JPG, GIF or PNG, 1MB max.</p>
+          </div>
         </div>
         <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" />
       </Card>
 
-      {/* 封面 */}
-      <Card title="上傳封面">
-        <button
-          onClick={() => bannerInputRef.current?.click()}
-          className="w-full h-28 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center hover:opacity-80 transition-opacity border-2 border-dashed border-gray-300 dark:border-gray-700"
-          aria-label="上傳封面"
-        >
-          <span className="text-gray-400 text-3xl">📷</span>
-        </button>
-        <input ref={bannerInputRef} type="file" accept="image/*" className="hidden" />
-        <div className="mt-3 text-xs text-gray-400 dark:text-gray-500 space-y-0.5">
-          <p className="font-medium text-gray-500 dark:text-gray-400">提示</p>
-          <p>個人頁面目前有兩種模式：</p>
-          <p>1. 沒有封面，會自動呈現乾淨模式，類似 IG</p>
-          <p>2. 有封面的話，會呈現封面模式，類似 FB</p>
+      {/* 自我介紹 */}
+      <Card title="Profile Details" icon="person">
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs text-on-surface-variant mb-1.5">Nickname</label>
+            <input
+              value={form.nickname ?? ''}
+              onChange={e => setForm(f => ({ ...f, nickname: e.target.value }))}
+              placeholder="輸入暱稱"
+              className="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface placeholder-on-surface-variant/50 focus:outline-none focus:ring-1 focus:ring-secondary/40 focus:bg-surface-container-lowest transition-all border-0"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-on-surface-variant mb-1.5">Nationality</label>
+            <select
+              value={form.nationality ?? ''}
+              onChange={e => setForm(f => ({ ...f, nationality: e.target.value }))}
+              className="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary/40 focus:bg-surface-container-lowest transition-all border-0"
+            >
+              {NATIONALITIES.map(n => (
+                <option key={n.code} value={n.code}>{n.label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs text-on-surface-variant mb-1.5">Bio</label>
+            <textarea
+              value={form.bio ?? ''}
+              onChange={e => setForm(f => ({ ...f, bio: e.target.value.slice(0, 300) }))}
+              placeholder="請輸入自我介紹..."
+              rows={4}
+              maxLength={300}
+              className="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface placeholder-on-surface-variant/50 focus:outline-none focus:ring-1 focus:ring-secondary/40 focus:bg-surface-container-lowest transition-all resize-none border-0"
+            />
+            <p className="text-xs text-on-surface-variant/60 text-right mt-1">{(form.bio ?? '').length} / 300</p>
+          </div>
         </div>
       </Card>
 
-      {/* 自我介紹 */}
-      <Card title="自我介紹">
-        <textarea
-          value={form.bio ?? ''}
-          onChange={e => setForm(f => ({ ...f, bio: e.target.value }))}
-          placeholder="請輸入自我介紹，或其他可以讓使用者更了解你的資訊"
-          rows={4}
-          className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none transition-colors"
-        />
-      </Card>
-
-      {/* Creator-locked sections */}
-      {profile.isCreator ? (
+      {/* Creator-only sections */}
+      {profile.isCreator && (
         <>
-          <Card title="訂閱與購買頻道設定" subtitle="設定價錢，讓你的支持者訂閱或購買您的頻道">
-            <p className="text-xs text-gray-400 mb-3">支援 ATM 轉帳繳款、超商代收繳費、信用卡付款、中國銀聯卡</p>
-            <button className="text-sm border border-blue-400 text-blue-600 dark:text-blue-400 px-4 py-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors">
+          <Card title="訂閱與購買頻道設定" subtitle="設定價錢，讓你的支持者訂閱或購買您的頻道" icon="subscriptions">
+            <button className="text-sm text-secondary font-semibold hover:opacity-80 transition-opacity">
               管理訂閱方案
             </button>
           </Card>
-          <Card title="留言設定">
-            <button className="text-sm border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 px-4 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-              管理留言設定
+          <Card title="出金方式設定" subtitle="我們會匯款到您所填寫的銀行帳號" icon="account_balance">
+            <button className="bg-gradient-to-br from-primary to-primary-container text-on-primary text-sm font-medium px-5 py-2.5 rounded-full shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-shadow">
+              開始設定
             </button>
           </Card>
-          <Card title="版權保護設定">
-            <button className="text-sm border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 px-4 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-              設定版權規則
-            </button>
-          </Card>
-        </>
-      ) : (
-        <>
-          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 p-5 mb-4 transition-colors">
-            <h2 className="font-semibold text-gray-700 dark:text-gray-300 text-sm mb-0.5">訂閱與購買頻道設定</h2>
-            <p className="text-xs text-gray-400 mb-1">設定價錢，讓你的支持者訂閱或購買您的頻道</p>
-            <p className="text-xs text-gray-400">支援ATM轉帳繳款、超商代收繳費、信用卡付款、中國銀聯卡</p>
-            <p className="text-xs text-gray-400 mt-2">此功能需成為創作者後，才能啟用</p>
-          </div>
-          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 p-5 mb-4 transition-colors">
-            <h2 className="font-semibold text-gray-700 dark:text-gray-300 text-sm mb-0.5">留言設定</h2>
-            <p className="text-xs text-gray-400 mt-1">此功能需成為創作者後，才能啟用</p>
-          </div>
-          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 p-5 mb-4 transition-colors">
-            <h2 className="font-semibold text-gray-700 dark:text-gray-300 text-sm mb-0.5">版權保護設定</h2>
-            <p className="text-xs text-gray-400 mt-1">此功能需成為創作者後，才能啟用</p>
-          </div>
         </>
       )}
 
-      {/* 出金方式 */}
-      <Card title="出金方式設定" subtitle="我們會匯款到您所填寫的銀行帳號">
-        <button className="bg-red-500 hover:bg-red-600 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
-          開始設定
-        </button>
-      </Card>
-
       {/* 刪除帳號 */}
-      <Card title="刪除帳號">
-        <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">帳號刪除後將無法恢復，請謹慎操作。</p>
-        <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-          刪除帳號前，請先自行將頻道內的貼文刪除。我們無法協助您刪除貼文。
-        </p>
-        <button
-          onClick={() => setShowDeleteConfirm(true)}
-          className="bg-gray-900 dark:bg-gray-700 hover:bg-gray-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
-        >
-          刪除帳號
-        </button>
-      </Card>
+      <button
+        onClick={() => setShowDeleteConfirm(true)}
+        className="text-sm text-error font-medium hover:opacity-80 transition-opacity mb-2"
+      >
+        Delete Account
+      </button>
 
       {/* 儲存 */}
       <button
         onClick={onSave}
         disabled={saving}
-        className="w-full bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-900 font-semibold py-3.5 rounded-xl transition-colors disabled:opacity-60"
+        className="w-full bg-gradient-to-br from-primary to-primary-container text-on-primary font-semibold py-3.5 rounded-full shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-shadow disabled:opacity-60"
       >
-        {saving ? '儲存中...' : '儲存設定'}
+        {saving ? '儲存中...' : 'Save Changes'}
       </button>
 
       {saved && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-green-500 text-white text-sm font-medium px-4 py-2 rounded-full shadow-lg">
-          ✅ 設定已儲存
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-tertiary text-on-tertiary text-sm font-medium px-5 py-2.5 rounded-full shadow-lg">
+          ✓ 設定已儲存
         </div>
       )}
 
       {showDeleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-          <div className="bg-white dark:bg-gray-900 rounded-2xl p-6 max-w-sm w-full shadow-xl">
-            <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-2">確認刪除帳號？</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">
-              此操作無法復原。請確認已刪除所有頻道貼文。
-            </p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+          <div className="bg-surface-container-lowest rounded-2xl p-6 max-w-sm w-full shadow-card">
+            <h3 className="font-bold text-on-surface text-lg mb-2">確認刪除帳號？</h3>
+            <p className="text-sm text-on-surface-variant mb-5">此操作無法復原。請確認已刪除所有頻道貼文。</p>
             <div className="flex gap-3">
               <button
                 onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 py-2.5 rounded-xl text-sm font-medium"
+                className="flex-1 bg-surface-container-low text-on-surface-variant py-2.5 rounded-full text-sm font-medium hover:bg-surface-container transition-colors"
               >
                 取消
               </button>
-              <button className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2.5 rounded-xl text-sm font-medium">
+              <button className="flex-1 bg-error text-on-error py-2.5 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">
                 確認刪除
               </button>
             </div>
@@ -238,8 +231,7 @@ function CreatorApplyTab() {
 
   const tasks = [
     { label: '設定自我介紹，需超過50字（必須）', done: false, required: true },
-    { label: '發表三篇與創作類型相同的公開貼文（可略過）', done: false, required: false },
-    { label: '免費訂閱人數50人以上（可略過）', done: false, required: false },
+    { label: '上傳大頭貼（必須）', done: false, required: true },
   ]
 
   return (
@@ -380,6 +372,7 @@ function WalletTab() {
 type ProfileTab = 'personal' | 'creator' | 'wallet'
 
 export default function ProfilePage() {
+  const { canUseAuthFeatures } = useViewerRole()
   const [activeTab, setActiveTab] = useState<ProfileTab>('personal')
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [form, setForm] = useState<Partial<UserProfile>>({})
@@ -402,12 +395,30 @@ export default function ProfilePage() {
     setTimeout(() => setSaved(false), 3000)
   }
 
+  if (!canUseAuthFeatures) {
+    return (
+      <>
+        <Header />
+        <div className="pt-24 min-h-screen bg-surface px-6">
+          <div className="max-w-xl mx-auto bg-surface-container-lowest rounded-2xl p-8 shadow-card text-center">
+            <h1 className="text-2xl font-bold text-on-surface mb-3">請先登入</h1>
+            <p className="text-on-surface-variant mb-6">登入後才能查看與編輯個人資料設定。</p>
+            <a href="/login" className="inline-block bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-2.5 rounded-full font-medium">
+              前往登入
+            </a>
+          </div>
+        </div>
+        <BottomNav />
+      </>
+    )
+  }
+
   if (!profile) {
     return (
       <>
         <Header />
-        <div className="pt-14 min-h-screen flex items-center justify-center">
-          <div className="animate-pulse text-gray-400">載入中...</div>
+        <div className="pt-20 min-h-screen flex items-center justify-center bg-surface">
+          <div className="animate-pulse text-on-surface-variant">載入中...</div>
         </div>
         <BottomNav />
       </>
@@ -424,19 +435,41 @@ export default function ProfilePage() {
     <>
       <Header />
 
-      <div className="pt-14 min-h-screen bg-gray-50 dark:bg-gray-950 transition-colors">
-        <div className="max-w-2xl mx-auto px-4 py-6 pb-32">
+      <div className="pt-20 min-h-screen bg-surface">
+        <div className="max-w-2xl mx-auto px-4 py-8 pb-32">
+
+          {/* Page title */}
+          <div className="mb-6">
+            <h1 className="text-3xl font-bold text-on-surface font-headline">Settings</h1>
+            <p className="text-sm text-on-surface-variant mt-1">Manage your profile and account preferences.</p>
+          </div>
+
+          {/* "Become a Creator" banner for non-creators */}
+          {!profile.isCreator && (
+            <div className="bg-surface-container-lowest rounded-xl shadow-card p-5 mb-6 flex items-center justify-between gap-4">
+              <div>
+                <h3 className="font-semibold text-on-surface">Elevate Your Presence</h3>
+                <p className="text-xs text-on-surface-variant mt-0.5">Join our exclusive network of creators and monetize your unique content.</p>
+              </div>
+              <button
+                onClick={() => setActiveTab('creator')}
+                className="flex-shrink-0 bg-gradient-to-br from-primary to-primary-container text-on-primary text-sm font-semibold px-5 py-2.5 rounded-full shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-shadow"
+              >
+                Apply to be a Creator
+              </button>
+            </div>
+          )}
 
           {/* Tab bar */}
-          <div className="flex gap-6 mb-6 border-b border-gray-200 dark:border-gray-800">
+          <div className="flex gap-6 mb-6 border-b border-outline-variant/20">
             {tabs.map(tab => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
                 className={`pb-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
                   activeTab === tab.key
-                    ? 'border-red-500 text-gray-900 dark:text-white'
-                    : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+                    ? 'border-primary text-on-surface'
+                    : 'border-transparent text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 {tab.label}

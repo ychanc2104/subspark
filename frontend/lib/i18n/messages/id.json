@@ -39,7 +39,8 @@
     "countries": {
       "TH": "Thailand",
       "VN": "Vietnam",
-      "ID": "Indonesia"
+      "ID": "Indonesia",
+      "PH": "Filipina"
     }
   },
   "card": {
@@ -103,6 +104,56 @@
     "payoutDesc": "Atur akun pembayaran untuk menerima penghasilan langganan"
   },
   "landing": {
+    "badge": "Platform prioritas kreator",
+    "hero": {
+      "titlePrefix": "Pertahankan",
+      "titleHighlight": "80%",
+      "titleSuffix": "dari pendapatan kreatormu.",
+      "description": "Platform tradisional mengambil potongan terlalu besar. Kami percaya kreator layak mendapatkan porsi terbesar. Bergabunglah dengan AiQan dan ubah passion-mu menjadi bisnis berkelanjutan.",
+      "primaryCta": "Gabung sebagai kreator",
+      "secondaryCta": "Pelajari lebih lanjut",
+      "revenueLabel": "Pendapatan bulanan"
+    },
+    "features": {
+      "heading": "Dibangun untuk kesuksesanmu.",
+      "subheading": "Semua yang kamu butuhkan untuk memperluas audiens dan memonetisasi konten tanpa hambatan teknis.",
+      "revenue": {
+        "title": "Bagi hasil terdepan",
+        "description": "Bawa pulang 80% pendapatan. Kami hanya sukses saat kamu sukses."
+      },
+      "secure": {
+        "title": "Pembayaran aman",
+        "description": "Pilihan pembayaran global dengan keamanan setara bank dan dukungan kepatuhan otomatis."
+      },
+      "fast": {
+        "title": "Setup cepat",
+        "description": "Luncurkan halamanmu dalam kurang dari 5 menit. Tanpa perlu coding atau desain."
+      },
+      "audience": {
+        "title": "Jangkau audiens tepat",
+        "description": "Tool discovery dan optimasi SEO membantu penggemar baru menemukan kontenmu lebih cepat."
+      }
+    },
+    "creators": {
+      "heading": "Kreator rekomendasi",
+      "subheading": "Temukan figur inspiratif yang sedang membangun komunitas di AiQan.",
+      "follow": "Ikuti",
+      "items": {
+        "sarah": "Seniman digital dan ilustrator yang membagikan tutorial mingguan.",
+        "marcus": "Pengulas teknologi dan developer yang membahas tren terbaru.",
+        "elena": "Vlogger gaya hidup dan fotografer yang menangkap keindahan sehari-hari."
+      }
+    },
+    "cta": {
+      "headline": "Siap punya audiensmu sendiri?",
+      "description": "Bergabunglah dengan ribuan kreator yang pindah ke platform lebih adil.",
+      "button": "Mulai berkarya hari ini"
+    },
+    "a11y": {
+      "prevCreator": "Kreator sebelumnya",
+      "nextCreator": "Kreator berikutnya",
+      "goToCreator": "Buka kreator ke-{n}"
+    },
     "feature1Title": "Temukan penggemar yang rela memberikan lebih untuk karyamu!",
     "feature1Desc": "Setiap semangat yang kamu miliki layak untuk dihargai. Mulailah perjalanan monetisasi kreator profesionalmu hari ini.",
     "feature2Title": "Enkripsi data dan perlindungan privasi — kami lebih peduli dari kamu.",
@@ -135,6 +186,60 @@
     "audience": "Penonton",
     "copyright": "Hak cipta",
     "publish": "Posting",
+    "accessDenied": {
+      "title": "Belum bisa membuat postingan",
+      "descMember": "Fitur ini hanya tersedia untuk kreator.",
+      "descGuest": "Silakan login dulu, lalu ajukan akun kreator untuk memposting.",
+      "backHome": "Kembali ke beranda",
+      "toCreator": "Ajukan jadi kreator",
+      "toLogin": "Ke halaman login"
+    },
+    "editor": {
+      "backToContent": "Kembali ke konten",
+      "settingsTitle": "Pengaturan posting",
+      "publishingLabel": "Publikasi",
+      "publishNow": "Publikasikan sekarang",
+      "schedulePost": "Jadwalkan posting",
+      "visibilityLabel": "Visibilitas",
+      "watermark": "Aktifkan watermark perlindungan",
+      "publishPost": "Publikasikan",
+      "publishing": "Sedang mempublikasikan...",
+      "dragDrop": "Seret media ke sini, atau klik untuk unggah",
+      "dragDropHint": "Mendukung JPG, PNG, atau MP4 resolusi tinggi",
+      "editorTitlePlaceholder": "Masukkan judul...",
+      "editorBodyPlaceholder": "Tulis ceritamu...",
+      "previewLabel": "Pratinjau langsung",
+      "previewHint": "Pratinjau format akan muncul di sini saat kamu mengetik.",
+      "audienceDesc": {
+        "public": "Siapa pun dapat melihat postingan ini",
+        "premium": "Perlu pembayaran satu kali",
+        "subscribers": "Hanya untuk pelanggan aktif"
+      },
+      "toolbar": {
+        "heading1": "Heading 1",
+        "heading2": "Heading 2",
+        "bold": "Tebal",
+        "italic": "Miring",
+        "underline": "Garis bawah",
+        "strike": "Coret",
+        "link": "Sisipkan tautan",
+        "placeholder": "teks",
+        "linkPrompt": "Masukkan URL tautan",
+        "linkText": "Teks tautan"
+      },
+      "font": {
+        "family": {
+          "body": "Font default",
+          "serif": "Font serif",
+          "mono": "Font monospace"
+        },
+        "size": {
+          "sm": "Kecil",
+          "md": "Sedang",
+          "lg": "Besar"
+        }
+      }
+    },
     "audiences": {
       "public": "Publik",
       "subscribers": "Pelanggan saja",
@@ -146,6 +251,28 @@
       "cc-by": "CC BY",
       "cc-by-nc": "CC BY-NC",
       "all-rights-reserved": "Semua hak dilindungi"
+    }
+  },
+  "creatorSettings": {
+    "title": "Pengaturan kreator",
+    "subtitle": "Sesuai specs/pengaturan kreator",
+    "sections": {
+      "plan": {
+        "title": "Pengaturan langganan dan kanal berbayar",
+        "monthlyLabel": "Paket bulanan (NT$)",
+        "singleUnlockLabel": "Buka satu posting (NT$)"
+      },
+      "protection": {
+        "title": "Komentar dan perlindungan hak cipta",
+        "allowNonSubscriberComment": "Izinkan komentar dari non-subscriber",
+        "watermark": "Aktifkan watermark perlindungan unduhan"
+      },
+      "payout": {
+        "title": "Pengaturan pencairan",
+        "bankCode": "Kode bank",
+        "account": "Nomor rekening",
+        "save": "Simpan pengaturan"
+      }
     }
   },
   "faq": {

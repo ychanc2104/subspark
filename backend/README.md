@@ -1,210 +1,188 @@
-# AiQan Backend — Phase 1
+# AiQan Backend
 
-FastAPI backend for the AiQan platform. Phase 1 covers local development with PostgreSQL + Redis via Docker Compose, creator CRUD, and manual TikTok sync (with a mock-data fallback so no real TikTok account is needed).
+FastAPI backend for the AiQan creator platform. Designed to match the frontend's `lib/api.ts` contract so the UI can point at `http://localhost:8000` and work end-to-end.
 
----
+**Stack:** FastAPI · asyncpg · PostgreSQL 15 · Redis 7 · Docker Compose.
+Target deployment (free tier): Koyeb (API) + Supabase (Postgres, Japan region) + Upstash (Redis).
 
-## Prerequisites
-
-- **Docker** and **Docker Compose** (for local PostgreSQL + Redis)
-- **Python 3.11+**
-- **Git**
+> **Scraping is intentionally out of scope.** The MVP ships *without* a scraper; creators publish posts through the authenticated `/api/v1/posts` API. If scraped aggregation is revisited later, add a fresh `scraped_posts` table — don't revive the removed `contents` schema.
 
 ---
 
-## Setup
-
-### 1. Start local database and Redis
+## One-command local setup
 
 ```bash
 cd backend/
-docker compose up -d
+docker compose up --build
 ```
 
-This starts:
-- PostgreSQL 15 on `localhost:5432` (database `aiqan`, user `aiqan`, password `aiqan_local`)
-- Redis 7 on `localhost:6379`
+Three containers:
 
-The `migrations/001_initial.sql` file runs automatically on the first `docker compose up`, creating all tables and indexes.
+| Service  | Port | Purpose                              |
+|----------|------|--------------------------------------|
+| postgres | 5432 | PostgreSQL 15 (migrations auto-run)  |
+| redis    | 6379 | Redis 7                              |
+| api      | 8000 | FastAPI with hot reload              |
 
-To stop:
-```bash
-docker compose down
-```
+Migrations in `migrations/*.sql` run in filename order on the first start (mounted into `/docker-entrypoint-initdb.d`). `003_seed.sql` seeds 9 creators, subscription plans, sample posts, 3 conversations, 5 notifications, and the dev user — enough for the frontend to render real content immediately.
 
-To wipe data and start fresh:
+API entry points:
+
+- **API base:** http://localhost:8000
+- **Health:** http://localhost:8000/health
+- **Interactive docs:** http://localhost:8000/docs
+
+Wipe and start fresh:
+
 ```bash
 docker compose down -v
 ```
 
 ---
 
-### 2. Set up Python environment
+## Connecting the frontend
 
 ```bash
-cd backend/
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-playwright install chromium
+# frontend/.env.local
+NEXT_PUBLIC_API_URL=http://localhost:8000
+# Optional — enables Google OAuth via Supabase Auth
+NEXT_PUBLIC_SUPABASE_URL=<your supabase project url>
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<your supabase anon key>
+```
+
+The frontend auto-attaches the Supabase access token (if any) to every API call as `Authorization: Bearer <token>`. When no token is present the backend falls back to the seeded dev user — so you can iterate on UI without signing in.
+
+---
+
+## Endpoint map
+
+### Reads
+| Frontend call                  | Method | Path                                         |
+|:-------------------------------|:-------|:---------------------------------------------|
+| `getFeed(filter)`              | GET    | `/api/v1/feed/?filter={all\|liked\|saved\|subscribed}` |
+| `getCreatorProfile(id)`        | GET    | `/api/v1/creators/{id}`                      |
+| `getCreatorPosts(id)`          | GET    | `/api/v1/creators/{id}/posts`                |
+| `getConversations()`           | GET    | `/api/v1/conversations/`                     |
+| `getConversation(id)`          | GET    | `/api/v1/conversations/{id}`                 |
+| `getNotifications()`           | GET    | `/api/v1/notifications/`                     |
+| `getUserProfile()`             | GET    | `/api/v1/profile/me`                         |
+| `listSubscriptions()`          | GET    | `/api/v1/subscriptions/`                     |
+| `getAuthMe()`                  | GET    | `/api/v1/auth/me`                            |
+| `getPaymentStatus(id)`         | GET    | `/api/v1/payments/{id}`                      |
+
+### Writes
+| Frontend call                        | Method | Path                                         |
+|:-------------------------------------|:-------|:---------------------------------------------|
+| `sendMessage(id, body, tip?)`        | POST   | `/api/v1/conversations/{id}/messages`        |
+| `markAllNotificationsRead()`         | POST   | `/api/v1/notifications/read-all`             |
+| `updateUserProfile(patch)`           | PATCH  | `/api/v1/profile/me`                         |
+| `createPost(data)`                   | POST   | `/api/v1/posts/`                             |
+| `likePost(postId)` / `unlikePost`    | POST/DELETE | `/api/v1/posts/{id}/like`               |
+| `savePost(postId)` / `unsavePost`    | POST/DELETE | `/api/v1/posts/{id}/save`               |
+| `subscribeToCreator(id, plan?)`      | POST   | `/api/v1/subscriptions/`                     |
+| `unsubscribeFromCreator(id)`         | DELETE | `/api/v1/subscriptions/{creator_id}`         |
+| `createPayment(creatorId, planId)`   | POST   | `/api/v1/payments/`                          |
+| `sendPhoneOtp(phone)`                | POST   | `/api/v1/auth/phone/send-otp`                |
+| `verifyPhoneOtp(id, code)`           | POST   | `/api/v1/auth/phone/verify-otp`              |
+| `applyAsCreator(data)`               | POST   | `/api/v1/auth/creator/apply`                 |
+
+### Admin (require `X-Admin-Secret` header)
+| Purpose                        | Method | Path                                         |
+|:-------------------------------|:-------|:---------------------------------------------|
+| Creator CRUD (list/create/patch/soft-delete) | * | `/api/v1/admin/creators[/{handle}]`        |
+
+### Webhooks
+| Provider | Path                              |
+|:---------|:----------------------------------|
+| ECPay    | `POST /api/v1/webhooks/ecpay`     |
+
+`id` in creator paths is the handle (slug: `/creator/mindtita` → `mindtita`). UUID also works.
+
+---
+
+## Quick verification
+
+```bash
+# Health → {"status":"ok","db":"ok","redis":"ok"}
+curl -s http://localhost:8000/health | jq
+
+# Feed (dev user)
+curl -s http://localhost:8000/api/v1/feed/ | jq 'length'
+
+# Auth — which user am I right now?
+curl -s http://localhost:8000/api/v1/auth/me | jq
+
+# Like a post → resulting state
+POST_ID=$(docker exec aiqan_postgres psql -U aiqan -d aiqan -tAc 'SELECT id FROM creator_posts LIMIT 1')
+curl -s -X POST http://localhost:8000/api/v1/posts/$POST_ID/like | jq
+
+# Create a payment session for a paid plan
+curl -s -X POST http://localhost:8000/api/v1/payments/ \
+  -H 'Content-Type: application/json' \
+  -d '{"creator_id":"mindtita","plan_id":"mt-basic"}' | jq
 ```
 
 ---
 
-### 3. Configure environment
+## Authentication
 
-```bash
-cp .env.example .env.local
+`app/dependencies.py::get_current_user` resolves the request user in this order:
+
+1. **Supabase JWT** — `Authorization: Bearer <supabase access token>`. Token is verified with HS256 against `SUPABASE_JWT_SECRET`. Unknown users are auto-provisioned in `user_profiles` on first sight.
+2. **Dev user fallback** — when no Authorization header is present (or `SUPABASE_JWT_SECRET` is empty), returns the dev user seeded by `003_seed.sql` (configurable via `DEV_USER_ID`).
+
+### Phone verification & creator application
+
+Before a user can publish posts as a creator they must verify a phone number:
+
+```
+POST /api/v1/auth/phone/send-otp     body: {phone, purpose}
+POST /api/v1/auth/phone/verify-otp   body: {challenge_id, code}
+POST /api/v1/auth/creator/apply      body: {handle, display_name, bio?, country_code?}
 ```
 
-`.env.local` is gitignored. Edit it if you need to change any defaults. For local dev the defaults work as-is.
+`SMS_PROVIDER` controls delivery:
 
----
+| value      | behaviour                                              |
+|:-----------|:-------------------------------------------------------|
+| `console`  | Logs the code to the API container's stdout (dev only) |
+| `mitake`   | 簡訊通 (mitake.com.tw) — NT$0.2–0.5/SMS                |
+| `firebase` | Placeholder — Firebase Phone Auth runs on the frontend; the server only needs to verify the returned ID token |
 
-### 4. Run the server
-
-```bash
-cd backend/
-source .venv/bin/activate
-uvicorn app.main:app --reload
-```
-
-The server starts on `http://localhost:8000`.
-
----
-
-## Verifying the setup
-
-### Health check
+Watch OTPs during dev:
 
 ```bash
-curl http://localhost:8000/health
-```
-
-Expected response when both DB and Redis are running:
-
-```json
-{"status": "ok", "db": "ok", "redis": "ok"}
-```
-
-### Interactive API docs
-
-Open `http://localhost:8000/docs` in your browser for the full Swagger UI.
-
----
-
-## Working with creators
-
-All admin endpoints require the `X-Admin-Secret` header.
-
-### Create a creator
-
-```bash
-curl -X POST http://localhost:8000/api/v1/admin/creators \
-  -H "Content-Type: application/json" \
-  -H "X-Admin-Secret: dev_secret_change_me" \
-  -d '{"handle": "testuser", "display_name": "Test User", "country_code": "TH"}'
-```
-
-### List creators
-
-```bash
-curl http://localhost:8000/api/v1/admin/creators \
-  -H "X-Admin-Secret: dev_secret_change_me"
-```
-
-### Update a creator
-
-```bash
-curl -X PATCH http://localhost:8000/api/v1/admin/creators/testuser \
-  -H "Content-Type: application/json" \
-  -H "X-Admin-Secret: dev_secret_change_me" \
-  -d '{"display_name": "Updated Name"}'
-```
-
-### Soft-delete a creator
-
-```bash
-curl -X DELETE http://localhost:8000/api/v1/admin/creators/testuser \
-  -H "X-Admin-Secret: dev_secret_change_me"
+docker compose logs -f api | grep sms:console
 ```
 
 ---
 
-## TikTok sync
+## Payments (ECPay 綠界)
 
-### Mock mode (no TikTok account needed)
+The MVP integrates **ECPay AIO checkout** with its public sandbox credentials (pre-filled in `config.py`). Swap in your production merchant ID + hash key/iv via env vars when you're ready to ship.
 
-When `TIKTOK_MS_TOKEN` is empty (the default), the sync endpoint returns 3 realistic mock videos. This lets you test the full pipeline end-to-end without any TikTok credentials.
+Flow:
+
+1. Frontend → `POST /api/v1/payments/` with `{creator_id, plan_id}` → backend creates a `payment_requests` row and returns the exact form fields to POST to `ECPAY_ACTION_URL`.
+2. Frontend builds a hidden form and `.submit()`s it → user lands on ECPay to pay.
+3. ECPay → `POST /api/v1/webhooks/ecpay` (server-to-server) with the result. Webhook verifies `CheckMacValue` (SHA256 over sorted params + HashKey/HashIV), flips `payment_requests.status` to `paid`, and activates the matching subscription.
+4. ECPay bounces the user to `ECPAY_CLIENT_BACK_BASE/payment/return?id=<payment_id>` → frontend polls `/api/v1/payments/{id}` until the webhook has posted.
+
+For local dev the webhook URL must be reachable from ECPay's servers — use ngrok:
 
 ```bash
-# First create the creator
-curl -X POST http://localhost:8000/api/v1/admin/creators \
-  -H "Content-Type: application/json" \
-  -H "X-Admin-Secret: dev_secret_change_me" \
-  -d '{"handle": "testuser", "display_name": "Test User"}'
-
-# Then trigger a sync
-curl -X POST http://localhost:8000/api/v1/admin/sync/testuser \
-  -H "X-Admin-Secret: dev_secret_change_me"
+ngrok http 8000
+# copy the https URL into ECPAY_RETURN_BASE in .env.local
 ```
-
-Expected response:
-
-```json
-{
-  "handle": "testuser",
-  "synced_count": 3,
-  "skipped_count": 0,
-  "errors": []
-}
-```
-
-Run it a second time — all 3 videos will be skipped (Redis dedup at work):
-
-```json
-{
-  "handle": "testuser",
-  "synced_count": 0,
-  "skipped_count": 3,
-  "errors": []
-}
-```
-
-### Getting a real TikTok ms_token
-
-The `ms_token` is a cookie set by TikTok on authenticated sessions. To get one:
-
-1. Open [https://www.tiktok.com](https://www.tiktok.com) in Chrome or Firefox and **log in**.
-2. Open **DevTools** (`F12` or `Cmd+Option+I`).
-3. Go to the **Application** tab (Chrome) or **Storage** tab (Firefox).
-4. In the left panel expand **Cookies** → click `https://www.tiktok.com`.
-5. Find the cookie named **`msToken`** (it's a long random string, ~128+ characters).
-6. Copy its **Value**.
-7. Paste it into `.env.local`:
-
-```
-TIKTOK_MS_TOKEN=<paste here>
-```
-
-8. Restart the server. The next sync will use the real TikTokApi instead of mock data.
-
-Note: `ms_token` values expire. If sync starts returning empty results, repeat the steps above to get a fresh token.
 
 ---
 
-## Browsing synced content
+## Deployment notes (free tier)
 
-```bash
-# List all content
-curl "http://localhost:8000/api/v1/contents/"
-
-# Filter by creator handle
-curl "http://localhost:8000/api/v1/contents/?creator_handle=testuser"
-
-# Pagination
-curl "http://localhost:8000/api/v1/contents/?limit=10&offset=0"
-```
+- **Koyeb (API):** `docker build -t aiqan-api . && koyeb app init --docker aiqan-api`. Point env vars at Supabase + Upstash.
+- **Supabase (Postgres):** Run migrations (001 → 008) against the SQL editor. Pick Japan (ap-northeast-1) for Taiwan latency.
+- **Upstash (Redis):** Take the `rediss://` connection string, set as `REDIS_URL`.
+- **Cold start mitigation:** UptimeRobot ping on `/health` every 5 minutes.
 
 ---
 
@@ -213,35 +191,57 @@ curl "http://localhost:8000/api/v1/contents/?limit=10&offset=0"
 ```
 backend/
 ├── app/
-│   ├── main.py                  # FastAPI app, lifespan, CORS, router registration
-│   ├── config.py                # pydantic-settings config (reads .env.local / .env)
-│   ├── database.py              # asyncpg connection pool
-│   ├── redis_client.py          # redis.asyncio client
-│   ├── dependencies.py          # FastAPI dependencies: get_db, get_redis, require_admin
-│   ├── models/
-│   │   └── schemas.py           # Pydantic request/response models
+│   ├── main.py                 # FastAPI app + lifespan + CORS + router registration
+│   ├── config.py               # pydantic-settings (reads .env.local / .env)
+│   ├── database.py             # asyncpg pool
+│   ├── redis_client.py         # redis.asyncio client
+│   ├── dependencies.py         # get_db, get_redis, require_admin, get_current_user
+│   ├── models/schemas.py       # Pydantic request/response models
 │   ├── routers/
-│   │   ├── health.py            # GET /health
-│   │   ├── admin.py             # /api/v1/admin/* (creators, sync, pending-creators)
-│   │   └── contents.py          # /api/v1/contents/* (public read)
+│   │   ├── health.py           # GET /health
+│   │   ├── auth.py             # /api/v1/auth/* — me, phone OTP, creator apply, OAuth stubs
+│   │   ├── admin.py            # /api/v1/admin/creators — CRUD only (no sync)
+│   │   ├── creators.py         # /api/v1/creators/* (public profile + posts)
+│   │   ├── feed.py             # /api/v1/feed/
+│   │   ├── posts.py            # /api/v1/posts/ (create native post)
+│   │   ├── interactions.py     # /api/v1/posts/{id}/like & /save
+│   │   ├── profile.py          # /api/v1/profile/me
+│   │   ├── subscriptions.py    # /api/v1/subscriptions/*
+│   │   ├── payments.py         # /api/v1/payments/* (ECPay)
+│   │   ├── webhooks.py         # /api/v1/webhooks/ecpay
+│   │   ├── conversations.py    # /api/v1/conversations/*
+│   │   └── notifications.py    # /api/v1/notifications/*
 │   └── services/
-│       └── tiktok_scraper.py    # TikTok scraper + sync_creator logic
+│       ├── ecpay.py            # ECPay CheckMacValue + checkout params
+│       └── sms.py              # SMS provider interface (console / mitake / firebase)
 ├── migrations/
-│   └── 001_initial.sql          # Schema: creators, contents, pending_creators
-├── docker-compose.yml           # PostgreSQL 15 + Redis 7
-├── requirements.txt
-├── .env.example                 # Template — copy to .env.local
-├── .env.local                   # Local secrets — gitignored
+│   ├── 001_initial.sql         # creators
+│   ├── 002_features.sql        # plans, creator_posts, users, conversations, messages, notifications
+│   ├── 003_seed.sql            # demo data matching frontend mockups
+│   ├── 004_interactions.sql    # user_likes, user_saves + counters
+│   ├── 005_subscriptions.sql   # subscriptions
+│   ├── 006_payments.sql        # payment_requests
+│   ├── 007_auth.sql            # phone, supabase_user_id, OTP challenges
+│   └── 008_drop_scraper.sql    # drops pre-MVP contents + pending_creators
+├── Dockerfile                  # Slim python:3.11-slim image
+├── docker-compose.yml          # postgres + redis + api
+├── requirements.txt            # Runtime deps (fastapi, asyncpg, pyjwt, httpx, …)
+├── .env.example                # Template — copy to .env.local
 └── .gitignore
 ```
 
 ---
 
-## What's coming in Phase 2
+## Running without Docker
 
-- APScheduler for automated periodic syncing
-- Google Translate API integration for `translations` JSONB field
-- Language detection (`lang_detected`)
-- Instagram scraping
-- Supabase migration (from local Docker to hosted Postgres)
-- LINE Notify alerts for new content
+```bash
+cd backend/
+docker compose up -d postgres redis
+
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env.local
+
+uvicorn app.main:app --reload
+```

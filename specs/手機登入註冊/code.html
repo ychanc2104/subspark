@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-TW"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AiQan - Login</title>
+<!-- Google Fonts: Be Vietnam Pro -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration from Design System -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-container": "#ff6b6b",
+                    "on-error": "#ffffff",
+                    "background": "#f8f9fb",
+                    "on-surface-variant": "#584140",
+                    "on-primary": "#ffffff",
+                    "tertiary-container": "#00b179",
+                    "outline": "#8c706f",
+                    "tertiary-fixed-dim": "#52dea2",
+                    "surface-bright": "#f8f9fb",
+                    "surface": "#f8f9fb",
+                    "on-secondary-container": "#007072",
+                    "secondary-container": "#95f2f4",
+                    "on-tertiary-fixed": "#002113",
+                    "surface-container-highest": "#e1e2e4",
+                    "surface-container-high": "#e7e8ea",
+                    "error-container": "#ffdad6",
+                    "surface-tint": "#ae2f34",
+                    "on-secondary-fixed-variant": "#004f51",
+                    "on-tertiary-container": "#003b26",
+                    "inverse-on-surface": "#f0f1f3",
+                    "on-secondary": "#ffffff",
+                    "on-background": "#191c1e",
+                    "primary": "#ae2f34",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary": "#00696b",
+                    "on-primary-container": "#6d0010",
+                    "secondary-fixed-dim": "#78d5d7",
+                    "inverse-surface": "#2e3132",
+                    "inverse-primary": "#ffb3b0",
+                    "primary-fixed": "#ffdad8",
+                    "tertiary-fixed": "#72fbbc",
+                    "on-tertiary-fixed-variant": "#005236",
+                    "outline-variant": "#e0bfbd",
+                    "tertiary": "#006c48",
+                    "surface-dim": "#d9dadc",
+                    "surface-container-low": "#f3f4f6",
+                    "surface-container": "#edeef0",
+                    "on-primary-fixed-variant": "#8c1520",
+                    "on-surface": "#191c1e",
+                    "secondary-fixed": "#95f2f4",
+                    "primary-fixed-dim": "#ffb3b0",
+                    "on-primary-fixed": "#410006",
+                    "on-secondary-fixed": "#002020",
+                    "on-error-container": "#93000a",
+                    "on-tertiary": "#ffffff",
+                    "error": "#ba1a1a",
+                    "surface-variant": "#e1e2e4"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {},
+            "fontFamily": {
+                    "headline": ["Be Vietnam Pro"],
+                    "body": ["Be Vietnam Pro"],
+                    "label": ["Be Vietnam Pro"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Be Vietnam Pro', sans-serif; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface h-screen w-full relative overflow-hidden flex flex-col">
+<!-- Background Landing Page Visual Context -->
+<div class="absolute inset-0 w-full h-full bg-cover bg-center" data-alt="soft abstract flowing liquid shapes in pale warm coral and soft aqua tones representing a serene premium creative gallery environment" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCQD6dJamvCRr78YxZkp-b5sUj7QT5uUEIvXrGLW9S3Pf9j8ZfErxNapoh3bu2pkI0fbSZcq8mhiPnHFGcvc7jbT2xn6tamx-oRshhxHZk4XSGJ2zrTi_GVNI-g9HI0BVlWibPr2aUcjudrvrY3rM43cCsOE-zCxW8i7YJlti_c-ps3-o2chDuaQEY-bTh7GPgfZKmXtJUE1K8lISha-Cjv-gCkiWZdnb75d_YZV8EPZG_LyVhwL5_qvCOmR-gyjQn2i5B0lJql4g');">
+</div>
+<!-- Glassmorphism Backdrop Blur Overlay -->
+<div class="absolute inset-0 bg-surface/60 backdrop-blur-[32px] z-0"></div>
+<!-- TopAppBar Container (From JSON Blueprint) -->
+<!-- Applying exact style_ keys from JSON: style_bg_color, style_component_shape, style_shell_layout -->
+<header class="w-full top-0 bg-transparent flex justify-between items-center px-6 py-4 max-w-7xl mx-auto z-10 relative">
+<!-- Brand Logo (style_brand_logo, style_typography) -->
+<div class="font-['Be_Vietnam_Pro'] tracking-tight text-2xl font-bold bg-gradient-to-br from-[#ae2f34] to-[#ff6b6b] bg-clip-text text-transparent">
+            AiQan
+        </div>
+<!-- Trailing Actions (style_primary_color, style_universal_hover) -->
+<div class="flex items-center text-[#ae2f34] dark:text-[#ff6b6b] hover:opacity-80 transition-opacity cursor-pointer">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">help_outline</span>
+</div>
+</header>
+<!-- Main Content Canvas: Central Login Modal -->
+<!-- Suppressed BottomNavBar due to Semantic Shell Mandate (Transactional Screen) -->
+<main class="flex-1 w-full h-full flex items-center justify-center relative z-20 px-6 pb-20">
+<!-- Modal Card (Aura Minimalist Style) -->
+<!-- Layering: surface_container_lowest on top of blur, generous padding, ambient shadow, no borders -->
+<div class="w-full max-w-md bg-surface-container-lowest rounded-[2rem] p-8 md:p-10 shadow-[0_24px_40px_rgba(25,28,30,0.06)] flex flex-col gap-8 transform transition-all duration-500 hover:-translate-y-1">
+<!-- Header Section -->
+<div class="flex flex-col gap-2 text-center">
+<div class="w-16 h-16 mx-auto bg-surface-container-low rounded-full flex items-center justify-center mb-2 shadow-[0_8px_16px_rgba(25,28,30,0.03)]">
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">phone_iphone</span>
+</div>
+<h1 class="text-[1.75rem] font-headline font-semibold text-on-surface tracking-tight">使用手機號碼登入</h1>
+<p class="text-sm text-on-surface/60 font-body">我們將發送驗證碼以確認您的身分</p>
+</div>
+<!-- Form Section -->
+<form class="flex flex-col gap-5">
+<!-- Country/Region Selector (Soft Confidence Inputs) -->
+<div class="relative flex flex-col gap-1.5">
+<label class="text-xs font-medium text-on-surface/70 px-1">國籍/地區</label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface-container-low hover:bg-surface-container transition-colors rounded-xl px-5 py-4 text-on-surface font-body font-medium text-[15px] focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-outline-variant cursor-pointer border-none shadow-none">
+<option selected="" value="+886">台灣 +886</option>
+<option value="+852">香港 +852</option>
+<option value="+81">日本 +81</option>
+<option value="+1">美國 +1</option>
+</select>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface/50 pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Mobile Number Input -->
+<div class="relative flex flex-col gap-1.5">
+<label class="text-xs font-medium text-on-surface/70 px-1">手機號碼</label>
+<input autocomplete="tel-national" class="w-full bg-surface-container-low transition-colors rounded-xl px-5 py-4 text-on-surface placeholder:text-on-surface/40 font-body font-medium text-[15px] focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-outline-variant border-none shadow-none" placeholder="請輸入手機號碼" type="tel"/>
+</div>
+<!-- Primary CTA Button (Tactile Touch / Glass & Gradient Rule) -->
+<button class="mt-4 w-full bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-full py-4 px-6 font-medium text-[15px] tracking-wide hover:shadow-[0_12px_24px_rgba(174,47,52,0.15)] transition-all duration-300 transform active:scale-95 flex items-center justify-center gap-2" type="button">
+                    獲取驗證碼
+                    <span class="material-symbols-outlined text-xl">arrow_forward</span>
+</button>
+</form>
+<!-- Bottom Disclaimer -->
+<div class="text-center mt-2">
+<p class="text-[11px] text-on-surface/50 font-body leading-relaxed">
+                    點擊「獲取驗證碼」即表示您同意我們的 <br/>
+<a class="text-primary hover:text-primary-container transition-colors underline decoration-primary/30 underline-offset-2" href="#">服務條款</a> 與 <a class="text-primary hover:text-primary-container transition-colors underline decoration-primary/30 underline-offset-2" href="#">隱私權政策</a>
+</p>
+</div>
+</div>
+</main>
+</body></html>

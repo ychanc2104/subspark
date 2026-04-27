@@ -39,7 +39,8 @@
     "countries": {
       "TH": "Thailand",
       "VN": "Vietnam",
-      "ID": "Indonesia"
+      "ID": "Indonesia",
+      "PH": "Philippines"
     }
   },
   "card": {
@@ -103,6 +104,56 @@
     "payoutDesc": "Set up your payout account to receive subscription earnings"
   },
   "landing": {
+    "badge": "Creator-first platform",
+    "hero": {
+      "titlePrefix": "Keep",
+      "titleHighlight": "80%",
+      "titleSuffix": "of your creator income.",
+      "description": "Traditional platforms take too much. We believe creators deserve the biggest share. Join AiQan and turn your passion into a sustainable business with an industry-leading revenue model.",
+      "primaryCta": "Join as a creator",
+      "secondaryCta": "Learn more",
+      "revenueLabel": "Monthly revenue"
+    },
+    "features": {
+      "heading": "Built for your success.",
+      "subheading": "Everything you need to grow your audience and monetize your work, without technical friction.",
+      "revenue": {
+        "title": "Industry-leading revenue share",
+        "description": "Take home 80% of your revenue. We only win when you win."
+      },
+      "secure": {
+        "title": "Secure payments",
+        "description": "Global payment options with bank-grade security and automatic compliance support."
+      },
+      "fast": {
+        "title": "Fast setup",
+        "description": "Launch your page in under 5 minutes. No coding or design skills required."
+      },
+      "audience": {
+        "title": "Reach your audience",
+        "description": "Advanced discovery tools and SEO optimization help new fans find your content faster."
+      }
+    },
+    "creators": {
+      "heading": "Recommended creators",
+      "subheading": "Discover inspiring people building their communities on AiQan.",
+      "follow": "Follow",
+      "items": {
+        "sarah": "Digital artist and illustrator sharing weekly tutorials and resources.",
+        "marcus": "Tech commentator and software developer discussing latest trends.",
+        "elena": "Lifestyle vlogger and photographer capturing everyday beauty."
+      }
+    },
+    "cta": {
+      "headline": "Ready to build your own audience?",
+      "description": "Join thousands of creators moving to a fairer platform.",
+      "button": "Start creating today"
+    },
+    "a11y": {
+      "prevCreator": "Previous creator",
+      "nextCreator": "Next creator",
+      "goToCreator": "Go to creator {n}"
+    },
     "feature1Title": "Find fans who are willing to go the extra mile for your content!",
     "feature1Desc": "Every bit of your passion deserves care. Start your professional creator monetization journey today.",
     "feature2Title": "Data encryption and privacy protection — we care more than you do.",
@@ -135,6 +186,60 @@
     "audience": "Audience",
     "copyright": "Copyright",
     "publish": "Publish",
+    "accessDenied": {
+      "title": "Posting is unavailable",
+      "descMember": "This feature is available to creators only.",
+      "descGuest": "Please sign in first, then apply as a creator to publish posts.",
+      "backHome": "Back to home",
+      "toCreator": "Apply as creator",
+      "toLogin": "Go to login"
+    },
+    "editor": {
+      "backToContent": "Back to content",
+      "settingsTitle": "Post settings",
+      "publishingLabel": "Publishing",
+      "publishNow": "Publish now",
+      "schedulePost": "Schedule post",
+      "visibilityLabel": "Visibility",
+      "watermark": "Enable download watermark",
+      "publishPost": "Publish post",
+      "publishing": "Publishing...",
+      "dragDrop": "Drag and drop media here, or click to upload",
+      "dragDropHint": "Supports high-res JPG, PNG, or MP4",
+      "editorTitlePlaceholder": "Enter your title...",
+      "editorBodyPlaceholder": "Tell your story...",
+      "previewLabel": "Live preview",
+      "previewHint": "Formatting preview appears here as you type.",
+      "audienceDesc": {
+        "public": "Anyone can view this post",
+        "premium": "Requires one-time payment",
+        "subscribers": "Active subscribers only"
+      },
+      "toolbar": {
+        "heading1": "Heading 1",
+        "heading2": "Heading 2",
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underline",
+        "strike": "Strikethrough",
+        "link": "Insert link",
+        "placeholder": "text",
+        "linkPrompt": "Enter link URL",
+        "linkText": "Link text"
+      },
+      "font": {
+        "family": {
+          "body": "Default font",
+          "serif": "Serif",
+          "mono": "Monospace"
+        },
+        "size": {
+          "sm": "Small",
+          "md": "Medium",
+          "lg": "Large"
+        }
+      }
+    },
     "audiences": {
       "public": "Public",
       "subscribers": "Subscribers only",
@@ -146,6 +251,28 @@
       "cc-by": "CC BY",
       "cc-by-nc": "CC BY-NC",
       "all-rights-reserved": "All rights reserved"
+    }
+  },
+  "creatorSettings": {
+    "title": "Creator settings",
+    "subtitle": "Mapped from specs/creator settings",
+    "sections": {
+      "plan": {
+        "title": "Subscription and channel pricing",
+        "monthlyLabel": "Monthly plan (NT$)",
+        "singleUnlockLabel": "Single unlock (NT$)"
+      },
+      "protection": {
+        "title": "Comments and copyright protection",
+        "allowNonSubscriberComment": "Allow comments from non-subscribers",
+        "watermark": "Enable download protection watermark"
+      },
+      "payout": {
+        "title": "Payout settings",
+        "bankCode": "Bank code",
+        "account": "Account number",
+        "save": "Save settings"
+      }
     }
   },
   "faq": {

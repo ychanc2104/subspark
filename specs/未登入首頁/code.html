@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AiQan - 動態</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-variant": "#e1e2e4",
+                        "surface-container-highest": "#e1e2e4",
+                        "on-tertiary": "#ffffff",
+                        "surface-tint": "#ae2f34",
+                        "secondary-container": "#95f2f4",
+                        "error": "#ba1a1a",
+                        "surface-dim": "#d9dadc",
+                        "on-background": "#191c1e",
+                        "surface": "#f8f9fb",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-tertiary-container": "#003b26",
+                        "on-secondary-fixed": "#002020",
+                        "inverse-on-surface": "#f0f1f3",
+                        "tertiary-fixed-dim": "#52dea2",
+                        "tertiary": "#006c48",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "inverse-primary": "#ffb3b0",
+                        "error-container": "#ffdad6",
+                        "on-primary-container": "#6d0010",
+                        "surface-container-high": "#e7e8ea",
+                        "on-secondary-fixed-variant": "#004f51",
+                        "secondary-fixed": "#95f2f4",
+                        "outline-variant": "#e0bfbd",
+                        "on-primary-fixed-variant": "#8c1520",
+                        "surface-container-low": "#f3f4f6",
+                        "secondary-fixed-dim": "#78d5d7",
+                        "tertiary-container": "#00b179",
+                        "outline": "#8c706f",
+                        "on-tertiary-fixed": "#002113",
+                        "surface-container": "#edeef0",
+                        "on-secondary-container": "#007072",
+                        "primary": "#ae2f34",
+                        "on-primary-fixed": "#410006",
+                        "tertiary-fixed": "#72fbbc",
+                        "surface-bright": "#f8f9fb",
+                        "secondary": "#00696b",
+                        "primary-fixed-dim": "#ffb3b0",
+                        "primary-fixed": "#ffdad8",
+                        "on-surface": "#191c1e",
+                        "on-error-container": "#93000a",
+                        "on-secondary": "#ffffff",
+                        "primary-container": "#ff6b6b",
+                        "on-surface-variant": "#584140",
+                        "on-error": "#ffffff",
+                        "inverse-surface": "#2e3132",
+                        "background": "#f8f9fb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {},
+                    "fontFamily": {
+                        "headline": ["Be Vietnam Pro"],
+                        "body": ["Be Vietnam Pro"],
+                        "label": ["Be Vietnam Pro"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Be Vietnam Pro', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .material-symbols-outlined.filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+<!-- TopNavBar -->
+<nav class="sticky top-0 w-full z-[100] bg-surface-container-lowest/80 backdrop-blur-[20px] shadow-lg shadow-black/5">
+<div class="flex justify-between items-center px-8 h-20 w-full max-w-7xl mx-auto">
+<div class="flex items-center gap-8">
+<a class="text-2xl font-black text-primary font-headline tracking-tight" href="index.html">AiQan</a>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden md:flex items-center gap-4 mr-2">
+<a class="text-on-surface-variant hover:opacity-80 transition-all duration-300 flex items-center justify-center w-10 h-10" href="home.html">
+<span class="material-symbols-outlined">home</span>
+</a>
+<a class="text-on-surface-variant hover:opacity-80 transition-all duration-300 flex items-center justify-center w-10 h-10" href="#">
+<span class="material-symbols-outlined">chat</span>
+</a>
+</div>
+<button class="text-on-surface-variant hover:opacity-80 transition-all duration-300 hidden md:block w-10 h-10 flex items-center justify-center">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:opacity-80 transition-all duration-300 hidden md:block w-10 h-10 flex items-center justify-center">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<button class="bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-2.5 rounded-full font-medium hover:opacity-90 transition-all shadow-md shadow-primary/20 ml-2">
+                    登入
+                </button>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-full border border-outline-variant/50 text-on-surface-variant hover:bg-surface-container-low transition-all text-sm font-medium ml-2">
+<span class="material-symbols-outlined text-[18px]">language</span>
+<span>繁體中文</span>
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+</div>
+</div>
+</nav>
+<div class="max-w-7xl mx-auto flex">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col gap-2 p-4 sticky left-0 top-20 h-[calc(100vh-80px)] w-64 border-r-0 bg-[#f8f9fb] dark:bg-slate-900 tonal shift using bg-[#f3f4f6] dark:bg-slate-800 flat no shadows font-['Be_Vietnam_Pro'] text-sm font-medium">
+<div class="mb-6 px-4">
+<h2 class="text-xl font-bold bg-gradient-to-br from-[#ae2f34] to-[#ff6b6b] bg-clip-text text-transparent">AiQan</h2>
+<p class="text-on-surface-variant text-xs mt-1">創作者藝廊</p>
+</div>
+<nav class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-800 text-[#ae2f34] dark:text-[#ff6b6b] rounded-xl shadow-sm hover:translate-x-1 transition-all duration-200 Active items use a subtle ghost border of 20% opacity" href="#">
+<span class="material-symbols-outlined" data-icon="dynamic_feed">dynamic_feed</span>
+                    動態
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 hover:translate-x-1 transition-all duration-200 rounded-xl" href="#">
+<span class="material-symbols-outlined" data-icon="favorite">favorite</span>
+                    喜歡
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 hover:translate-x-1 transition-all duration-200 rounded-xl" href="#">
+<span class="material-symbols-outlined" data-icon="bookmarks">bookmarks</span>
+                    收藏
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 hover:translate-x-1 transition-all duration-200 rounded-xl" href="#">
+<span class="material-symbols-outlined" data-icon="group_add">group_add</span>
+                    已追蹤
+                </a>
+<button class="mt-4 w-full py-4 bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-full font-bold shadow-md hover:shadow-[0_8px_24px_rgba(25,28,30,0.12)] transition-shadow">
+                發佈
+            </button>
+</nav>
+<div class="mt-auto px-4 pb-4">
+<div class="flex flex-wrap gap-x-3 gap-y-2 text-xs text-on-surface-variant/70">
+<a class="hover:text-primary transition-colors" href="#">歡迎頁</a>
+<a class="hover:text-primary transition-colors" href="#">首頁</a>
+<a class="hover:text-primary transition-colors" href="#">常見問題</a>
+<a class="hover:text-primary transition-colors" href="#">隱私權政策</a>
+<a class="hover:text-primary transition-colors" href="#">使用者條款</a>
+<a class="hover:text-primary transition-colors" href="#">退款政策</a>
+</div>
+<p class="text-xs text-on-surface-variant/50 mt-4">© 2024 AiQan.</p>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-4 py-8">
+<div class="flex flex-col gap-12">
+<!-- Post Card 1 -->
+<article class="bg-surface-container-lowest rounded-xl shadow-[0_24px_40px_-12px_rgba(25,28,30,0.06)] overflow-hidden">
+<div class="p-8">
+<div class="flex items-center gap-4 mb-6">
+<img alt="Avatar" class="w-12 h-12 rounded-full object-cover shadow-sm" data-alt="close-up portrait of a young woman with natural makeup in soft studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCc5cluH442vzqhjc2CaZejKyqY4qOOrpEgJGJmbvZMj68R2OFNi60Ek3Bo4gERFn4iyBmyDmAROmfD1OrrufiwLvSY3NLJveiJXCc5ueCdUwziYgYXsDtgwDZR65QHfYKNl9k8TyhHw1xnA5P88Nzba5TfFP55WAqpDXRPNYLOHlLEg-f_53cHt02kXj42_wZvzuyJAWtZQkRCeX6YGFWk0yhaIMwuCsMXfTqVeZFqWOwzSM13GgbXb6Fgo2iPVVMWdTA1jGNkHQ"/>
+<div>
+<h3 class="font-bold text-on-surface text-lg">Elena Rossi</h3>
+<p class="text-on-surface-variant text-sm">2小時前</p>
+</div>
+</div>
+<p class="text-on-surface mb-6 leading-relaxed">剛完成這件作品。試圖捕捉城市環境中轉瞬即逝的本質。剛性結構與有機運動之間的對比令人著迷。 🏙️🎨</p>
+<img alt="Post media" class="w-full h-auto rounded-xl mb-6 shadow-sm" data-alt="abstract architectural painting with bold strokes of coral, aqua and deep blue on canvas" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_j3pTMiabF6VYm0xiwTuX20n7FKVe_Zeye-K4rBWZPkswJF4D6E6YWGogwTjMPwzT1tv1OkpGJGeaeZmvmRxl1pg4neJvfaQkITW_MY_DZSy7YE6ps_PfbWa_7sU63nnSfQtp3ZMS-qsYtShzs4Y9Ol3HzmvhpgvzbFy0WlKXYqpBBsj2Sgx0DntD7sFd7aKr1DqAs4AVIJ8V1HhWvflP3xw0dBeAhP7DeoC7yOHy3fVHPi261nsNSZMNgtJ8Z8ZJMHqJSpyi6w"/>
+<!-- Interaction Bar -->
+<div class="flex justify-between items-center pt-4 border-t border-outline-variant/20 text-on-surface-variant">
+<div class="flex items-center gap-2 hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[20px]" data-icon="visibility">visibility</span>
+<span class="text-sm font-medium">1.2k</span>
+</div>
+<div class="flex items-center gap-2 hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[20px]" data-icon="favorite">favorite</span>
+<span class="text-sm font-medium">856</span>
+</div>
+<div class="flex items-center gap-2 hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[20px]" data-icon="bookmark">bookmark</span>
+<span class="text-sm font-medium">210</span>
+</div>
+<div class="flex items-center gap-2 hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[20px]" data-icon="payments">payments</span>
+<span class="text-sm font-medium">45</span>
+</div>
+</div>
+</div>
+</article>
+<!-- Post Card 2 -->
+<article class="bg-surface-container-lowest rounded-xl shadow-[0_24px_40px_-12px_rgba(25,28,30,0.06)] overflow-hidden">
+<div class="p-8">
+<div class="flex items-center gap-4 mb-6">
+<img alt="Avatar" class="w-12 h-12 rounded-full object-cover shadow-sm" data-alt="portrait of a young man with glasses and short beard smiling slightly outdoors" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPHXbfy2ctk-PaIx96E9C2NaYkRu3OZyDo7YXo1ppNf2UNiLv1WgKznO9Mg1UOcX7E1iAB1QO5VCO_vWJG4-N3nI1hnF62KiBzZ4Wl6aBgM-vMBRReotWpZT4vRAfsvq1RVE_o-5EoMeXah_m3IGmyJBUWKNhTnLsIi-Wq1_4xUeHSHKOwsxHNCmzWld1mDwz_RoX6OWDbt8iT60WRNZXpjyUmhQ-UryO7UvaDrK8r5WoluI5llDeZc_fXGXZrZQdt-bIa3Z4HWA"/>
+<div>
+<h3 class="font-bold text-on-surface text-lg">Marcus Chen</h3>
+<p class="text-on-surface-variant text-sm">5小時前</p>
+</div>
+</div>
+<p class="text-on-surface mb-6 leading-relaxed">今天探索新的聲景。將類比合成器與當地市場的實地錄音疊加在一起。紋理非常豐富。片段即將發布！ 🎧🎹</p>
+<div class="bg-surface-container-low rounded-xl p-8 mb-6 flex items-center justify-center min-h-[200px]">
+<span class="material-symbols-outlined text-6xl text-primary" data-icon="graphic_eq">graphic_eq</span>
+</div>
+<!-- Interaction Bar -->
+<div class="flex justify-between items-center pt-4 border-t border-outline-variant/20 text-on-surface-variant">
+<div class="flex items-center gap-2 hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[20px]" data-icon="visibility">visibility</span>
+<span class="text-sm font-medium">890</span>
+</div>
+<div class="flex items-center gap-2 hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[20px]" data-icon="favorite">favorite</span>
+<span class="text-sm font-medium">420</span>
+</div>
+<div class="flex items-center gap-2 hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[20px]" data-icon="bookmark">bookmark</span>
+<span class="text-sm font-medium">85</span>
+</div>
+<div class="flex items-center gap-2 hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[20px]" data-icon="payments">payments</span>
+<span class="text-sm font-medium">12</span>
+</div>
+</div>
+</div>
+</article>
+</div>
+</main>
+</div>
+</body></html>

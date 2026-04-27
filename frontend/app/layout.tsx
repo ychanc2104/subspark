@@ -1,22 +1,25 @@
 import type { Metadata } from 'next'
+import { Be_Vietnam_Pro } from 'next/font/google'
 import { Providers } from './providers'
+import '@fontsource/material-symbols-outlined'
 import './globals.css'
+
+const beVietnamPro = Be_Vietnam_Pro({
+  subsets: ['latin', 'vietnamese'],
+  weight: ['400', '500', '600', '700', '800', '900'],
+  variable: '--font-be-vietnam-pro',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: 'AiQan',
-  description: 'AiQan',
+  description: 'AiQan — 人與人互動即可訂閱',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-TW" suppressHydrationWarning>
-      <head>
-        <meta
-          httpEquiv="Content-Security-Policy"
-          content="frame-src 'self' https://www.tiktok.com https://*.tiktok.com https://www.youtube.com https://*.youtube.com https://www.instagram.com https://*.instagram.com;"
-        />
-      </head>
-      <body className="bg-gray-100 dark:bg-gray-950 min-h-screen antialiased transition-colors">
+    <html lang="zh-TW" suppressHydrationWarning className={beVietnamPro.variable}>
+      <body className="bg-surface text-on-surface min-h-screen antialiased transition-colors">
         <Providers>{children}</Providers>
       </body>
     </html>

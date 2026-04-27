@@ -1,158 +1,170 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import Script from 'next/script'
+import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
 import BottomNav from '@/components/layout/BottomNav'
-import VideoEmbed from '@/components/content/VideoEmbed'
-import { getCreatorProfile, getCreatorPosts } from '@/lib/api'
+import {
+  getCreatorProfile,
+  getCreatorPosts,
+  subscribeToCreator,
+  unsubscribeFromCreator,
+  createPayment,
+  redirectToEcpay,
+} from '@/lib/api'
 import type { CreatorProfile, CreatorPost } from '@/lib/types'
 import { timeAgo, countryFlag, formatCount } from '@/lib/utils'
+import { useViewerRole } from '@/lib/viewerRole'
 
-// ─── Subscription Plan Panel ──────────────────────────────────────────────────
+// ─── Unlock Modal ─────────────────────────────────────────────────────────────
 
-function PlanPanel({ creator }: { creator: CreatorProfile }) {
-  const [selected, setSelected] = useState<string | null>(null)
+function UnlockModal({
+  post,
+  creator,
+  onClose,
+}: {
+  post: CreatorPost
+  creator: CreatorProfile
+  onClose: () => void
+}) {
+  const canFollow = post.audience === 'follow' || post.audience === 'subscribers'
+  const plans = creator.plans.filter(p => {
+    if (post.audience === 'follow') return false
+    if (post.audience === 'subscribers') return true
+    return p.price > 0
+  })
 
-  return (
-    <aside className="hidden md:flex flex-col w-64 flex-shrink-0 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 pt-4 pb-6 px-3 sticky top-14 h-[calc(100vh-56px)] overflow-y-auto transition-colors">
-      <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest px-3 mb-3">
-        個人化版面
-      </p>
-      <div className="flex flex-col gap-2 px-1">
-        {creator.plans.map(plan => (
-          <button
-            key={plan.id}
-            onClick={() => setSelected(plan.id)}
-            className={`text-left rounded-xl px-3 py-3 transition-all border text-sm ${
-              selected === plan.id
-                ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/50'
-                : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-700'
-            }`}
-          >
-            <p className="font-semibold text-gray-800 dark:text-gray-100">
-              {plan.name}
-              {plan.price === 0 && (
-                <span className="ml-2 text-xs bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400 px-1.5 py-0.5 rounded-full">
-                  免費
-                </span>
-              )}
-            </p>
-            {plan.price > 0 && (
-              <p className="text-xs text-blue-600 dark:text-blue-400 font-medium mt-0.5">
-                NT${plan.price} / 月
-              </p>
-            )}
-            <ul className="mt-1.5 space-y-0.5">
-              {plan.perks.map(perk => (
-                <li key={perk} className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                  <span className="text-green-500">✓</span> {perk}
-                </li>
-              ))}
-            </ul>
-          </button>
-        ))}
-      </div>
-
-      {selected && (
-        <button className="mt-4 mx-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors">
-          立即訂閱
-        </button>
-      )}
-
-      <div className="border-t border-gray-100 dark:border-gray-800 my-4 mx-3" />
-
-      <button className="mx-1 border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 text-sm font-medium py-2.5 rounded-xl hover:border-yellow-400 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors">
-        💰 單篇解鎖
-      </button>
-    </aside>
-  )
-}
-
-// ─── Creator Post Card ────────────────────────────────────────────────────────
-
-const audienceLabel: Record<string, { label: string; color: string }> = {
-  public:      { label: '公開', color: 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400' },
-  subscribers: { label: '訂閱限定', color: 'bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400' },
-  premium:     { label: '付費限定', color: 'bg-yellow-50 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-400' },
-  private:     { label: '私人', color: 'bg-red-50 dark:bg-red-900/40 text-red-600 dark:text-red-400' },
-}
-
-function PostCard({ post }: { post: CreatorPost }) {
-  const aud = audienceLabel[post.audience]
-  const isLocked = post.audience !== 'public'
+  useEffect(() => {
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = '' }
+  }, [])
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 overflow-hidden mb-4 shadow-sm transition-colors">
-      {/* Video embed */}
-      {post.platform !== 'native' && post.videoId && !isLocked && (
-        <VideoEmbed
-          platform={post.platform as 'tiktok' | 'youtube' | 'instagram'}
-          videoId={post.videoId}
-          originalUrl={post.originalUrl ?? '#'}
-        />
-      )}
-
-      {/* Locked overlay for non-public posts */}
-      {isLocked && (
-        <div className="h-32 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 flex items-center justify-center">
-          <div className="text-center">
-            <div className="text-3xl mb-1">🔒</div>
-            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">訂閱後解鎖</p>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+      <div
+        className="relative bg-surface-container-lowest rounded-2xl w-full max-w-sm shadow-2xl z-10 overflow-hidden"
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="px-6 pt-6 pb-4 border-b border-outline-variant/10">
+          <div className="flex items-center justify-between mb-1">
+            <h2 className="font-bold text-on-surface text-base font-headline">解鎖內容</h2>
+            <button
+              onClick={onClose}
+              className="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-low transition-colors"
+            >
+              <span className="material-symbols-outlined text-[20px]">close</span>
+            </button>
           </div>
-        </div>
-      )}
-
-      <div className="px-4 py-3">
-        <div className="flex items-start justify-between gap-2 mb-2">
-          <div>
-            {post.title && (
-              <h3 className="font-semibold text-gray-900 dark:text-white text-sm mb-1">{post.title}</h3>
-            )}
-            <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-3">{post.body}</p>
-          </div>
-          <span className={`flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${aud.color}`}>
-            {aud.label}
-          </span>
+          {post.title && <p className="text-sm text-on-surface-variant line-clamp-2">{post.title}</p>}
         </div>
 
-        <div className="flex items-center justify-between text-xs text-gray-400 dark:text-gray-500 pt-2 border-t border-gray-100 dark:border-gray-800">
-          <span>{timeAgo(post.publishedAt)}</span>
-          <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-              {post.viewCount}
-            </span>
-            <span className="flex items-center gap-1">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-              </svg>
-              {formatCount(post.likes)}
-            </span>
-            <span className="flex items-center gap-1 text-yellow-500">
-              🎁 {formatCount(post.tips)}
-            </span>
-          </div>
+        <div className="px-6 py-5 space-y-3">
+          {canFollow && (
+            <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-tertiary-container/30 ring-1 ring-tertiary/20 hover:bg-tertiary-container/50 transition-colors text-left">
+              <div>
+                <p className="text-sm font-semibold text-on-tertiary-container">追蹤創作者</p>
+                <p className="text-xs text-on-surface-variant mt-0.5">免費追蹤，即可閱讀此內容</p>
+              </div>
+              <span className="material-symbols-outlined text-tertiary text-[22px] ml-3">favorite</span>
+            </button>
+          )}
+          {plans.map(plan => (
+            <button
+              key={plan.id}
+              className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-surface-container-low hover:ring-1 hover:ring-primary/20 transition-all text-left"
+            >
+              <div>
+                <p className="text-sm font-semibold text-on-surface">{plan.name}</p>
+                <p className="text-xs text-primary mt-0.5">NT${plan.price} / 月</p>
+                {plan.perks.length > 0 && (
+                  <p className="text-[11px] text-on-surface-variant mt-0.5">
+                    {plan.perks[0]}{plan.perks.length > 1 ? ` 等 ${plan.perks.length} 項` : ''}
+                  </p>
+                )}
+              </div>
+              <span className="text-xs bg-gradient-to-br from-primary to-primary-container text-on-primary px-3 py-1.5 rounded-full font-medium ml-3 flex-shrink-0">
+                訂閱
+              </span>
+            </button>
+          ))}
         </div>
       </div>
     </div>
   )
 }
 
+// ─── Creator Post Card ────────────────────────────────────────────────────────
+
+function PostCard({ post, creator }: { post: CreatorPost; creator: CreatorProfile }) {
+  const [showUnlock, setShowUnlock] = useState(false)
+  const isLocked = post.audience !== 'public'
+
+  return (
+    <>
+      <div className="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-[0_8px_30px_rgba(25,28,30,0.04)] border border-outline-variant/10 group cursor-pointer">
+        {post.title || isLocked ? (
+          <div className="p-5">
+            {post.title && (
+              <h3 className="font-semibold text-on-surface text-sm mb-2 font-headline">{post.title}</h3>
+            )}
+            {isLocked ? (
+              <div className="flex flex-col items-center justify-center py-6 rounded-xl bg-surface-container-low border border-dashed border-outline-variant/30 gap-3">
+                <div className="w-10 h-10 bg-surface-container-lowest/80 backdrop-blur-md rounded-full flex items-center justify-center shadow-sm">
+                  <span className="material-symbols-outlined text-primary text-[20px]">lock</span>
+                </div>
+                <p className="text-xs text-on-surface-variant">訂閱後解鎖</p>
+                <button
+                  onClick={() => setShowUnlock(true)}
+                  className="text-xs bg-gradient-to-br from-primary to-primary-container text-on-primary px-5 py-2 rounded-full font-medium shadow-sm shadow-primary/20"
+                >
+                  解鎖閱讀
+                </button>
+              </div>
+            ) : (
+              <p className="text-sm text-on-surface-variant line-clamp-3">{post.body}</p>
+            )}
+          </div>
+        ) : null}
+
+        <div className="p-5 flex justify-between items-center border-t border-outline-variant/10">
+          <div className="flex items-center gap-4 text-on-surface-variant">
+            <button className="flex items-center gap-1.5 hover:text-primary transition-colors">
+              <span className="material-symbols-outlined text-[20px]">favorite</span>
+              <span className="text-sm font-medium">{formatCount(post.likes)}</span>
+            </button>
+            <button className="flex items-center gap-1.5 hover:text-on-surface transition-colors">
+              <span className="material-symbols-outlined text-[20px]">chat_bubble</span>
+              <span className="text-sm font-medium">{post.viewCount}</span>
+            </button>
+          </div>
+          <button className="text-on-surface-variant hover:text-on-surface transition-colors">
+            <span className="material-symbols-outlined text-[20px]">bookmark</span>
+          </button>
+        </div>
+      </div>
+
+      {showUnlock && (
+        <UnlockModal post={post} creator={creator} onClose={() => setShowUnlock(false)} />
+      )}
+    </>
+  )
+}
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-type PostTab = 'all' | 'general' | 'paid'
+type PostTab = 'all' | 'locked' | string
 
 export default function CreatorPage({ id }: { id: string }) {
-  const [creator, setCreator] = useState<CreatorProfile | null>(null)
-  const [posts, setPosts] = useState<CreatorPost[]>([])
+  const router = useRouter()
+  const { canUseAuthFeatures } = useViewerRole()
+  const [creator, setCreator]       = useState<CreatorProfile | null>(null)
+  const [posts, setPosts]           = useState<CreatorPost[]>([])
   const [bioExpanded, setBioExpanded] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [postTab, setPostTab] = useState<PostTab>('all')
+  const [loading, setLoading]       = useState(true)
+  const [postTab, setPostTab]       = useState<PostTab>('all')
+  const [busy, setBusy]             = useState(false)
 
   useEffect(() => {
     Promise.all([getCreatorProfile(id), getCreatorPosts(id)]).then(([c, p]) => {
@@ -162,20 +174,41 @@ export default function CreatorPage({ id }: { id: string }) {
     })
   }, [id])
 
+  async function handleSubscribe() {
+    if (!canUseAuthFeatures) {
+      router.push('/login')
+      return
+    }
+    if (!creator || busy) return
+    const plan = creator.plans.find(p => p.price > 0) ?? creator.plans[0]
+    if (!plan) return
+    setBusy(true)
+    try {
+      if (plan.price === 0) {
+        await subscribeToCreator(creator.id, plan.id)
+        setCreator(prev => prev ? { ...prev, isSubscribed: true, myPlanSlug: plan.id, subscriberCount: prev.subscriberCount + 1 } : prev)
+      } else {
+        const session = await createPayment(creator.id, plan.id, 'ALL')
+        redirectToEcpay(session)
+      }
+    } catch (err) {
+      console.error('subscribe failed', err)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (loading) {
     return (
       <>
         <Header />
-        <div className="pt-14 min-h-screen">
-          <div className="flex max-w-screen-xl mx-auto">
-            <div className="hidden md:block w-64 flex-shrink-0 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 h-[calc(100vh-56px)]" />
-            <main className="flex-1 px-4 py-4 max-w-2xl mx-auto">
-              <div className="animate-pulse space-y-4">
-                <div className="h-32 bg-gray-200 dark:bg-gray-800 rounded-xl" />
-                <div className="h-20 bg-gray-200 dark:bg-gray-800 rounded-xl" />
-                <div className="h-48 bg-gray-200 dark:bg-gray-800 rounded-xl" />
-              </div>
-            </main>
+        <div className="pt-20 min-h-screen bg-surface">
+          <div className="animate-pulse">
+            <div className="h-64 md:h-80 bg-surface-container-low" />
+            <div className="max-w-[1200px] mx-auto px-6 md:px-12 pt-6 space-y-4">
+              <div className="h-24 bg-surface-container-low rounded-xl" />
+              <div className="h-48 bg-surface-container-low rounded-xl" />
+            </div>
           </div>
         </div>
         <BottomNav />
@@ -187,8 +220,11 @@ export default function CreatorPage({ id }: { id: string }) {
     return (
       <>
         <Header />
-        <div className="pt-14 min-h-screen flex items-center justify-center">
-          <p className="text-gray-500">找不到創作者</p>
+        <div className="pt-20 min-h-screen flex items-center justify-center">
+          <div className="text-center text-on-surface-variant">
+            <span className="material-symbols-outlined text-5xl mb-3 block">person_off</span>
+            <p className="text-sm">找不到創作者</p>
+          </div>
         </div>
         <BottomNav />
       </>
@@ -196,103 +232,134 @@ export default function CreatorPage({ id }: { id: string }) {
   }
 
   const flag = countryFlag[creator.country] ?? ''
+  const subscribePrice = creator.plans.find(p => p.price > 0)?.price
+
+  const filteredPosts = posts.filter(p =>
+    postTab === 'locked' ? p.audience !== 'public' : true
+  )
 
   return (
     <>
-      <Script src="https://www.tiktok.com/embed.js" strategy="lazyOnload" />
       <Header />
 
-      <div className="pt-14 min-h-screen">
-        <div className="flex max-w-screen-xl mx-auto">
-          {/* Left: subscription plans */}
-          <PlanPanel creator={creator} />
+      <div className="pt-20 min-h-screen bg-surface">
+        <div className="max-w-[1200px] mx-auto pb-24">
 
-          {/* Right: creator content */}
-          <main className="flex-1 min-w-0 pb-20 md:pb-6">
-            <div className="px-4 py-4 max-w-2xl mx-auto">
+          {/* ── Hero banner ── */}
+          <div className="relative w-full h-64 md:h-80 lg:h-96 rounded-b-3xl overflow-hidden shadow-[0_12px_40px_rgba(25,28,30,0.06)]">
+            <div className={`w-full h-full bg-gradient-to-r ${creator.bannerColor}`} />
+            <div className="absolute inset-0 bg-gradient-to-t from-surface-container-low/90 via-transparent to-transparent" />
+          </div>
 
-              {/* Creator profile card */}
-              <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 overflow-hidden mb-4 shadow-sm">
-                {/* Banner */}
-                <div className={`h-32 bg-gradient-to-r ${creator.bannerColor}`} />
+          {/* ── Profile info overlay ── */}
+          <div className="px-6 md:px-12 -mt-20 relative z-10">
+            <div className="flex flex-col md:flex-row gap-6 md:items-end md:justify-between">
 
-                {/* Profile info */}
-                <div className="px-4 pb-4">
-                  <div className="flex items-end justify-between -mt-8 mb-3">
-                    <div className={`w-16 h-16 rounded-full ${creator.avatarColor} border-4 border-white dark:border-gray-900 flex items-center justify-center text-white text-2xl font-bold flex-shrink-0`}>
-                      {creator.name.charAt(0)}
-                    </div>
-                    <button className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 p-2">
-                      ⋯
-                    </button>
+              {/* Avatar + name */}
+              <div className="flex items-end gap-6">
+                <div className="relative">
+                  <div className={`w-32 h-32 md:w-40 md:h-40 rounded-full ${creator.avatarColor} border-4 border-surface-container-lowest flex items-center justify-center text-white text-5xl font-bold shadow-[0_8px_24px_rgba(25,28,30,0.08)]`}>
+                    {creator.name.charAt(0)}
                   </div>
-
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h1 className="font-bold text-gray-900 dark:text-white text-lg leading-tight">
-                        {creator.name}
-                      </h1>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">{creator.handle}</p>
-                    </div>
-                    <span className="text-xl" suppressHydrationWarning>{flag}</span>
+                  <div className="absolute bottom-2 right-2 bg-surface-container-lowest p-1.5 rounded-full shadow-sm">
+                    <span className="material-symbols-outlined text-primary text-sm">public</span>
                   </div>
-
-                  <div className="flex gap-4 text-sm text-gray-600 dark:text-gray-400 mt-2">
-                    <span><strong className="text-gray-900 dark:text-white">{formatCount(creator.postCount)}</strong> 貼文</span>
-                    <span><strong className="text-gray-900 dark:text-white">{formatCount(creator.subscriberCount)}</strong> 訂閱者</span>
-                    <span><strong className="text-gray-900 dark:text-white">{formatCount(creator.likeCount)}</strong> 愛心</span>
-                  </div>
-
-                  {creator.bio && (
-                    <div className="mt-2">
-                      <p className={`text-sm text-gray-600 dark:text-gray-400 ${bioExpanded ? '' : 'line-clamp-2'}`}>
-                        {creator.bio}
-                      </p>
-                      <button
-                        onClick={() => setBioExpanded(v => !v)}
-                        className="text-xs text-blue-600 dark:text-blue-400 mt-0.5 hover:underline"
-                      >
-                        {bioExpanded ? '收起' : '顯示更多'}
-                      </button>
-                    </div>
-                  )}
+                </div>
+                <div className="mb-2">
+                  <h2 className="text-3xl md:text-4xl font-bold font-headline tracking-tight text-on-surface flex items-center gap-2">
+                    {creator.name}
+                    <span className="material-symbols-outlined text-secondary text-xl fill-icon">verified</span>
+                    <span className="text-2xl" suppressHydrationWarning>{flag}</span>
+                  </h2>
+                  <p className="text-on-surface-variant font-medium mt-1">{creator.handle}</p>
                 </div>
               </div>
 
-              {/* Post tabs */}
-              <div className="flex gap-6 border-b border-gray-200 dark:border-gray-800 mb-4">
-                {([
-                  { key: 'general', label: '一般貼文' },
-                  { key: 'paid',    label: '單篇付費' },
-                  { key: 'all',     label: '全部' },
-                ] as { key: PostTab; label: string }[]).map(tab => (
+              {/* Action buttons */}
+              <div className="flex flex-wrap gap-3 mb-2">
+                <Link
+                  href="/messages"
+                  className="bg-surface-container-lowest text-on-surface font-semibold py-2.5 px-6 rounded-full border border-outline-variant/20 shadow-[0_4px_12px_rgba(25,28,30,0.04)] hover:shadow-[0_6px_16px_rgba(25,28,30,0.08)] transition-all flex items-center gap-2"
+                >
+                  <span className="material-symbols-outlined text-[20px]">mail</span>
+                  Message
+                </Link>
+                <button className="bg-surface-container-lowest text-on-surface font-semibold py-2.5 px-6 rounded-full border border-outline-variant/20 shadow-[0_4px_12px_rgba(25,28,30,0.04)] hover:shadow-[0_6px_16px_rgba(25,28,30,0.08)] transition-all">
+                  Follow
+                </button>
+                {subscribePrice && (
                   <button
-                    key={tab.key}
-                    onClick={() => setPostTab(tab.key)}
-                    className={`pb-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
-                      postTab === tab.key
-                        ? 'border-red-500 text-gray-900 dark:text-white'
-                        : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
-                    }`}
+                    onClick={handleSubscribe}
+                    disabled={busy || creator.isSubscribed}
+                    className="bg-gradient-to-br from-primary to-primary-container text-on-primary font-bold py-2.5 px-8 rounded-full shadow-[0_8px_24px_rgba(174,47,52,0.25)] hover:shadow-[0_12px_32px_rgba(174,47,52,0.3)] hover:-translate-y-0.5 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
                   >
-                    {tab.label}
+                    {creator.isSubscribed ? '已訂閱' : `Subscribe $${subscribePrice / 100 || subscribePrice}/mo`}
                   </button>
+                )}
+              </div>
+            </div>
+
+            {/* Bio + Stats */}
+            <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2">
+                {creator.bio && (
+                  <>
+                    <p className={`text-lg text-on-surface leading-relaxed max-w-2xl font-body ${bioExpanded ? '' : 'line-clamp-3'}`}>
+                      {creator.bio}
+                    </p>
+                    <button
+                      onClick={() => setBioExpanded(v => !v)}
+                      className="text-sm text-primary mt-1 hover:underline"
+                    >
+                      {bioExpanded ? '收起' : '顯示更多'}
+                    </button>
+                  </>
+                )}
+              </div>
+              <div className="flex gap-4 lg:justify-end">
+                {[
+                  { value: formatCount(creator.postCount),       label: 'POSTS' },
+                  { value: formatCount(creator.likeCount),       label: 'LIKES' },
+                  { value: formatCount(creator.subscriberCount), label: 'TIPS', highlight: true },
+                ].map(stat => (
+                  <div key={stat.label} className="bg-surface-container-lowest px-5 py-4 rounded-xl border border-outline-variant/10 shadow-[0_4px_20px_rgba(25,28,30,0.03)] flex-1 lg:flex-none flex flex-col items-center justify-center">
+                    <span className={`text-2xl font-bold ${stat.highlight ? 'text-primary' : 'text-on-surface'}`}>{stat.value}</span>
+                    <span className="text-xs text-on-surface-variant font-medium uppercase tracking-wider mt-1">{stat.label}</span>
+                  </div>
                 ))}
               </div>
-
-              {/* Posts */}
-              {(() => {
-                const filtered = posts.filter(p =>
-                  postTab === 'general' ? p.audience === 'public' :
-                  postTab === 'paid'    ? p.audience !== 'public' :
-                  true
-                )
-                return filtered.length === 0
-                  ? <p className="text-center text-sm text-gray-400 py-12">尚無貼文</p>
-                  : filtered.map(post => <PostCard key={post.id} post={post} />)
-              })()}
             </div>
-          </main>
+
+            {/* Filter tabs */}
+            <div className="mt-12 flex gap-3 overflow-x-auto pb-4">
+              <button
+                onClick={() => setPostTab('all')}
+                className={`px-6 py-2 rounded-full font-medium whitespace-nowrap transition-colors ${postTab === 'all' ? 'bg-on-surface text-surface' : 'bg-surface-container-lowest text-on-surface border border-outline-variant/20 hover:bg-surface-container-low'}`}
+              >
+                All Posts
+              </button>
+              <button
+                onClick={() => setPostTab('locked')}
+                className={`px-6 py-2 rounded-full font-medium border border-outline-variant/20 whitespace-nowrap flex items-center gap-2 transition-colors ${postTab === 'locked' ? 'bg-on-surface text-surface' : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'}`}
+              >
+                <span className="material-symbols-outlined text-[18px]">lock</span>
+                Locked Content
+              </button>
+            </div>
+
+            {/* Post grid */}
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredPosts.length === 0 ? (
+                <div className="col-span-full text-center py-12 text-on-surface-variant">
+                  <span className="material-symbols-outlined text-4xl mb-3 block">article</span>
+                  <p className="text-sm">尚無貼文</p>
+                </div>
+              ) : (
+                filteredPosts.map(post => <PostCard key={post.id} post={post} creator={creator} />)
+              )}
+            </div>
+          </div>
+
         </div>
       </div>
 

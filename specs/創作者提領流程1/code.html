@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AiQan 創作者後台 - 主控台</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-container": "#95f2f4",
+                    "surface-container-highest": "#e1e2e4",
+                    "surface-container": "#edeef0",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary-container": "#003b26",
+                    "inverse-surface": "#2e3132",
+                    "on-error": "#ffffff",
+                    "on-primary": "#ffffff",
+                    "surface-dim": "#d9dadc",
+                    "on-secondary-fixed": "#002020",
+                    "error": "#ba1a1a",
+                    "tertiary-fixed-dim": "#52dea2",
+                    "outline-variant": "#e0bfbd",
+                    "background": "#f8f9fb",
+                    "on-surface-variant": "#584140",
+                    "inverse-on-surface": "#f0f1f3",
+                    "primary": "#ae2f34",
+                    "on-tertiary": "#ffffff",
+                    "surface": "#f8f9fb",
+                    "tertiary-container": "#00b179",
+                    "secondary": "#00696b",
+                    "on-primary-container": "#6d0010",
+                    "on-error-container": "#93000a",
+                    "primary-fixed": "#ffdad8",
+                    "error-container": "#ffdad6",
+                    "secondary-fixed-dim": "#78d5d7",
+                    "on-primary-fixed-variant": "#8c1520",
+                    "surface-container-high": "#e7e8ea",
+                    "primary-container": "#ff6b6b",
+                    "surface-bright": "#f8f9fb",
+                    "primary-fixed-dim": "#ffb3b0",
+                    "outline": "#8c706f",
+                    "on-secondary": "#ffffff",
+                    "tertiary": "#006c48",
+                    "surface-tint": "#ae2f34",
+                    "on-secondary-fixed-variant": "#004f51",
+                    "inverse-primary": "#ffb3b0",
+                    "secondary-fixed": "#95f2f4",
+                    "on-secondary-container": "#007072",
+                    "on-primary-fixed": "#410006",
+                    "tertiary-fixed": "#72fbbc",
+                    "surface-variant": "#e1e2e4",
+                    "surface-container-low": "#f3f4f6",
+                    "on-background": "#191c1e",
+                    "on-tertiary-fixed": "#002113",
+                    "on-surface": "#191c1e",
+                    "on-tertiary-fixed-variant": "#005236"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {},
+            "fontFamily": {
+                    "headline": [
+                            "Be Vietnam Pro"
+                    ],
+                    "body": [
+                            "Be Vietnam Pro"
+                    ],
+                    "label": [
+                            "Be Vietnam Pro"
+                    ]
+            }
+    },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Be Vietnam Pro', sans-serif; background-color: #f8f9fb; color: #191c1e; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .icon-fill { font-variation-settings: 'FILL' 1; }
+    </style>
+</head>
+<body class="flex bg-background font-body min-h-screen antialiased text-on-surface">
+<!-- SideNavBar Component -->
+<aside class="bg-slate-50 dark:bg-slate-950 font-be-vietnam-pro text-sm font-medium fixed left-0 top-0 h-screen w-64 z-50 flat no-shadows flex flex-col p-6 gap-2 border-r-0">
+<div class="mb-8 px-4 flex flex-col">
+<h1 class="text-xl font-bold bg-gradient-to-br from-red-700 to-red-400 bg-clip-text text-transparent">AiQan 創作者中心</h1>
+<span class="text-xs text-slate-500 mt-1">創作者主控台</span>
+</div>
+<nav class="flex-1 space-y-2">
+<!-- Active state logic: The intent is 'Home'/'Dashboard', but none perfectly match. Let's assume this is a general dashboard view, maybe falling under 'Analytics' or similar, but the user requested 'Content Area'. We'll highlight 'Analytics' as it closely aligns with statistical cards and reports. -->
+<a class="flex items-center gap-3 px-4 py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:translate-x-1 transition-transform duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="video_library">video_library</span>
+                內容管理
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-900 text-red-500 dark:text-red-400 rounded-xl shadow-[0_4px_12px_rgba(255,107,107,0.1)] font-bold hover:translate-x-1 transition-transform duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg icon-fill" data-icon="insights">insights</span>
+                數據分析
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:translate-x-1 transition-transform duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="forum">forum</span>
+                社群
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:translate-x-1 transition-transform duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="settings_suggest">settings_suggest</span>
+                設定
+            </a>
+</nav>
+<div class="mt-auto px-4 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-200 dark:bg-slate-800">
+<div class="flex items-center gap-3">
+<img alt="AiQan Creator" class="w-10 h-10 rounded-full object-cover shadow-sm" data-alt="close-up portrait of a young woman with natural makeup, soft lighting, neutral background, professional headshot style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4I9lAj7ooWaVGjgYFNDjZM7f4tAD1sWd6TkwygdUOFlt6W_MWCc6CONrek6ps-_i3Yo5XMu_TnJts6EG8ACSX6VJglSJFMTqne2bHb54-zZ-jCq73NjfCL_fNjDIl9GehqL1_Hn33MuBi8M7qWiPmNU_fVXpsBn9ika_3lJKAYOQjM6ACFr1PEU0h758bJ7WTnM3xz66DVTrs-Ru149zu2lOwgaC9wlWUko_oovkplWSJVrXKwmp32A6-A3_kuAuK8v6MthclLg"/>
+<div class="flex flex-col">
+<span class="text-sm font-semibold text-on-surface">王小美</span>
+<span class="text-xs text-on-surface-variant">創作者</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 ml-64 min-h-screen">
+<!-- TopNavBar Component -->
+<header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl font-be-vietnam-pro antialiased tracking-tight sticky top-0 w-full z-50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex justify-between items-center px-8 h-20 w-full ml-0 max-w-full">
+<div class="flex items-center">
+<h2 class="text-2xl font-black tracking-tighter text-slate-900 dark:text-white">AiQan</h2>
+</div>
+<div class="flex items-center gap-6">
+<!-- Search could go here based on "search_bar": "on_left" but we placed brand there. Let's put search next to brand if requested, or skip as requested minimal top bar. JSON says on_left, we'll omit complex search for simplicity and focus on user prompt stats. -->
+<button class="text-slate-500 hover:text-red-500 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-all duration-300 p-2 rounded-full active:scale-95 duration-200 relative">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+</button>
+<img alt="Creator Profile" class="w-10 h-10 rounded-full object-cover border-2 border-surface-container-low shadow-sm cursor-pointer hover:scale-105 transition-transform" data-alt="close-up portrait of a young woman with natural makeup, soft lighting, neutral background, professional headshot style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDj04PL7Gv3ry0O85_v324Q8NCShKUZLFuzAO1MTbLbyoNabL6kBNwpqvCvtJZLSHuoShSYUAUf5Fd33HvMDNSPNw5RrGlJ1KdsxNxkfX4AxFBX53ce0BQfO9esEYpuCqUtEM6PaCRjmNpN8Wrx1-qHZ4Ya4qtXsh054nr5-OKD_9kwwkZpOs13lUWKxnvK8-2PB4zLdeDWuo5Nl0pymx4lAiVpXfZc6-v1t5fRNs6YY3cEEH3D1Yr1a-8PIh_PBmo3Zd5MbnCduA"/>
+</div>
+<div class="absolute bottom-0 left-0 w-full bg-slate-100 dark:bg-slate-800 h-[1px] opacity-20"></div>
+</header>
+<div class="p-8 lg:p-12 max-w-7xl mx-auto space-y-12">
+<!-- Welcome Header -->
+<div class="flex flex-col gap-2">
+<h2 class="text-3xl lg:text-[3.5rem] font-headline font-bold text-on-surface tracking-tight leading-none">數據概覽</h2>
+<p class="text-on-surface-variant text-lg">這是您今日的內容數據概覽。</p>
+</div>
+<!-- Statistical Cards (Bento Grid Style) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Total Revenue -->
+<div class="bg-surface-container-lowest rounded-xl p-8 relative overflow-hidden shadow-sm group hover:shadow-md transition-shadow">
+<div class="absolute -right-6 -top-6 w-32 h-32 bg-primary-container rounded-full blur-3xl opacity-20 group-hover:opacity-30 transition-opacity"></div>
+<div class="flex flex-col gap-4 relative z-10">
+<div class="flex items-center justify-between">
+<span class="text-on-surface-variant font-medium">總收益</span>
+<div class="p-2 bg-surface-container-low rounded-full">
+<span class="material-symbols-outlined text-primary" data-icon="account_balance_wallet">account_balance_wallet</span>
+</div>
+</div>
+<div>
+<span class="text-4xl font-headline font-extrabold text-primary-container tracking-tight">$12,450.00</span>
+</div>
+<div class="flex items-center gap-1 text-sm text-tertiary-container mt-2">
+<span class="material-symbols-outlined text-[16px]" data-icon="trending_up">trending_up</span>
+<span class="font-medium">+15.3% 較上月</span>
+</div>
+</div>
+</div>
+<!-- Active Subscribers -->
+<div class="bg-surface-container-lowest rounded-xl p-8 relative overflow-hidden shadow-sm group hover:shadow-md transition-shadow">
+<div class="absolute -right-6 -top-6 w-32 h-32 bg-secondary-container rounded-full blur-3xl opacity-20 group-hover:opacity-30 transition-opacity"></div>
+<div class="flex flex-col gap-4 relative z-10"><div class="flex items-center justify-between">
+<span class="text-on-surface-variant font-medium">總打賞</span>
+<div class="p-2 bg-surface-container-low rounded-full">
+<span class="material-symbols-outlined text-primary" data-icon="volunteer_activism">volunteer_activism</span>
+</div>
+</div>
+<div>
+<span class="text-4xl font-headline font-extrabold text-primary-container tracking-tight">$850.50</span>
+</div>
+<div class="flex items-center gap-1 text-sm text-tertiary-container mt-2">
+<span class="material-symbols-outlined text-[16px]" data-icon="trending_up">trending_up</span>
+<span class="font-medium">+5.2% 較上週</span>
+</div></div>
+</div>
+<!-- Total Tips -->
+<div class="bg-surface-container-lowest rounded-xl p-8 relative overflow-hidden shadow-sm group hover:shadow-md transition-shadow">
+<div class="absolute -right-6 -top-6 w-32 h-32 bg-primary rounded-full blur-3xl opacity-10 group-hover:opacity-20 transition-opacity"></div>
+<div class="flex flex-col gap-4 relative z-10"><div class="flex items-center justify-between">
+<span class="text-on-surface-variant font-medium">總提領</span>
+<div class="p-2 bg-surface-container-low rounded-full">
+<span class="material-symbols-outlined text-primary" data-icon="payments">payments</span>
+</div>
+</div>
+<div>
+<span class="text-4xl font-headline font-extrabold text-primary-container tracking-tight">$8,200.00</span>
+</div>
+<div class="flex items-center gap-1 text-sm text-tertiary-container mt-2">
+<span class="material-symbols-outlined text-[16px]" data-icon="trending_up">trending_up</span>
+<span class="font-medium">+2.1% 較上月</span>
+</div></div>
+</div>
+</div>
+<!-- Data Reports Section (Asymmetric Layout) -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+<!-- Subscribers List -->
+<div class="bg-surface-container-low rounded-xl p-6 flex flex-col gap-6">
+<div class="flex justify-between items-center px-2">
+<h3 class="text-xl font-headline font-bold text-on-surface">近期訂閱者</h3>
+<button class="text-sm font-medium text-primary hover:text-primary-container transition-colors">查看全部</button>
+</div>
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant/20 text-on-surface-variant text-sm font-medium">
+<th class="p-4 font-normal">名稱</th>
+<th class="p-4 font-normal">國籍</th>
+<th class="p-4 font-normal text-right">加入日期</th>
+</tr>
+</thead>
+<tbody class="text-sm">
+<tr class="border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 font-medium flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-xs">AS</div>
+                                        Alex Smith
+                                    </td>
+<td class="p-4 text-on-surface-variant">美國</td>
+<td class="p-4 text-right text-on-surface-variant">10月 12, 2023</td>
+</tr>
+<tr class="border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 font-medium flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-container/20 text-primary flex items-center justify-center font-bold text-xs">MJ</div>
+                                        Maria Johnson
+                                    </td>
+<td class="p-4 text-on-surface-variant">加拿大</td>
+<td class="p-4 text-right text-on-surface-variant">10月 11, 2023</td>
+</tr>
+<tr class="border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 font-medium flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-tertiary-container/20 text-tertiary flex items-center justify-center font-bold text-xs">KL</div>
+                                        Kevin Lee
+                                    </td>
+<td class="p-4 text-on-surface-variant">澳洲</td>
+<td class="p-4 text-right text-on-surface-variant">10月 10, 2023</td>
+</tr>
+<tr class="border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 font-medium flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-variant text-on-surface flex items-center justify-center font-bold text-xs">SP</div>
+                                        Sarah Parker
+                                    </td>
+<td class="p-4 text-on-surface-variant">英國</td>
+<td class="p-4 text-right text-on-surface-variant">10月 09, 2023</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 font-medium flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-xs">DT</div>
+                                        David Tran
+                                    </td>
+<td class="p-4 text-on-surface-variant">新加坡</td>
+<td class="p-4 text-right text-on-surface-variant">10月 08, 2023</td>
+</tr>
+</tbody>
+</table>
+</div>
+<button class="w-full py-3 mt-2 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-on-surface font-medium hover:shadow-sm transition-all flex items-center justify-center gap-2">
+                        顯示更多 <span class="material-symbols-outlined text-[18px]" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+<!-- Income Report & Withdrawal Stack -->
+<div class="flex flex-col gap-8">
+<!-- Income Report -->
+<div class="bg-surface-container-low rounded-xl p-6 flex flex-col gap-6 relative overflow-hidden">
+<div class="flex justify-between items-center px-2">
+<h3 class="text-xl font-headline font-bold text-on-surface">收入報表</h3>
+<button class="text-sm font-medium text-primary hover:text-primary-container transition-colors">查看全部</button>
+</div>
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant/20 text-on-surface-variant text-sm font-medium">
+<th class="p-4 font-normal">來源</th>
+<th class="p-4 font-normal">時間</th>
+<th class="p-4 font-normal text-right">金額</th>
+</tr>
+</thead>
+<tbody class="text-sm">
+<tr class="border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 font-medium text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]" data-icon="monetization_on">monetization_on</span> 來自 Alex 的小費
+                                        </td>
+<td class="p-4 text-on-surface-variant">2 小時前</td>
+<td class="p-4 text-right font-medium text-tertiary-container">+$50.00</td>
+</tr>
+<tr class="border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 font-medium text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]" data-icon="star">star</span> 訂閱收入
+                                        </td>
+<td class="p-4 text-on-surface-variant">5 小時前</td>
+<td class="p-4 text-right font-medium text-tertiary-container">+$9.99</td>
+</tr>
+<tr class="border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 font-medium text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]" data-icon="star">star</span> 訂閱收入
+                                        </td>
+<td class="p-4 text-on-surface-variant">1 天前</td>
+<td class="p-4 text-right font-medium text-tertiary-container">+$9.99</td>
+</tr>
+<tr class="border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 font-medium text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]" data-icon="monetization_on">monetization_on</span> 來自 Sarah 的小費
+                                        </td>
+<td class="p-4 text-on-surface-variant">1 天前</td>
+<td class="p-4 text-right font-medium text-tertiary-container">+$25.00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 font-medium text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]" data-icon="star">star</span> 訂閱收入
+                                        </td>
+<td class="p-4 text-on-surface-variant">2 天前</td>
+<td class="p-4 text-right font-medium text-tertiary-container">+$9.99</td>
+</tr>
+</tbody>
+</table>
+</div>
+<button class="w-full py-3 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-on-surface font-medium hover:shadow-sm transition-all flex items-center justify-center gap-2">
+                            顯示更多 <span class="material-symbols-outlined text-[18px]" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+<!-- Withdrawal Records -->
+<div class="bg-surface-container-low rounded-xl p-6 flex flex-col gap-6">
+<!-- Top Mini Cards for Withdrawal -->
+<div class="grid grid-cols-2 gap-4 mb-2">
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm">
+<span class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">帳戶餘額</span>
+<div class="text-2xl font-bold text-on-surface mt-1">$4,250.00</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm">
+<span class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">已提領總額</span>
+<div class="text-2xl font-bold text-on-surface mt-1">$8,200.00</div>
+</div>
+</div>
+<div class="flex justify-between items-center px-2">
+<h3 class="text-xl font-headline font-bold text-on-surface">提領紀錄</h3>
+<button class="bg-primary text-white px-6 py-2 rounded-full font-medium hover:bg-primary/90 transition-colors shadow-sm active:scale-95 transition-all text-sm">提領</button></div>
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm">
+<table class="w-full text-left border-collapse">
+<tbody class="text-sm">
+<tr class="border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 flex items-center gap-3">
+<div class="p-2 bg-surface-container-low rounded-full">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="account_balance">account_balance</span>
+</div>
+<div>
+<div class="font-medium text-on-surface">銀行轉帳 結尾為 4920</div>
+<div class="text-xs text-on-surface-variant">10月 01, 2023 - 已完成</div>
+</div>
+</td>
+<td class="p-4 text-right font-medium text-on-surface">-$1,500.00</td>
+</tr>
+<tr class="border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 flex items-center gap-3">
+<div class="p-2 bg-surface-container-low rounded-full">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="account_balance">account_balance</span>
+</div>
+<div>
+<div class="font-medium text-on-surface">銀行轉帳 結尾為 4920</div>
+<div class="text-xs text-on-surface-variant">9月 15, 2023 - 已完成</div>
+</div>
+</td>
+<td class="p-4 text-right font-medium text-on-surface">-$2,000.00</td>
+</tr>
+<tr class="border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 flex items-center gap-3">
+<div class="p-2 bg-surface-container-low rounded-full">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="account_balance">account_balance</span>
+</div>
+<div>
+<div class="font-medium text-on-surface">銀行轉帳 結尾為 4920</div>
+<div class="text-xs text-on-surface-variant">9月 01, 2023 - 已完成</div>
+</div>
+</td>
+<td class="p-4 text-right font-medium text-on-surface">-$1,200.00</td>
+</tr>
+<tr class="border-b border-outline-variant/20 hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 flex items-center gap-3">
+<div class="p-2 bg-surface-container-low rounded-full">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="account_balance">account_balance</span>
+</div>
+<div>
+<div class="font-medium text-on-surface">銀行轉帳 結尾為 4920</div>
+<div class="text-xs text-on-surface-variant">8月 15, 2023 - 已完成</div>
+</div>
+</td>
+<td class="p-4 text-right font-medium text-on-surface">-$1,800.00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="p-4 flex items-center gap-3">
+<div class="p-2 bg-surface-container-low rounded-full">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="account_balance">account_balance</span>
+</div>
+<div>
+<div class="font-medium text-on-surface">銀行轉帳 結尾為 4920</div>
+<div class="text-xs text-on-surface-variant">8月 01, 2023 - 已完成</div>
+</div>
+</td>
+<td class="p-4 text-right font-medium text-on-surface">-$1,700.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+<button class="w-full py-3 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-on-surface font-medium hover:shadow-sm transition-all flex items-center justify-center gap-2">
+                            顯示更多 <span class="material-symbols-outlined text-[18px]" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

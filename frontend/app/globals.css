@@ -2,23 +2,137 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Be Vietnam Pro is loaded via next/font in layout.tsx */
+
+:root {
+  --primary: 174 47 52;
+  --primary-container: 255 107 107;
+  --on-primary: 255 255 255;
+  --on-primary-container: 109 0 16;
+  --primary-fixed: 255 218 216;
+  --primary-fixed-dim: 255 179 176;
+
+  --secondary: 0 105 107;
+  --secondary-container: 149 242 244;
+  --on-secondary: 255 255 255;
+  --on-secondary-container: 0 112 114;
+  --secondary-fixed: 149 242 244;
+
+  --tertiary: 0 108 72;
+  --tertiary-container: 0 177 121;
+  --on-tertiary: 255 255 255;
+  --on-tertiary-container: 0 59 38;
+
+  --surface: 248 249 251;
+  --surface-bright: 248 249 251;
+  --surface-dim: 217 218 220;
+  --surface-container-lowest: 255 255 255;
+  --surface-container-low: 243 244 246;
+  --surface-container: 237 238 240;
+  --surface-container-high: 231 232 234;
+  --surface-container-highest: 225 226 228;
+  --surface-variant: 225 226 228;
+  --surface-tint: 174 47 52;
+  --inverse-surface: 46 49 50;
+  --inverse-on-surface: 240 241 243;
+  --inverse-primary: 255 179 176;
+
+  --on-surface: 25 28 30;
+  --on-surface-variant: 88 65 64;
+  --on-background: 25 28 30;
+  --background: 248 249 251;
+
+  --outline: 140 112 111;
+  --outline-variant: 224 191 189;
+
+  --error: 186 26 26;
+  --error-container: 255 218 214;
+  --on-error: 255 255 255;
+  --on-error-container: 147 0 10;
+}
+
+.dark {
+  --primary: 255 179 176;
+  --primary-container: 139 29 35;
+  --on-primary: 95 0 8;
+  --on-primary-container: 255 218 216;
+  --primary-fixed: 255 218 216;
+  --primary-fixed-dim: 255 179 176;
+
+  --secondary: 114 211 213;
+  --secondary-container: 0 82 84;
+  --on-secondary: 0 55 57;
+  --on-secondary-container: 149 242 244;
+  --secondary-fixed: 149 242 244;
+
+  --tertiary: 83 219 162;
+  --tertiary-container: 0 81 54;
+  --on-tertiary: 0 57 37;
+  --on-tertiary-container: 157 244 188;
+
+  --surface: 17 20 22;
+  --surface-bright: 55 58 60;
+  --surface-dim: 17 20 22;
+  --surface-container-lowest: 12 15 16;
+  --surface-container-low: 27 30 31;
+  --surface-container: 31 34 36;
+  --surface-container-high: 41 44 46;
+  --surface-container-highest: 51 54 56;
+  --surface-variant: 74 68 68;
+  --surface-tint: 255 179 176;
+  --inverse-surface: 225 226 228;
+  --inverse-on-surface: 46 49 50;
+  --inverse-primary: 174 47 52;
+
+  --on-surface: 225 226 228;
+  --on-surface-variant: 211 196 195;
+  --on-background: 225 226 228;
+  --background: 17 20 22;
+
+  --outline: 155 140 139;
+  --outline-variant: 88 73 72;
+
+  --error: 255 180 171;
+  --error-container: 147 0 10;
+  --on-error: 105 0 5;
+  --on-error-container: 255 218 214;
+}
+
 @layer base {
   html {
+    font-size: 16px;
     scroll-behavior: smooth;
   }
 
-  /* Custom scrollbar */
+  body {
+    font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
   ::-webkit-scrollbar {
-    width: 4px;
+    width: 6px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #d1d5db;
-    border-radius: 2px;
+    background-color: #e1e2e4;
+    border-radius: 10px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #9ca3af;
+    background-color: #c4c4c4;
   }
+}
+
+/* Material Symbols helper classes */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined', sans-serif;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  line-height: 1;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.fill-icon {
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }

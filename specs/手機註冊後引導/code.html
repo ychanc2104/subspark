@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-TW"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AiQan - Profile Setup</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed-variant": "#005236",
+                        "inverse-surface": "#2e3132",
+                        "on-background": "#191c1e",
+                        "surface-dim": "#d9dadc",
+                        "surface-container-high": "#e7e8ea",
+                        "surface-bright": "#f8f9fb",
+                        "surface-container": "#edeef0",
+                        "tertiary-fixed": "#72fbbc",
+                        "surface": "#f8f9fb",
+                        "primary": "#ae2f34",
+                        "on-secondary": "#ffffff",
+                        "tertiary-fixed-dim": "#52dea2",
+                        "surface-variant": "#e1e2e4",
+                        "on-primary-fixed": "#410006",
+                        "inverse-on-surface": "#f0f1f3",
+                        "tertiary": "#006c48",
+                        "secondary": "#00696b",
+                        "secondary-fixed-dim": "#78d5d7",
+                        "on-surface-variant": "#584140",
+                        "on-tertiary-container": "#003b26",
+                        "on-primary-fixed-variant": "#8c1520",
+                        "secondary-fixed": "#95f2f4",
+                        "on-secondary-container": "#007072",
+                        "on-primary-container": "#6d0010",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed-variant": "#004f51",
+                        "on-error-container": "#93000a",
+                        "on-surface": "#191c1e",
+                        "surface-container-highest": "#e1e2e4",
+                        "primary-fixed": "#ffdad8",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed": "#002113",
+                        "inverse-primary": "#ffb3b0",
+                        "surface-tint": "#ae2f34",
+                        "outline-variant": "#e0bfbd",
+                        "on-error": "#ffffff",
+                        "primary-container": "#ff6b6b",
+                        "primary-fixed-dim": "#ffb3b0",
+                        "tertiary-container": "#00b179",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "on-secondary-fixed": "#002020",
+                        "outline": "#8c706f",
+                        "secondary-container": "#95f2f4",
+                        "background": "#f8f9fb",
+                        "surface-container-low": "#f3f4f6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Be Vietnam Pro"],
+                        "body": ["Be Vietnam Pro"],
+                        "label": ["Be Vietnam Pro"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Be Vietnam Pro', sans-serif; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col relative overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- Decorative Aura Background -->
+<div aria-hidden="true" class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+<div class="absolute -top-[20%] -left-[10%] w-[50vw] h-[50vw] rounded-full bg-primary-container/10 blur-[120px]"></div>
+<div class="absolute top-[20%] -right-[10%] w-[40vw] h-[40vw] rounded-full bg-secondary-container/20 blur-[100px]"></div>
+</div>
+<!-- TopAppBar -->
+<header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl docked full-width top-0 z-50 shadow-sm shadow-slate-200/50 dark:shadow-none font-['Be_Vietnam_Pro'] tracking-tight text-on-surface">
+<div class="flex justify-between items-center w-full px-6 py-4 max-w-screen-2xl mx-auto">
+<!-- Brand Logo -->
+<a class="text-2xl font-bold tracking-tighter text-[#FF6B6B]" href="#">
+                AiQan
+            </a>
+<!-- Trailing Icon Actions & Profile -->
+<div class="flex items-center gap-4">
+<button aria-label="Home" class="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-all duration-300 active:scale-95 transition-transform p-2 rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">home</span>
+</button>
+<button aria-label="Messages" class="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-all duration-300 active:scale-95 transition-transform p-2 rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">chat</span>
+</button>
+<button aria-label="Notifications" class="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-all duration-300 active:scale-95 transition-transform p-2 rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+</button>
+<button aria-label="Toggle Dark Mode" class="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-all duration-300 active:scale-95 transition-transform p-2 rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">light_mode</span>
+</button>
+<!-- Language Selector -->
+<div class="relative hidden sm:block">
+<button class="flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors py-2 px-3 rounded-lg hover:bg-slate-50/50 dark:hover:bg-slate-800/50">
+                        繁體中文
+                        <span class="material-symbols-outlined text-[18px]">arrow_drop_down</span>
+</button>
+</div>
+<!-- Profile Avatar -->
+<div class="h-10 w-10 rounded-full bg-surface-container-high border-2 border-surface-container-lowest shadow-sm overflow-hidden flex-shrink-0 cursor-pointer">
+<img alt="User avatar placeholder" class="w-full h-full object-cover" data-alt="Close-up portrait of a young woman with natural makeup looking slightly off-camera, soft daylight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsWTD95MIPUevMFm9dual5XcrSnC_K0BX-21iQf-hOJJIZxKXszQJa523k--T_CgpT0zQoWOE_nThUXRVD0Jy5ghDjOcZaci6FQotmTt_eq41LSx5TZ33TXMYUS7u_mKdshsS42C0SwFNm1HDG8X-GHLLjwYNlTIPLUK28Ekuj9vLkT0ZsqNJoYTcqhqYMT4rvZ0J_LNx4Fu11rSGni2wCYmt4uwcjCe2rBaYt9uTrn2AnWdGC6aIm5uZzc8atgpw7iCNiawZ-oA"/>
+</div>
+</div>
+</div>
+<div class="h-px w-full bg-gradient-to-b from-slate-100/50 to-transparent"></div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow flex flex-col items-center justify-center relative z-10 px-4 py-12 sm:py-20">
+<!-- Onboarding Container -->
+<div class="w-full max-w-2xl bg-surface-container-lowest rounded-[24px] shadow-[0_8px_40px_rgba(25,28,30,0.04)] overflow-hidden relative">
+<!-- Header Section -->
+<div class="px-8 pt-12 pb-8 text-center border-b border-outline-variant/10">
+<h1 class="text-3xl sm:text-4xl font-headline font-bold text-on-surface mb-3 tracking-tight">歡迎加入 AiQan！<br class="sm:hidden"/>簡單設定您的個人檔案</h1>
+<p class="text-base text-on-surface-variant font-body">讓創作者與粉絲更容易認識您。</p>
+</div>
+<!-- Form Form Section -->
+<div class="p-8 sm:p-10 space-y-10">
+<!-- Cover & Avatar Upload Group -->
+<div class="relative">
+<!-- Cover Photo Upload -->
+<div class="w-full h-40 sm:h-48 rounded-xl bg-surface-container-low border-2 border-dashed border-outline-variant/40 flex flex-col items-center justify-center cursor-pointer hover:bg-surface-container transition-colors group relative overflow-hidden">
+<span class="material-symbols-outlined text-4xl text-outline mb-2 group-hover:scale-110 transition-transform">add_photo_alternate</span>
+<span class="text-sm font-medium text-on-surface-variant">封面照片 (非必要)</span>
+<span class="text-xs text-outline mt-1">建議尺寸 1200x400px</span>
+</div>
+<!-- Profile Avatar Upload (Overlapping) -->
+<div class="absolute left-8 -bottom-10 flex flex-col items-center">
+<div class="w-24 h-24 rounded-full bg-surface-container-lowest p-1 shadow-sm">
+<div class="w-full h-full rounded-full bg-surface-container-low border-2 border-dashed border-outline-variant/40 flex flex-col items-center justify-center cursor-pointer hover:bg-surface-container transition-colors group">
+<span class="material-symbols-outlined text-2xl text-outline group-hover:scale-110 transition-transform">add_a_photo</span>
+</div>
+</div>
+<span class="text-xs font-medium text-on-surface-variant mt-2 bg-surface-container-lowest/80 backdrop-blur-sm px-2 py-0.5 rounded-full">大頭貼 (非必要)</span>
+</div>
+</div>
+<!-- Spacing to account for absolute positioned avatar -->
+<div class="h-6"></div>
+<!-- Form Fields -->
+<div class="space-y-6">
+<!-- User ID (Required) -->
+<div class="space-y-2">
+<label class="block text-sm font-medium text-on-surface font-label flex items-center gap-1" for="user-id">
+                            使用者 ID <span class="text-error text-xs ml-1">(必要)</span>
+</label>
+<div class="relative">
+<input class="w-full bg-surface-container-low border-none rounded-xl px-4 py-3.5 text-on-surface placeholder:text-outline focus:ring-2 focus:ring-secondary focus:bg-surface-container-lowest transition-all duration-300 font-body outline-none" id="user-id" placeholder="@username" required="" type="text"/>
+</div>
+<p class="text-xs text-on-surface-variant flex items-center gap-1 mt-1.5">
+<span class="material-symbols-outlined text-[14px]">info</span>
+                            這是您的唯一識別碼。
+                        </p>
+</div>
+<!-- Bio (Optional) -->
+<!-- Nationality (Optional) -->
+<div class="space-y-2">
+<label class="block text-sm font-medium text-on-surface font-label flex items-center gap-1" for="nationality">國籍 <span class="text-error text-xs ml-1">(必要)</span></label>
+<div class="relative">
+<select class="w-full bg-surface-container-low border-none rounded-xl px-4 py-3.5 text-on-surface focus:ring-2 focus:ring-secondary focus:bg-surface-container-lowest transition-all duration-300 font-body outline-none appearance-none cursor-pointer" id="nationality" required="">
+<option disabled="" selected="" value="">請選擇您的國籍</option>
+<option value="TW">台灣</option>
+<option value="US">美國</option>
+<option value="JP">日本</option>
+<option value="ID">印尼</option>
+<option value="VN">越南</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-on-surface-variant">
+<span class="material-symbols-outlined">expand_more</span>
+</div>
+</div>
+</div><div class="space-y-2">
+<label class="block text-sm font-medium text-on-surface font-label" for="bio">
+                            個人簡介 <span class="text-outline text-xs ml-1">(非必要)</span>
+</label>
+<textarea class="w-full bg-surface-container-low border-none rounded-xl px-4 py-3.5 text-on-surface placeholder:text-outline focus:ring-2 focus:ring-secondary focus:bg-surface-container-lowest transition-all duration-300 font-body outline-none resize-none" id="bio" placeholder="向大家介紹一下自己..." rows="4"></textarea>
+</div>
+</div>
+</div>
+<!-- Footer Action -->
+<div class="px-8 pb-10 pt-4 border-t border-outline-variant/10 bg-surface-container-lowest flex flex-col items-center">
+<button class="w-full sm:w-auto min-w-[200px] bg-gradient-to-br from-primary to-primary-container text-white font-medium py-4 px-8 rounded-full shadow-[0_4px_14px_rgba(255,107,107,0.3)] hover:shadow-[0_6px_20px_rgba(255,107,107,0.4)] hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-2 font-label text-base group" type="button">
+                    設定完成
+                    <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+<p class="text-xs text-outline mt-4 text-center">
+                    請填寫必要欄位後繼續
+                </p>
+</div>
+</div>
+</main>
+</body></html>

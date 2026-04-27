@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-TW"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CreatorSpace - 訊息 (Messages)</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-variant": "#e1e2e4",
+                    "secondary-fixed": "#95f2f4",
+                    "primary": "#ae2f34",
+                    "surface-container-low": "#f3f4f6",
+                    "on-primary-container": "#6d0010",
+                    "primary-fixed": "#ffdad8",
+                    "on-tertiary": "#ffffff",
+                    "on-background": "#191c1e",
+                    "tertiary-fixed": "#72fbbc",
+                    "inverse-surface": "#2e3132",
+                    "on-tertiary-fixed-variant": "#005236",
+                    "on-surface": "#191c1e",
+                    "secondary": "#00696b",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary-container": "#003b26",
+                    "surface-tint": "#ae2f34",
+                    "on-secondary-fixed": "#002020",
+                    "on-secondary": "#ffffff",
+                    "on-primary-fixed": "#410006",
+                    "surface-dim": "#d9dadc",
+                    "outline": "#8c706f",
+                    "on-primary-fixed-variant": "#8c1520",
+                    "inverse-primary": "#ffb3b0",
+                    "surface-bright": "#f8f9fb",
+                    "on-error": "#ffffff",
+                    "inverse-on-surface": "#f0f1f3",
+                    "surface": "#f8f9fb",
+                    "secondary-fixed-dim": "#78d5d7",
+                    "surface-container": "#edeef0",
+                    "on-secondary-fixed-variant": "#004f51",
+                    "tertiary-container": "#00b179",
+                    "on-tertiary-fixed": "#002113",
+                    "error": "#ba1a1a",
+                    "background": "#f8f9fb",
+                    "secondary-container": "#95f2f4",
+                    "surface-container-highest": "#e1e2e4",
+                    "error-container": "#ffdad6",
+                    "surface-container-high": "#e7e8ea",
+                    "outline-variant": "#e0bfbd",
+                    "on-error-container": "#93000a",
+                    "tertiary-fixed-dim": "#52dea2",
+                    "on-surface-variant": "#584140",
+                    "on-secondary-container": "#007072",
+                    "on-primary": "#ffffff",
+                    "tertiary": "#006c48",
+                    "primary-fixed-dim": "#ffb3b0",
+                    "primary-container": "#ff6b6b"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {},
+            "fontFamily": {
+                    "headline": ["Be Vietnam Pro"],
+                    "body": ["Be Vietnam Pro"],
+                    "label": ["Be Vietnam Pro"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Be Vietnam Pro', sans-serif; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface h-screen flex flex-col antialiased overflow-hidden">
+<!-- TopNavBar -->
+<nav class="sticky top-0 w-full z-[100] bg-surface-container-lowest/80 backdrop-blur-[20px] shadow-lg shadow-black/5 flex-shrink-0">
+<div class="flex justify-between items-center px-8 h-20 w-full max-w-[1600px] mx-auto">
+<div class="flex items-center gap-8">
+<a class="text-2xl font-black text-primary font-['Be_Vietnam_Pro'] tracking-tight" href="#">AiQan</a>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-4 mr-2">
+<a class="text-on-surface-variant hover:text-primary transition-all duration-300 flex items-center justify-center w-10 h-10" href="#">
+<span class="material-symbols-outlined">home</span>
+</a>
+<a class="text-primary hover:opacity-80 transition-all duration-300 flex items-center justify-center w-10 h-10" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">chat</span>
+</a>
+</div>
+<button class="text-on-surface-variant hover:text-primary transition-all duration-300 w-10 h-10 flex items-center justify-center">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-all duration-300 w-10 h-10 flex items-center justify-center">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20 ml-2 cursor-pointer">
+<img alt="Creator profile avatar" class="w-full h-full object-cover" data-alt="close-up portrait of a young professional woman with natural makeup and subtle smile, soft studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDpQjSBayOA1Gk5qT6IdU9r6iWtnNYDRU5vdeoNWJb03LjMXhv6yTHOIY2fSyQ8_d-GGqL_Bc19K0CHxHdJPxcFIwHKgjWMOZq-vRO5Qvtst2SXCpvUgCf7R5U4GDWLnocwwYWEWgD3WR814Cq3pu0f3YkkFjlryiWjnyxezpkiXsjBHWRB3L_YWapJwjdXTmlh7lsiKxb_sfwVskrVLIteYAZYHnxRpkYpnSNxOgz6lQcAo9Z_wASDk87EJnbNiA7bzVj6WcmNvw"/>
+</div>
+</div>
+</div>
+</nav>
+<div class="flex flex-1 overflow-hidden w-full max-w-[1600px] mx-auto">
+<!-- SideNavBar (Desktop Only) -->
+<aside class="hidden md:flex flex-col py-8 dark:bg-[#121416] w-72 flex-shrink-0 overflow-y-auto border-r border-outline-variant/10 z-40 bg-surface-container-low">
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-2 mx-4 mt-6">
+<h2 class="text-xl font-bold font-headline text-on-surface mb-4">訊息</h2>
+<div class="relative mb-6">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/60">search</span>
+<input class="w-full bg-surface-container-low border-0 rounded-lg pl-10 pr-4 py-3 text-sm focus:ring-1 focus:ring-outline-variant focus:bg-surface-container-lowest transition-colors placeholder:text-on-surface-variant/50" placeholder="搜尋對話..." type="text"/>
+</div>
+<div class="flex gap-2 mb-2 overflow-x-auto pb-2 -mx-2 px-2 snap-x">
+<button class="snap-start whitespace-nowrap px-4 py-1.5 bg-surface text-on-surface-variant border border-outline-variant/20 rounded-full text-sm font-medium hover:bg-surface-container-low transition-colors">全部</button>
+<button class="snap-start whitespace-nowrap px-4 py-1.5 bg-primary/10 text-primary rounded-full text-sm font-medium">重要</button>
+<button class="snap-start whitespace-nowrap px-4 py-1.5 bg-surface text-on-surface-variant border border-outline-variant/20 rounded-full text-sm font-medium hover:bg-surface-container-low transition-colors">未讀 <span class="ml-1 bg-primary text-on-primary text-[10px] px-1.5 py-0.5 rounded-full">3</span></button>
+</div>
+</div>
+<!-- Conversation List -->
+<div class="flex-1 flex flex-col gap-2 px-4 pb-8">
+<!-- Active Conversation -->
+<div class="bg-surface-container-lowest p-4 rounded-xl border-l-4 border-primary shadow-[0_4px_20px_rgb(0,0,0,0.03)] cursor-pointer">
+<div class="flex items-center gap-3">
+<div class="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
+<img alt="Elena Rodriguez" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB94uoVt6rzEGtbjwULN_0dwSN2v-LcykPN-EhjlEm5WuOPekLB-3opTObrAJvzHaO6Vy7bEEqOlEsi4RzCD2glsqh3BEKzQ9tRgpzfEH2DTZQSvkwVJwPH0WVNU7jenE3fZqkFGoQCZM_oDc7Jsiae5R87Zy_N2pFa2jd-vIXNeDe-krJBd1NyOL9xxVJYSuwgutNAVh9cr6H681TSmTJcDnDZMkHBFlSw5HY_V5O2pbAhJMmqehYot4c_cF__xYla-fzGtOPauA"/>
+<div class="absolute bottom-0 right-0 w-3 h-3 bg-tertiary-container rounded-full border-2 border-surface-container-lowest"></div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<h3 class="font-semibold text-on-surface truncate pr-2 flex items-center gap-1">
+                                    Elena Rodriguez
+                                </h3>
+<span class="text-xs text-on-surface-variant/70 flex-shrink-0">10:42 AM</span>
+</div>
+<p class="text-sm text-on-surface-variant truncate">Thank you for the exclusive...</p>
+</div>
+</div>
+</div>
+<!-- Inactive Conversations -->
+<div class="bg-surface hover:bg-surface-container-lowest p-4 rounded-xl cursor-pointer transition-colors border border-transparent hover:border-outline-variant/20">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
+<img alt="Marcus Chen" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDueXFYGg4HzayctS0BypUwxRIYxV0RE67sR3FanXRcgT3OzpYr1fnRO4sRSrFDGOgk9dr56WL_HervAeUiTciVcqI2Z2sY5hAkaENzIIZEOJmzjLKny5kUZkG0FZZluHmydtWTto_PPwRuaNDColFpWbAe9D-2o4oHmZcJlekp_2H1K53HQ5IHVvIHzzoEGNBGJps6A0VakyrGcIAdKpu7H06lI3J5b248gcpF-vHgO0AON8BhBnTputVoVSb84Zv1T6gncW2MVQ"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<h3 class="font-semibold text-on-surface truncate pr-2">Marcus Chen</h3>
+<span class="text-xs text-on-surface-variant/70 flex-shrink-0">昨天</span>
+</div>
+<p class="text-sm text-on-surface-variant truncate font-medium">When is your next stream?</p>
+</div>
+<div class="w-2.5 h-2.5 bg-primary rounded-full flex-shrink-0"></div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col bg-surface relative overflow-hidden">
+<!-- Chat Header -->
+<header class="flex items-center justify-between px-6 md:px-10 py-5 bg-surface/90 backdrop-blur-md z-10 sticky top-0 shadow-[0_4px_24px_rgba(25,28,30,0.02)] border-b border-outline-variant/10">
+<div class="flex items-center gap-4">
+<button class="md:hidden p-2 -ml-2 text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<div class="relative">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container-high">
+<img alt="Subscriber Profile" class="w-full h-full object-cover" data-alt="close-up portrait of a young man with a slight beard in a casual setting, soft lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQfXaDCm7EPReikP13QpW_NxQJOEnwCFx6EVzcBPhRuwItzQi_LdIqEe8I1IbGVUuDxqhjI8FAh_zg4TlWXyJg4vIh7rZorRsu4L34rBqyGfM7ViQFK61NbyYwnbRiE8EVmmarjUolltiBs1pNK-1kGqp4QPzb-TmcQBAOc5O-T6MstlE2vsje3na9acx7gT9lVMHkAzFDl7ByWHkr8OCcP8z0wkE0FbWN52hbYnNFfehIiySITkFU9GoigG5LMd5ySmWHJkXa5A"/>
+</div>
+<div class="absolute bottom-0 right-0 w-3 h-3 bg-tertiary-container rounded-full border-2 border-surface"></div>
+</div>
+<div>
+<h1 class="text-headline-md font-bold text-on-surface tracking-tight leading-tight">王大明 (VIP)</h1>
+<p class="text-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px] text-tertiary">star</span>
+<span>忠實粉絲 (第 6 個月)</span>
+</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button aria-label="More options" class="p-2.5 rounded-full hover:bg-surface-container-low text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined">block</span>
+</button>
+</div>
+</header>
+<!-- Chat History Area -->
+<div class="flex-1 overflow-y-auto p-6 md:p-10 space-y-8 pb-32">
+<!-- Date Divider -->
+<div class="flex items-center justify-center">
+<span class="px-4 py-1.5 rounded-full bg-surface-container-low text-xs font-medium text-on-surface-variant tracking-wide">今天</span>
+</div>
+<!-- Subscriber Message -->
+<div class="flex items-end gap-3 max-w-[85%] md:max-w-[70%]">
+<div class="w-8 h-8 rounded-full overflow-hidden bg-surface-container-high flex-shrink-0 mb-1">
+<img alt="Subscriber" class="w-full h-full object-cover" data-alt="close-up portrait of a young man with a slight beard in a casual setting, soft lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqwPxm5G4ci7Zhlb6stI7XECShR5gZctE-tj3ZGypBD6znNUtrmu952HGELr8wU3WTOVf6Q3uVUauxNGmUck44BMHVELg7UZW0X7L11zHsyK8txLeAAQIMlmuEyem6oE9oiEgznwwP4RQLur2R_6xbQ_IsNoABrfqtwffUDxejZd-qgfC2hboJM8vrUzPbBKxeBhZebf83c-Rrl7wQGtrV-g-InEmCsj80zIdHPnJt-zk_CqFagwR0MzI1RRc9O166BZu5_F8kHA"/>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-2xl rounded-bl-sm shadow-[0_2px_12px_rgba(25,28,30,0.04)] border border-outline-variant/10">
+<p class="text-on-surface leading-relaxed text-sm md:text-base">嗨！期待今晚的專屬內容，請問會是關於新專輯的幕後花絮嗎？🤩</p>
+<span class="text-[11px] text-on-surface-variant/60 block mt-2 text-right">下午 2:15</span>
+</div>
+</div>
+<!-- Creator Message (Text) -->
+<div class="flex items-end justify-end gap-3 max-w-[85%] md:max-w-[70%] ml-auto">
+<div class="bg-gradient-to-br from-surface-container-low to-surface-container p-4 rounded-2xl rounded-br-sm shadow-[0_2px_12px_rgba(25,28,30,0.02)]">
+<p class="text-on-surface leading-relaxed text-sm md:text-base">沒錯！這次特別準備了未公開的錄音室片段，保證精彩，稍後馬上發送給你！</p>
+<div class="flex items-center justify-end gap-1 mt-2">
+<span class="text-[11px] text-on-surface-variant/60">下午 2:20</span>
+<span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">done_all</span>
+</div>
+</div>
+</div>
+<!-- Creator Exclusive Content Message (The Core Request) -->
+<div class="flex items-end justify-end gap-3 max-w-[90%] md:max-w-[75%] ml-auto mt-6">
+<div class="bg-surface-container-lowest p-1.5 rounded-3xl shadow-[0_8px_32px_rgba(174,47,52,0.08)] border border-primary/10 relative overflow-hidden group">
+<!-- Content Thumbnail Area -->
+<div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden mb-1">
+<img alt="Exclusive Content Thumbnail" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="dimly lit professional recording studio with a microphone in focus and warm acoustic panels in the background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBA9rq3CB5KRf51877pcvfmagvjgxLTqaqbkDqU4VTkMHxZ_-azj_jMmJHdCxAdKpn4Uj-OmKU0rj7uoe9vm8VPhmD4c3y5pLsroZTLxgATVBDUbRPybg9-S0z7cSu-qpVm3OtTrZg_D0bcftlwLfKLOFi1Zw5cCY7K_UWrgtqDNx1h4i64LMhP8zrHL3aFPXmt-IRbz0I5Q4Mt-IXG9kixbUHMlCcyDPUQL1vYbQQYBHJEPpwcuP_FAIZTMrC8GCpGnuFKEZTXZA"/>
+<!-- Blur Overlay for 'Locked' illusion before sending (optional aesthetic) -->
+<div class="absolute inset-0 bg-black/20 backdrop-blur-[2px]"></div>
+<!-- Play Icon (if video/audio) -->
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="w-14 h-14 rounded-full bg-surface-container-lowest/30 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-lg">
+<span class="material-symbols-outlined text-white text-3xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+</div>
+<!-- Tags Overlay Top -->
+<div class="absolute top-4 left-4 right-4 flex justify-between items-start">
+<div class="bg-surface-container-lowest/90 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">lock_open</span>
+<span class="text-xs font-bold text-on-surface tracking-wide">專屬解鎖</span>
+</div>
+<div class="bg-primary px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-[14px] text-on-primary" style="font-variation-settings: 'FILL' 1;">payments</span>
+<span class="text-xs font-bold text-on-primary">50 Credits</span>
+</div>
+</div>
+<!-- Duration Overlay Bottom Left -->
+<div class="absolute bottom-4 left-4 bg-surface-container-lowest/90 backdrop-blur-md px-2.5 py-1 rounded-md flex items-center gap-1 shadow-sm">
+<span class="text-xs font-medium text-on-surface">03:45</span>
+</div>
+</div>
+<!-- Message Text & Status Area -->
+<div class="px-5 py-4 pb-5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="bg-tertiary-container/20 text-tertiary px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span>
+                                         7天後失效
+                                     </span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="text-[12px] font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                          已發送
+                                          <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</span>
+<span class="text-[11px] text-on-surface-variant/60">剛剛</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Unlocked Features Section (Below Exclusive Message) -->
+<div class="flex justify-end mt-2 max-w-[90%] md:max-w-[75%] ml-auto">
+<div class="bg-secondary-container/30 border border-secondary/20 rounded-xl p-3 flex items-center gap-4">
+<span class="text-xs font-medium text-on-secondary-container">解鎖互動權限：</span>
+<div class="flex gap-2">
+<button aria-label="Start Live Stream" class="w-9 h-9 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center text-secondary hover:bg-secondary hover:text-on-secondary transition-colors duration-300 group">
+<span class="material-symbols-outlined text-[18px] group-hover:scale-110 transition-transform">podcasts</span>
+</button>
+<button aria-label="Start Voice Call" class="w-9 h-9 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center text-secondary hover:bg-secondary hover:text-on-secondary transition-colors duration-300 group">
+<span class="material-symbols-outlined text-[18px] group-hover:scale-110 transition-transform">call</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Chat Input Area (Fixed Bottom) -->
+<div class="absolute bottom-0 left-0 right-0 p-4 md:p-6 bg-surface/80 backdrop-blur-xl border-t border-outline-variant/10">
+<div class="max-w-4xl mx-auto flex items-end gap-3 bg-surface-container-lowest p-2 rounded-3xl shadow-[0_4px_24px_rgba(25,28,30,0.06)] border border-outline-variant/20 focus-within:border-secondary focus-within:shadow-[0_4px_24px_rgba(0,105,107,0.08)] transition-all duration-300">
+<button aria-label="Attach File" class="p-3 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-container-low shrink-0">
+<span class="material-symbols-outlined">add_circle</span>
+</button>
+<button aria-label="Image" class="p-3 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-container-low shrink-0 hidden sm:block">
+<span class="material-symbols-outlined">image</span>
+</button>
+<textarea class="flex-1 max-h-32 bg-transparent border-none focus:ring-0 text-on-surface placeholder:text-on-surface-variant/50 resize-none py-3 px-2 min-h-[44px] text-sm md:text-base font-['Be_Vietnam_Pro']" placeholder="輸入訊息或發送專屬內容..." rows="1"></textarea>
+<button aria-label="Voice Message" class="p-3 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-container-low shrink-0">
+<span class="material-symbols-outlined">mic</span>
+</button>
+<button aria-label="Send" class="p-3 bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-full hover:shadow-md transition-shadow shrink-0 ml-1">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">send</span>
+</button>
+</div>
+</div>
+</main>
+</div>
+</body></html>

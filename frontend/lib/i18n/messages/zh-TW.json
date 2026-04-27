@@ -39,7 +39,8 @@
     "countries": {
       "TH": "泰國",
       "VN": "越南",
-      "ID": "印尼"
+      "ID": "印尼",
+      "PH": "菲律賓"
     }
   },
   "card": {
@@ -103,6 +104,56 @@
     "payoutDesc": "設定你的收款帳號以接收訂閱收益"
   },
   "landing": {
+    "badge": "創作者優先平台",
+    "hero": {
+      "titlePrefix": "保留",
+      "titleHighlight": "80%",
+      "titleSuffix": "的創作收入。",
+      "description": "傳統平台抽成太高。我們相信創作者值得擁有最大份額。加入 AiQan，透過業界領先的分潤機制，將你的熱情轉化為永續經營的事業。",
+      "primaryCta": "以創作者身分加入",
+      "secondaryCta": "了解更多",
+      "revenueLabel": "每月營收"
+    },
+    "features": {
+      "heading": "為你的成功而打造。",
+      "subheading": "擴大受眾群體和內容變現所需的一切，不再有技術上的困擾。",
+      "revenue": {
+        "title": "業界領先的分潤",
+        "description": "帶走 80% 的收入。只有當你賺錢時我們才賺錢，讓我們的成功與你一致。"
+      },
+      "secure": {
+        "title": "安全付款",
+        "description": "全球付款選項，銀行級安全性和自動稅務合規處理。"
+      },
+      "fast": {
+        "title": "極速設定",
+        "description": "不到 5 分鐘即可發布你的頁面。不需要任何程式碼或設計技能。"
+      },
+      "audience": {
+        "title": "觸及目標受眾",
+        "description": "進階探索工具和 SEO 最佳化，協助新粉絲輕鬆找到你的內容。"
+      }
+    },
+    "creators": {
+      "heading": "推薦創作者",
+      "subheading": "在 AiQan 上探索正在建立自己社群的靈感人物。",
+      "follow": "追蹤",
+      "items": {
+        "sarah": "數位藝術家與插畫家，分享每週教學與資源。",
+        "marcus": "科技評論家與軟體開發者，討論最新趨勢。",
+        "elena": "生活風格 Vlog 創作者與攝影師，捕捉日常之美。"
+      }
+    },
+    "cta": {
+      "headline": "準備好擁有自己的受眾了嗎？",
+      "description": "加入成千上萬位已經轉向更公平平台的創作者行列。",
+      "button": "今天就開始創作"
+    },
+    "a11y": {
+      "prevCreator": "上一位創作者",
+      "nextCreator": "下一位創作者",
+      "goToCreator": "前往第 {n} 位創作者"
+    },
     "feature1Title": "替你的創作，找到願意額外付出的粉絲！",
     "feature1Desc": "你的每一份熱情都值得細心對待，從今天起，開啟專業化的創作變現之路。",
     "feature2Title": "數據加密與隱私保護，我們比你更在意。",
@@ -135,6 +186,60 @@
     "audience": "觀看權限",
     "copyright": "著作權設定",
     "publish": "發文",
+    "accessDenied": {
+      "title": "目前無法發文",
+      "descMember": "此功能僅開放給創作者。",
+      "descGuest": "請先登入，再申請成為創作者即可發文。",
+      "backHome": "回首頁",
+      "toCreator": "申請成為創作者",
+      "toLogin": "前往登入"
+    },
+    "editor": {
+      "backToContent": "回上一步",
+      "settingsTitle": "發文設定",
+      "publishingLabel": "發布方式",
+      "publishNow": "立即發布",
+      "schedulePost": "排程發布",
+      "visibilityLabel": "觀看權限",
+      "watermark": "啟用下載保護浮水印",
+      "publishPost": "發文",
+      "publishing": "發布中...",
+      "dragDrop": "拖曳媒體檔案到這裡，或點擊上傳",
+      "dragDropHint": "支援高解析 JPG、PNG 或 MP4",
+      "editorTitlePlaceholder": "輸入標題...",
+      "editorBodyPlaceholder": "寫下你的內容...",
+      "previewLabel": "即時預覽",
+      "previewHint": "開始輸入內容後，這裡會顯示格式效果。",
+      "audienceDesc": {
+        "public": "任何人都能查看這篇貼文",
+        "premium": "需要單次付費解鎖",
+        "subscribers": "僅開放給有效訂閱者"
+      },
+      "toolbar": {
+        "heading1": "標題 1",
+        "heading2": "標題 2",
+        "bold": "粗體",
+        "italic": "斜體",
+        "underline": "底線",
+        "strike": "刪除線",
+        "link": "插入連結",
+        "placeholder": "文字",
+        "linkPrompt": "請輸入連結網址",
+        "linkText": "連結文字"
+      },
+      "font": {
+        "family": {
+          "body": "預設字體",
+          "serif": "襯線字體",
+          "mono": "等寬字體"
+        },
+        "size": {
+          "sm": "小字",
+          "md": "中字",
+          "lg": "大字"
+        }
+      }
+    },
     "audiences": {
       "public": "公開",
       "subscribers": "訂閱限定",
@@ -146,6 +251,28 @@
       "cc-by": "CC BY",
       "cc-by-nc": "CC BY-NC",
       "all-rights-reserved": "保留所有權利"
+    }
+  },
+  "creatorSettings": {
+    "title": "創作者設定",
+    "subtitle": "對應 specs/創作者設定（創作者側）",
+    "sections": {
+      "plan": {
+        "title": "訂閱與購買頻道設定",
+        "monthlyLabel": "月費方案（NT$）",
+        "singleUnlockLabel": "單篇解鎖（NT$）"
+      },
+      "protection": {
+        "title": "留言與版權保護",
+        "allowNonSubscriberComment": "允許非訂閱者留言",
+        "watermark": "啟用下載保護浮水印"
+      },
+      "payout": {
+        "title": "出金方式設定",
+        "bankCode": "銀行代碼",
+        "account": "帳號",
+        "save": "儲存設定"
+      }
     }
   },
   "faq": {

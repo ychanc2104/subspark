@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AiQan - 輸入驗證碼</title>
+<!-- Google Fonts: Be Vietnam Pro -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration from Design System -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-container": "#ff6b6b",
+                    "on-error": "#ffffff",
+                    "background": "#f8f9fb",
+                    "on-surface-variant": "#584140",
+                    "on-primary": "#ffffff",
+                    "tertiary-container": "#00b179",
+                    "outline": "#8c706f",
+                    "tertiary-fixed-dim": "#52dea2",
+                    "surface-bright": "#f8f9fb",
+                    "surface": "#f8f9fb",
+                    "on-secondary-container": "#007072",
+                    "secondary-container": "#95f2f4",
+                    "on-tertiary-fixed": "#002113",
+                    "surface-container-highest": "#e1e2e4",
+                    "surface-container-high": "#e7e8ea",
+                    "error-container": "#ffdad6",
+                    "surface-tint": "#ae2f34",
+                    "on-secondary-fixed-variant": "#004f51",
+                    "on-tertiary-container": "#003b26",
+                    "inverse-on-surface": "#f0f1f3",
+                    "on-secondary": "#ffffff",
+                    "on-background": "#191c1e",
+                    "primary": "#ae2f34",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary": "#00696b",
+                    "on-primary-container": "#6d0010",
+                    "secondary-fixed-dim": "#78d5d7",
+                    "inverse-surface": "#2e3132",
+                    "inverse-primary": "#ffb3b0",
+                    "primary-fixed": "#ffdad8",
+                    "tertiary-fixed": "#72fbbc",
+                    "on-tertiary-fixed-variant": "#005236",
+                    "outline-variant": "#e0bfbd",
+                    "tertiary": "#006c48",
+                    "surface-dim": "#d9dadc",
+                    "surface-container-low": "#f3f4f6",
+                    "surface-container": "#edeef0",
+                    "on-primary-fixed-variant": "#8c1520",
+                    "on-surface": "#191c1e",
+                    "secondary-fixed": "#95f2f4",
+                    "primary-fixed-dim": "#ffb3b0",
+                    "on-primary-fixed": "#410006",
+                    "on-secondary-fixed": "#002020",
+                    "on-error-container": "#93000a",
+                    "on-tertiary": "#ffffff",
+                    "error": "#ba1a1a",
+                    "surface-variant": "#e1e2e4"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Be Vietnam Pro", "sans-serif"],
+                    "body": ["Be Vietnam Pro", "sans-serif"],
+                    "label": ["Be Vietnam Pro", "sans-serif"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom input styles for OTP to hide number arrows and handle focus glow */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased h-screen w-full overflow-hidden relative">
+<!-- Background Layer (Simulating Landing Page behind modal) -->
+<div class="absolute inset-0 z-0">
+<img alt="Background" class="w-full h-full object-cover opacity-80" data-alt="abstract warm coral and aqua flowing ink in water creating a soft elegant texture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2NlTGL886EF85QqNJyd4FQkXhEJCs-dcxngTiVtZbVdIe_j_HcwRpNGlQ6CCbMu9eKjBwPslxsWAgHOtI-HaQ2fgP637FGfigwPB2JBHAe_CZR8NFm0-KzGsZVsvy6IlHILhdCnMAlQkg01L2AHuxaYmLB5W4pDOvZqWGh3OT8J_D6FgmVq_2gVM3Ow-GHr4QjCimLuLkafx-T_Vg6GT2dFkVs0taS6CbtRTG9LE8U3K36IT1vjmz_TL_zVSre9Jt0FJrXneK5w"/>
+</div>
+<!-- Glassmorphism Overlay (The "Backdrop") -->
+<!-- Using surface-container-lowest with 80% opacity and strong blur per design system -->
+<div class="absolute inset-0 bg-surface-container-lowest/80 backdrop-blur-[30px] z-10"></div>
+<!-- Modal Container -->
+<div class="absolute inset-0 z-20 flex flex-col items-center justify-center px-6">
+<!-- Modal Card -->
+<!-- Layering: surface_container_lowest on top of the blurred background, large ambient shadow -->
+<div class="w-full max-w-[400px] bg-surface-container-lowest rounded-[24px] p-8 shadow-[0_24px_40px_-12px_rgba(25,28,30,0.08)] relative overflow-hidden">
+<!-- Back Action (Subtle, top left) -->
+<button aria-label="Go back" class="absolute top-6 left-6 text-on-surface/60 hover:text-on-surface transition-colors flex items-center justify-center rounded-full p-2 hover:bg-surface-container-low">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<!-- Header Section -->
+<div class="mt-8 mb-8 text-center flex flex-col items-center">
+<h1 class="font-headline text-[28px] font-bold text-on-surface tracking-tight mb-3">
+                    輸入驗證碼
+                </h1>
+<p class="font-body text-[15px] leading-[1.6] text-on-surface/60">
+                    驗證碼已發送至 <span class="font-medium text-on-surface">+886 912***789</span>
+</p>
+</div>
+<!-- Verification Code Inputs -->
+<!-- Using surface_container_low for default state, transitioning to lowest on focus -->
+<div class="flex justify-between items-center gap-2 mb-8" dir="ltr">
+<input class="w-[52px] h-[64px] bg-surface-container-low rounded-xl text-center text-2xl font-headline font-semibold text-on-surface border-0 focus:ring-0 focus:bg-surface-container-lowest shadow-[inset_0_0_0_2px_transparent] focus:shadow-[inset_0_0_0_2px_#00696b] transition-all placeholder:text-on-surface/20" maxlength="1" placeholder="•" type="number" value="7"/>
+<input class="w-[52px] h-[64px] bg-surface-container-low rounded-xl text-center text-2xl font-headline font-semibold text-on-surface border-0 focus:ring-0 focus:bg-surface-container-lowest shadow-[inset_0_0_0_2px_transparent] focus:shadow-[inset_0_0_0_2px_#00696b] transition-all placeholder:text-on-surface/20" maxlength="1" placeholder="•" type="number" value="2"/>
+<input class="w-[52px] h-[64px] bg-surface-container-low rounded-xl text-center text-2xl font-headline font-semibold text-on-surface border-0 focus:ring-0 focus:bg-surface-container-lowest shadow-[inset_0_0_0_2px_transparent] focus:shadow-[inset_0_0_0_2px_#00696b] transition-all placeholder:text-on-surface/20" maxlength="1" placeholder="•" type="number"/>
+<input class="w-[52px] h-[64px] bg-surface-container-low rounded-xl text-center text-2xl font-headline font-semibold text-on-surface border-0 focus:ring-0 focus:bg-surface-container-lowest shadow-[inset_0_0_0_2px_transparent] focus:shadow-[inset_0_0_0_2px_#00696b] transition-all placeholder:text-on-surface/20" maxlength="1" placeholder="•" type="number"/>
+<input class="w-[52px] h-[64px] bg-surface-container-low rounded-xl text-center text-2xl font-headline font-semibold text-on-surface border-0 focus:ring-0 focus:bg-surface-container-lowest shadow-[inset_0_0_0_2px_transparent] focus:shadow-[inset_0_0_0_2px_#00696b] transition-all placeholder:text-on-surface/20" maxlength="1" placeholder="•" type="number"/>
+<input class="w-[52px] h-[64px] bg-surface-container-low rounded-xl text-center text-2xl font-headline font-semibold text-on-surface border-0 focus:ring-0 focus:bg-surface-container-lowest shadow-[inset_0_0_0_2px_transparent] focus:shadow-[inset_0_0_0_2px_#00696b] transition-all placeholder:text-on-surface/20" maxlength="1" placeholder="•" type="number"/>
+</div>
+<!-- Countdown / Resend -->
+<div class="text-center mb-10">
+<button class="font-body text-[14px] font-medium text-secondary hover:text-secondary/80 transition-colors">
+                    60 秒後重新發送
+                </button>
+</div>
+<!-- Primary Action Button -->
+<!-- Gradient primary to primary-container, rounded-full (pill) -->
+<button class="w-full py-4 px-6 rounded-full bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline text-[16px] font-bold tracking-wide shadow-[0_8px_24px_-8px_rgba(174,47,52,0.4)] hover:shadow-[0_12px_32px_-8px_rgba(174,47,52,0.5)] transform hover:-translate-y-[1px] transition-all active:translate-y-[0px] active:shadow-[0_4px_16px_-8px_rgba(174,47,52,0.4)]">
+                登入
+            </button>
+</div>
+</div>
+</body></html>

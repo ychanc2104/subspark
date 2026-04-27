@@ -1,114 +1,204 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import type { Content } from '@/data/mockContent'
 import { countryFlag } from '@/data/mockContent'
-import VideoEmbed from './VideoEmbed'
+import TipModal from './TipModal'
 import { useT } from '@/lib/i18n'
+import { likePost, unlikePost, savePost, unsavePost } from '@/lib/api'
+import { useViewerRole } from '@/lib/viewerRole'
+
+function timeAgoFromIso(iso: string): string {
+  const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000)
+  if (diff < 60)    return `${diff}s ago`
+  if (diff < 3600)  return `${Math.floor(diff / 60)}m ago`
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`
+  return `${Math.floor(diff / 86400)}d ago`
+}
+
+function formatCount(n: number): string {
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M'
+  if (n >= 1000)      return (n / 1000).toFixed(n >= 10_000 ? 0 : 1).replace(/\.0$/, '') + 'k'
+  return String(n)
+}
+
+function parseInitialCount(s: string): number {
+  const m = s.match(/^([\d.]+)(K|M)?$/i)
+  if (!m) return 0
+  const n = parseFloat(m[1])
+  if (m[2]?.toUpperCase() === 'K') return Math.round(n * 1000)
+  if (m[2]?.toUpperCase() === 'M') return Math.round(n * 1_000_000)
+  return Math.round(n)
+}
 
 export default function ContentCard({ content }: { content: Content }) {
-  const [isLiked, setIsLiked] = useState(false)
-  const [isSaved, setIsSaved] = useState(false)
-
-  // Re-trigger TikTok embed.js scan when card mounts
-  useEffect(() => {
-    const embed = (window as Window & { tiktokEmbed?: { reload: () => void } }).tiktokEmbed
-    if (embed && typeof embed.reload === 'function') embed.reload()
-  }, [])
+  const router = useRouter()
+  const [isLiked, setIsLiked]     = useState(content.isLiked ?? false)
+  const [isSaved, setIsSaved]     = useState(content.isSaved ?? false)
+  const [likeCount, setLikeCount] = useState(parseInitialCount(content.likes))
+  const [saveCount, setSaveCount] = useState(parseInitialCount(content.saves))
+  const [isTipped, setIsTipped]   = useState(false)
+  const [tipCount, setTipCount]   = useState(content.tips)
+  const [showTip, setShowTip]     = useState(false)
 
   const t = useT()
+  const { canUseAuthFeatures } = useViewerRole()
   const flag = countryFlag[content.creator.country] ?? ''
 
+  function requireAuth(): boolean {
+    if (canUseAuthFeatures) return true
+    router.push('/login')
+    return false
+  }
+
+  async function handleLike() {
+    if (!requireAuth()) return
+    const next = !isLiked
+    setIsLiked(next)
+    setLikeCount(c => c + (next ? 1 : -1))
+    try {
+      const result = next ? await likePost(content.id) : await unlikePost(content.id)
+      setIsLiked(result.isLiked)
+      setLikeCount(result.likeCount)
+    } catch {
+      setIsLiked(!next)
+      setLikeCount(c => c + (next ? -1 : 1))
+    }
+  }
+
+  async function handleSave() {
+    if (!requireAuth()) return
+    const next = !isSaved
+    setIsSaved(next)
+    setSaveCount(c => c + (next ? 1 : -1))
+    try {
+      const result = next ? await savePost(content.id) : await unsavePost(content.id)
+      setIsSaved(result.isSaved)
+      setSaveCount(result.saveCount)
+    } catch {
+      setIsSaved(!next)
+      setSaveCount(c => c + (next ? -1 : 1))
+    }
+  }
+
   return (
-    <div
-      data-testid="content-card"
-      // Mobile: full-screen snap card. Desktop: normal card with border/radius.
-      className="
-        snap-start flex-shrink-0 flex flex-col w-full overflow-hidden bg-black
-        h-[calc(100dvh-56px-56px)]
-        md:h-auto md:rounded-xl md:mb-4 md:shadow-sm md:border md:border-gray-100 md:dark:border-gray-800
-      "
-    >
-      {/* ── Video — fills all remaining space ─────────────────────────────── */}
-      <div className="flex-1 relative min-h-0 overflow-hidden">
-        <VideoEmbed
-          platform={content.platform}
-          videoId={content.videoId}
-          originalUrl={content.originalUrl}
+    <>
+      {/* Mobile card */}
+      <article
+        data-testid="content-card"
+        className="md:hidden rounded-2xl overflow-hidden bg-surface-container-lowest"
+      >
+        <div className="flex items-center gap-3 px-4 pt-4 pb-3 border-b border-surface-container-low">
+          <Link href={`/creator/${content.creator.slug}`} className="flex-shrink-0">
+            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${content.creator.avatarColor} hover:opacity-80 transition-opacity`}>
+              <span className="text-white font-bold text-sm">{content.creator.name.charAt(0)}</span>
+            </div>
+          </Link>
+          <div className="flex-1 min-w-0">
+            <Link href={`/creator/${content.creator.slug}`} className="text-sm font-semibold text-on-surface truncate block hover:text-primary transition-colors">
+              {content.creator.name}
+            </Link>
+            <p className="text-xs text-on-surface-variant">
+              {content.creator.handle}
+              {content.postedAt && <span suppressHydrationWarning> · {timeAgoFromIso(content.postedAt)}</span>}
+            </p>
+          </div>
+          {content.isPremium && (
+            <span className="text-[10px] font-bold bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full">PRO</span>
+          )}
+          <span suppressHydrationWarning className="text-base">{flag}</span>
+        </div>
+
+        <div className="px-4 py-4">
+          <p className="text-sm font-semibold text-on-surface mb-2 leading-snug">{content.description}</p>
+          {content.body && (
+            <p className="text-sm text-on-surface-variant whitespace-pre-line leading-relaxed">{content.body}</p>
+          )}
+        </div>
+
+        <div className="flex items-center gap-5 px-4 py-3 border-t border-surface-container-low">
+          <button onClick={handleLike} aria-pressed={isLiked}
+            className={`flex items-center gap-1.5 transition-colors active:scale-110 ${isLiked ? 'text-primary' : 'text-on-surface-variant hover:text-primary'}`}>
+            <span className={`material-symbols-outlined text-[20px] ${isLiked ? 'fill-icon' : ''}`}>favorite</span>
+            <span className="text-xs font-medium">{formatCount(likeCount)}</span>
+          </button>
+          <button onClick={handleSave} aria-pressed={isSaved}
+            className={`flex items-center gap-1.5 transition-colors active:scale-110 ${isSaved ? 'text-secondary' : 'text-on-surface-variant hover:text-secondary'}`}>
+            <span className={`material-symbols-outlined text-[20px] ${isSaved ? 'fill-icon' : ''}`}>bookmark</span>
+            <span className="text-xs font-medium">{formatCount(saveCount)}</span>
+          </button>
+          <button onClick={() => { if (requireAuth()) setShowTip(true) }}
+            className={`flex items-center gap-1.5 transition-colors active:scale-110 ml-auto ${isTipped ? 'text-tertiary' : 'text-on-surface-variant hover:text-tertiary'}`}>
+            <span className="material-symbols-outlined text-[20px]">payments</span>
+            <span className="text-xs font-medium">{tipCount}</span>
+          </button>
+        </div>
+      </article>
+
+      {/* Desktop card */}
+      <article
+        data-testid="content-card"
+        className="hidden md:block bg-surface-container-lowest rounded-2xl shadow-card overflow-hidden transition-transform duration-300 hover:-translate-y-0.5 group"
+      >
+        <div className="p-4 flex items-center gap-3">
+          <Link href={`/creator/${content.creator.slug}`} className="flex-shrink-0">
+            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${content.creator.avatarColor} hover:opacity-80 transition-opacity`}>
+              <span className="text-white font-bold text-sm">{content.creator.name.charAt(0)}</span>
+            </div>
+          </Link>
+          <div className="flex-1 min-w-0">
+            <Link href={`/creator/${content.creator.slug}`} className="text-sm font-semibold text-on-surface hover:text-primary transition-colors truncate block">
+              {content.creator.name}
+            </Link>
+            <p className="text-xs text-on-surface-variant">
+              {content.postedAt && <span suppressHydrationWarning>{timeAgoFromIso(content.postedAt)}</span>}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {content.isPremium && (
+              <span className="text-[10px] font-bold bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full">PRO</span>
+            )}
+            <span suppressHydrationWarning className="text-base">{flag}</span>
+          </div>
+        </div>
+
+        <div className="px-4 pb-2">
+          {content.description && (
+            <p className="text-sm font-semibold text-on-surface mb-2 leading-snug">{content.description}</p>
+          )}
+          {content.body && (
+            <p className="text-sm text-on-surface-variant leading-relaxed line-clamp-4">{content.body}</p>
+          )}
+        </div>
+
+        <div className="px-4 py-3 flex items-center gap-4 border-t border-outline-variant/10">
+          <button onClick={handleLike} aria-pressed={isLiked}
+            className={`flex items-center gap-1 transition-colors ${isLiked ? 'text-primary' : 'text-on-surface-variant hover:text-primary'}`}>
+            <span className={`material-symbols-outlined text-[20px] ${isLiked ? 'fill-icon' : ''}`}>favorite</span>
+            <span className="text-xs font-medium">{formatCount(likeCount)}</span>
+          </button>
+          <button onClick={handleSave} aria-pressed={isSaved}
+            className={`flex items-center gap-1 transition-colors ${isSaved ? 'text-secondary' : 'text-on-surface-variant hover:text-secondary'}`}>
+            <span className={`material-symbols-outlined text-[20px] ${isSaved ? 'fill-icon' : ''}`}>bookmark</span>
+            <span className="text-xs font-medium">{formatCount(saveCount)}</span>
+          </button>
+          <button onClick={() => { if (requireAuth()) setShowTip(true) }}
+            className={`flex items-center gap-1 transition-colors ${isTipped ? 'text-tertiary' : 'text-on-surface-variant hover:text-tertiary'}`}>
+            <span className="material-symbols-outlined text-[20px]">payments</span>
+            <span className="text-xs font-medium">{tipCount}</span>
+          </button>
+        </div>
+      </article>
+
+      {showTip && (
+        <TipModal
+          creatorName={content.creator.name}
+          onClose={() => setShowTip(false)}
+          onSuccess={() => { setIsTipped(true); setTipCount(v => v + 1) }}
         />
-      </div>
-
-      {/* ── Creator row: name (left) + 原始連結 (right) ─────────────────── */}
-      <div className="flex-shrink-0 flex items-center justify-between gap-2 px-4 pt-2.5 pb-1.5 bg-black md:bg-white md:dark:bg-gray-900">
-        <span className="border border-blue-400 text-white md:text-gray-800 md:dark:text-gray-200 text-sm px-2.5 py-0.5 rounded-lg font-medium truncate max-w-[60%]">
-          <span suppressHydrationWarning>{flag}</span>{' '}
-          {content.creator.name}
-        </span>
-
-        <a
-          href={content.originalUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1 text-[11px] font-medium text-white/80 md:text-gray-500 md:dark:text-gray-400 hover:text-blue-400 transition-colors flex-shrink-0"
-        >
-          {t('card.original')}
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-          </svg>
-        </a>
-      </div>
-
-      {/* ── Stats bar ─────────────────────────────────────────────────────── */}
-      {/*
-        觀看次數來自外站爬取（read-only）
-        喜愛 / 收藏 切換站內狀態，數字顯示原平台數字不變
-      */}
-      <div className="flex-shrink-0 flex items-center gap-5 px-4 pb-3 pt-0.5 bg-black md:bg-white md:dark:bg-gray-900 md:border-t md:border-gray-100 md:dark:border-gray-800 text-xs font-medium">
-
-        {/* 觀看次數 — read-only */}
-        <span className="flex items-center gap-1.5 text-white/50 md:text-gray-400 md:dark:text-gray-500">
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-          </svg>
-          {content.views}
-        </span>
-
-        {/* 喜愛 — interactive */}
-        <button
-          onClick={() => setIsLiked(v => !v)}
-          aria-label={isLiked ? t('card.unlike') : t('card.like')}
-          aria-pressed={isLiked}
-          className={`flex items-center gap-1.5 transition-colors active:scale-110 ${
-            isLiked
-              ? 'text-red-400'
-              : 'text-white/50 md:text-gray-400 md:dark:text-gray-500 hover:text-red-400'
-          }`}
-        >
-          <svg className="w-3.5 h-3.5" fill={isLiked ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-          </svg>
-          {content.likes}
-        </button>
-
-        {/* 收藏 — interactive */}
-        <button
-          onClick={() => setIsSaved(v => !v)}
-          aria-label={isSaved ? t('card.unsave') : t('card.save')}
-          aria-pressed={isSaved}
-          className={`flex items-center gap-1.5 transition-colors active:scale-110 ${
-            isSaved
-              ? 'text-blue-400'
-              : 'text-white/50 md:text-gray-400 md:dark:text-gray-500 hover:text-blue-400'
-          }`}
-        >
-          <svg className="w-3.5 h-3.5" fill={isSaved ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-          </svg>
-          {content.saves}
-        </button>
-
-      </div>
-    </div>
+      )}
+    </>
   )
 }

@@ -39,7 +39,8 @@
     "countries": {
       "TH": "Thái Lan",
       "VN": "Việt Nam",
-      "ID": "Indonesia"
+      "ID": "Indonesia",
+      "PH": "Philippines"
     }
   },
   "card": {
@@ -103,6 +104,56 @@
     "payoutDesc": "Thiết lập tài khoản nhận tiền từ đăng ký"
   },
   "landing": {
+    "badge": "Nền tảng ưu tiên creator",
+    "hero": {
+      "titlePrefix": "Giữ lại",
+      "titleHighlight": "80%",
+      "titleSuffix": "thu nhập sáng tạo của bạn.",
+      "description": "Các nền tảng truyền thống trích phí quá cao. Chúng tôi tin creator xứng đáng nhận phần lớn hơn. Tham gia AiQan để biến đam mê của bạn thành một công việc bền vững.",
+      "primaryCta": "Tham gia với vai trò creator",
+      "secondaryCta": "Tìm hiểu thêm",
+      "revenueLabel": "Doanh thu mỗi tháng"
+    },
+    "features": {
+      "heading": "Được xây dựng cho thành công của bạn.",
+      "subheading": "Mọi thứ bạn cần để mở rộng tệp người theo dõi và kiếm tiền từ nội dung mà không gặp rào cản kỹ thuật.",
+      "revenue": {
+        "title": "Tỷ lệ chia sẻ hàng đầu",
+        "description": "Giữ lại 80% doanh thu. Chúng tôi chỉ thành công khi bạn thành công."
+      },
+      "secure": {
+        "title": "Thanh toán an toàn",
+        "description": "Nhiều lựa chọn thanh toán toàn cầu với bảo mật cấp ngân hàng và hỗ trợ tuân thủ tự động."
+      },
+      "fast": {
+        "title": "Thiết lập siêu nhanh",
+        "description": "Xuất bản trang của bạn trong chưa đầy 5 phút. Không cần biết code hay thiết kế."
+      },
+      "audience": {
+        "title": "Tiếp cận đúng khán giả",
+        "description": "Công cụ khám phá nâng cao và tối ưu SEO giúp người hâm mộ mới tìm thấy bạn dễ hơn."
+      }
+    },
+    "creators": {
+      "heading": "Creator nổi bật",
+      "subheading": "Khám phá những gương mặt truyền cảm hứng đang xây cộng đồng trên AiQan.",
+      "follow": "Theo dõi",
+      "items": {
+        "sarah": "Họa sĩ minh họa kỹ thuật số chia sẻ tài nguyên và hướng dẫn hàng tuần.",
+        "marcus": "Nhà phân tích công nghệ và lập trình viên chia sẻ xu hướng mới nhất.",
+        "elena": "Vlogger lifestyle và nhiếp ảnh gia ghi lại vẻ đẹp đời sống thường ngày."
+      }
+    },
+    "cta": {
+      "headline": "Sẵn sàng xây dựng cộng đồng của riêng bạn?",
+      "description": "Tham gia cùng hàng nghìn creator đang chuyển sang một nền tảng công bằng hơn.",
+      "button": "Bắt đầu sáng tạo hôm nay"
+    },
+    "a11y": {
+      "prevCreator": "Creator trước",
+      "nextCreator": "Creator tiếp theo",
+      "goToCreator": "Chuyển đến creator số {n}"
+    },
     "feature1Title": "Tìm kiếm những người hâm mộ sẵn sàng ủng hộ sáng tạo của bạn!",
     "feature1Desc": "Mỗi đam mê của bạn đều xứng đáng được trân trọng. Hãy bắt đầu hành trình kiếm tiền từ nội dung sáng tạo chuyên nghiệp ngay hôm nay.",
     "feature2Title": "Mã hóa dữ liệu và bảo vệ quyền riêng tư — chúng tôi quan tâm hơn bạn.",
@@ -135,6 +186,60 @@
     "audience": "Đối tượng",
     "copyright": "Bản quyền",
     "publish": "Đăng",
+    "accessDenied": {
+      "title": "Hiện không thể đăng bài",
+      "descMember": "Tính năng này chỉ dành cho creator.",
+      "descGuest": "Vui lòng đăng nhập trước, sau đó đăng ký creator để đăng bài.",
+      "backHome": "Về trang chủ",
+      "toCreator": "Đăng ký creator",
+      "toLogin": "Đến trang đăng nhập"
+    },
+    "editor": {
+      "backToContent": "Quay lại nội dung",
+      "settingsTitle": "Thiết lập bài đăng",
+      "publishingLabel": "Xuất bản",
+      "publishNow": "Xuất bản ngay",
+      "schedulePost": "Lên lịch đăng",
+      "visibilityLabel": "Quyền xem",
+      "watermark": "Bật watermark bảo vệ tải xuống",
+      "publishPost": "Xuất bản bài",
+      "publishing": "Đang xuất bản...",
+      "dragDrop": "Kéo thả file media vào đây hoặc bấm để tải lên",
+      "dragDropHint": "Hỗ trợ JPG, PNG hoặc MP4 độ phân giải cao",
+      "editorTitlePlaceholder": "Nhập tiêu đề...",
+      "editorBodyPlaceholder": "Viết nội dung của bạn...",
+      "previewLabel": "Xem trước trực tiếp",
+      "previewHint": "Hiệu ứng định dạng sẽ hiển thị ở đây khi bạn nhập.",
+      "audienceDesc": {
+        "public": "Ai cũng có thể xem bài viết này",
+        "premium": "Yêu cầu trả phí một lần để mở khóa",
+        "subscribers": "Chỉ dành cho người đăng ký đang hoạt động"
+      },
+      "toolbar": {
+        "heading1": "Tiêu đề 1",
+        "heading2": "Tiêu đề 2",
+        "bold": "In đậm",
+        "italic": "In nghiêng",
+        "underline": "Gạch chân",
+        "strike": "Gạch ngang",
+        "link": "Chèn liên kết",
+        "placeholder": "văn bản",
+        "linkPrompt": "Nhập URL liên kết",
+        "linkText": "Nội dung liên kết"
+      },
+      "font": {
+        "family": {
+          "body": "Phông mặc định",
+          "serif": "Phông serif",
+          "mono": "Phông monospace"
+        },
+        "size": {
+          "sm": "Nhỏ",
+          "md": "Vừa",
+          "lg": "Lớn"
+        }
+      }
+    },
     "audiences": {
       "public": "Công khai",
       "subscribers": "Chỉ người theo dõi",
@@ -146,6 +251,28 @@
       "cc-by": "CC BY",
       "cc-by-nc": "CC BY-NC",
       "all-rights-reserved": "Bảo lưu mọi quyền"
+    }
+  },
+  "creatorSettings": {
+    "title": "Cài đặt creator",
+    "subtitle": "Đối chiếu theo specs/cài đặt creator",
+    "sections": {
+      "plan": {
+        "title": "Cài đặt gói đăng ký và mua kênh",
+        "monthlyLabel": "Gói tháng (NT$)",
+        "singleUnlockLabel": "Mở khóa từng bài (NT$)"
+      },
+      "protection": {
+        "title": "Bình luận và bảo vệ bản quyền",
+        "allowNonSubscriberComment": "Cho phép người không đăng ký bình luận",
+        "watermark": "Bật watermark bảo vệ tải xuống"
+      },
+      "payout": {
+        "title": "Cài đặt rút tiền",
+        "bankCode": "Mã ngân hàng",
+        "account": "Số tài khoản",
+        "save": "Lưu cài đặt"
+      }
     }
   },
   "faq": {

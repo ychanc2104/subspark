@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Withdraw Funds - AiQan Creator Platform</title>
+<!-- Google Fonts: Be Vietnam Pro -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<!-- Tailwind CSS Setup -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#ae2f34",
+                        "on-error": "#ffffff",
+                        "primary-container": "#ff6b6b",
+                        "secondary-container": "#95f2f4",
+                        "on-surface-variant": "#584140",
+                        "surface-dim": "#d9dadc",
+                        "on-tertiary-container": "#003b26",
+                        "secondary-fixed-dim": "#78d5d7",
+                        "secondary-fixed": "#95f2f4",
+                        "tertiary-fixed-dim": "#52dea2",
+                        "on-secondary-fixed-variant": "#004f51",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-fixed": "#002020",
+                        "outline": "#8c706f",
+                        "tertiary-container": "#00b179",
+                        "surface-container-highest": "#e1e2e4",
+                        "surface-bright": "#f8f9fb",
+                        "on-primary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-container": "#007072",
+                        "on-primary-container": "#6d0010",
+                        "on-primary-fixed": "#410006",
+                        "outline-variant": "#e0bfbd",
+                        "primary-fixed-dim": "#ffb3b0",
+                        "on-tertiary-fixed": "#002113",
+                        "inverse-surface": "#2e3132",
+                        "inverse-primary": "#ffb3b0",
+                        "surface-container-low": "#f3f4f6",
+                        "secondary": "#00696b",
+                        "error-container": "#ffdad6",
+                        "on-surface": "#191c1e",
+                        "surface-variant": "#e1e2e4",
+                        "on-error-container": "#93000a",
+                        "surface": "#f8f9fb",
+                        "on-tertiary": "#ffffff",
+                        "tertiary": "#006c48",
+                        "primary-fixed": "#ffdad8",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-primary-fixed-variant": "#8c1520",
+                        "surface-container": "#edeef0",
+                        "inverse-on-surface": "#f0f1f3",
+                        "tertiary-fixed": "#72fbbc",
+                        "background": "#f8f9fb",
+                        "on-background": "#191c1e",
+                        "surface-tint": "#ae2f34",
+                        "surface-container-high": "#e7e8ea",
+                        "error": "#ba1a1a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Be Vietnam Pro"],
+                        "body": ["Be Vietnam Pro"],
+                        "label": ["Be Vietnam Pro"]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background font-body text-on-surface min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-container overflow-x-hidden">
+<!-- TopNavBar (Shared Component) -->
+<header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md font-be-vietnam-pro tracking-tight shadow-sm shadow-black/5 flex justify-between items-center px-8 h-16">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold text-red-800 dark:text-red-500 tracking-tighter">Creator Studio</span>
+<nav class="hidden md:flex items-center gap-6 h-full pt-1">
+<a class="text-slate-500 dark:text-slate-400 hover:text-red-600 hover:opacity-80 transition-all duration-300" href="#">主控台</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-red-600 hover:opacity-80 transition-all duration-300" href="#">內容管理</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-red-600 hover:opacity-80 transition-all duration-300" href="#">數據分析</a>
+<a class="text-red-700 dark:text-red-400 border-b-2 border-red-700 pb-1 hover:opacity-80 transition-all duration-300 active:scale-95 transition-transform" href="#">提領管理</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="hidden md:block bg-gradient-to-br from-primary to-primary-container text-on-primary px-4 py-2 rounded-full text-sm font-semibold hover:opacity-90 transition-opacity active:scale-95">提領資金</button>
+<div class="flex items-center gap-2">
+<button class="p-2 text-slate-500 hover:text-red-600 transition-colors rounded-full"><span class="material-symbols-outlined">notifications</span></button>
+<button class="p-2 text-slate-500 hover:text-red-600 transition-colors rounded-full"><span class="material-symbols-outlined">help_outline</span></button>
+</div>
+<div class="h-8 w-8 rounded-full overflow-hidden border border-outline-variant/20 ml-2">
+<img alt="Creator Profile" class="w-full h-full object-cover" data-alt="close up portrait of young woman with natural makeup in soft studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtG1RMyg3KOnOJFFzlt7AGxW7BM8Vfrd9nv7olllkHiYKfRrLCeREJAM79LdoJc-eAwhNxEMvF5YrsDTWaRhVUm9q0jXZqheGuYPmwLJfEATm2T6mHpaPkxXRYOMlFWL9rS7HxA6m7KlUnEhqZENlNW3GEqhBal5cyd5yOQPLEl9foSY2tqOlib2wRVDdjozfBe6P1xgSCvBATWUuWmqBE1kk-xNwLvQdk1jZr75mPbf0YvOv6CxqgPwJD6hbC5rm1ektiYvpMLg"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar (Shared Component) -->
+<aside class="hidden md:flex flex-col fixed left-0 top-16 h-[calc(100vh-64px)] w-64 p-4 bg-[#f8f9fb] dark:bg-slate-950 font-be-vietnam-pro text-sm font-medium border-r border-slate-100 dark:border-slate-800 z-40">
+<div class="mb-8 px-2 flex items-center gap-3">
+<div class="h-10 w-10 rounded-full overflow-hidden shadow-sm">
+<img alt="Creator Avatar" class="w-full h-full object-cover" data-alt="close up portrait of young woman with natural makeup in soft studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBacqzFltwIaPfYBfcv_lP6mUR34AV74mjc394xp_JL-ALskHhO7A11Q5dkyPRNznT9RgQ0kORsMMKxDAUOM7c1nTsIWfzzbJdncGusuYIwxl5qToyRFpfTIiM4sN1RwQ09jAgrvFqajfoWNSLnx_4xKL005TwGdWseY_4ma9jvoUEnvKbGx6PIagintNepZKRppurZeDXpks883693gO_kgqjt2DhL-Nko0xjYaISmC0_d2G-xjD8e6YpzQlLLAVfGGLBqh5WHvg"/>
+</div>
+<div>
+<h3 class="text-on-surface font-semibold tracking-tight">Creator Hub</h3>
+<p class="text-on-surface-variant text-xs">Payout Management</p>
+</div>
+</div>
+<nav class="flex flex-col gap-1 flex-1">
+<a class="flex items-center gap-3 text-slate-500 dark:text-slate-400 p-3 hover:bg-slate-50 dark:hover:bg-slate-900/50 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">home</span> 首頁
+            </a>
+<a class="flex items-center gap-3 bg-white dark:bg-slate-900 text-red-700 dark:text-red-400 rounded-lg p-3 shadow-sm hover:opacity-90 cursor-pointer transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">payments</span> 收益
+            </a>
+<a class="flex items-center gap-3 text-slate-500 dark:text-slate-400 p-3 hover:bg-slate-50 dark:hover:bg-slate-900/50 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">description</span> 稅務資訊
+            </a>
+<a class="flex items-center gap-3 text-slate-500 dark:text-slate-400 p-3 hover:bg-slate-50 dark:hover:bg-slate-900/50 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span> 付款方式
+            </a>
+<a class="flex items-center gap-3 text-slate-500 dark:text-slate-400 p-3 hover:bg-slate-50 dark:hover:bg-slate-900/50 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">history</span> 歷史紀錄
+            </a>
+</nav>
+<div class="mt-auto pt-4">
+<button class="w-full py-2.5 px-4 text-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined" style="font-size: 18px;">help</span> 客服支援
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="pt-24 pb-20 md:pl-72 pr-4 md:pr-12 min-h-screen">
+<div class="max-w-6xl mx-auto w-full">
+<!-- Page Header -->
+<div class="mb-10 pl-2">
+<h1 class="text-4xl md:text-5xl font-headline font-bold text-on-surface tracking-tight mb-2">提領資金</h1>
+<p class="text-on-surface-variant text-lg">安全地將您的收益轉移到綁定的帳戶。</p>
+</div>
+<!-- Split View Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+<!-- Left Column: Input & Settings (Editorial Flow) -->
+<div class="lg:col-span-7 space-y-8">
+<!-- Balance & Amount Card -->
+<section class="bg-surface-container-lowest rounded-xl p-8 md:p-10 shadow-[0_12px_40px_rgba(25,28,30,0.06)] relative overflow-hidden group">
+<!-- Decorative gradient orb -->
+<div class="absolute -top-24 -right-24 w-64 h-64 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-colors duration-700 pointer-events-none"></div>
+<div class="relative z-10">
+<h2 class="text-sm font-semibold text-on-surface-variant tracking-wider uppercase mb-1">可用餘額</h2>
+<div class="text-5xl md:text-6xl font-headline font-light tracking-tighter text-on-surface mb-10">
+                                $8,200<span class="text-3xl text-outline">.00</span>
+</div>
+<label class="block text-sm font-medium text-on-surface mb-3">提領金額</label>
+<div class="relative flex items-center bg-surface-container-low rounded-xl p-2 transition-all duration-300 focus-within:bg-surface-container-lowest focus-within:ring-2 focus-within:ring-secondary/30">
+<span class="pl-4 text-xl font-medium text-on-surface-variant select-none">$</span>
+<input class="w-full bg-transparent border-none text-2xl font-semibold text-on-surface py-4 px-3 focus:ring-0" placeholder="0.00" type="number" value="2500.00"/>
+<button class="mr-2 px-4 py-2 bg-secondary-container text-on-secondary-container text-sm font-bold rounded-full hover:opacity-80 transition-opacity whitespace-nowrap">
+                                    最大金額
+                                </button>
+</div>
+</div>
+</section>
+<!-- Payment Destination Card -->
+<section class="bg-surface-container-lowest rounded-xl p-8 md:p-10 shadow-[0_8px_30px_rgba(25,28,30,0.04)]">
+<div class="flex justify-between items-center mb-6">
+<h2 class="text-xl font-headline font-semibold text-on-surface">轉帳目標帳戶</h2>
+<button class="text-primary font-medium text-sm hover:opacity-80 transition-opacity flex items-center gap-1">
+<span class="material-symbols-outlined" style="font-size: 16px;">add</span> 新增帳戶
+                            </button>
+</div>
+<div class="space-y-4">
+<!-- Selected Method -->
+<label class="flex items-center p-5 rounded-xl bg-surface-container-lowest border border-secondary/20 shadow-[0_4px_20px_rgba(0,105,107,0.08)] cursor-pointer relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary"></div>
+<input checked="" class="sr-only" name="payout_method" type="radio"/>
+<div class="h-12 w-12 bg-surface-container-low rounded-full flex items-center justify-center text-secondary mr-4">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_balance</span>
+</div>
+<div class="flex-1">
+<h3 class="font-semibold text-on-surface">大通銀行轉帳</h3>
+<p class="text-sm text-on-surface-variant">支票帳戶 •••• 4829</p>
+</div>
+<div class="text-secondary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</label>
+<!-- Unselected Method -->
+</div>
+</section>
+</div>
+<!-- Right Column: Summary Sticky Panel -->
+<div class="lg:col-span-5 relative">
+<div class="sticky top-28 bg-surface-container-lowest rounded-xl p-8 shadow-[0_16px_50px_rgba(25,28,30,0.08)]">
+<h2 class="text-xl font-headline font-semibold text-on-surface mb-6">交易摘要</h2>
+<div class="space-y-4 text-sm font-medium">
+<div class="flex justify-between items-center text-on-surface">
+<span>申請金額</span>
+<span class="text-base">$2,500.00</span>
+</div>
+<div class="flex justify-between items-center text-on-surface-variant">
+<span>平台處理費 (1.5%)</span>
+<span>-$37.50</span>
+</div>
+<!-- Soft separator -->
+<div class="h-[1px] w-full bg-outline-variant/30 my-6"></div>
+<div class="flex justify-between items-end text-on-surface pt-2">
+<span class="font-semibold text-base">預計到帳金額</span>
+<span class="text-3xl font-headline font-bold text-primary tracking-tight">$2,462.50</span>
+</div>
+</div>
+<button class="w-full mt-8 bg-gradient-to-br from-primary to-primary-container text-on-primary py-4 px-6 rounded-full font-bold text-lg hover:shadow-[0_8px_25px_rgba(174,47,52,0.3)] hover:-translate-y-0.5 transition-all duration-300 active:scale-[0.98]">
+                            申請提領
+                        </button>
+<!-- Trust / Security Indicators -->
+<div class="mt-8 bg-surface-container-low rounded-lg p-4 flex gap-3 items-start border border-outline-variant/10">
+<span class="material-symbols-outlined text-secondary mt-0.5" style="font-size: 20px;">lock</span>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+                                您的交易已加密保護。資金通常會在 <strong>3-5 個工作日</strong>內到達您的目標帳戶。
+                            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Confirmation Modal Overlay -->
+<div aria-modal="true" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm transition-opacity" role="dialog">
+<div class="bg-surface-container-lowest rounded-2xl w-full max-w-md mx-4 overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.2)]">
+<div class="p-10 flex flex-col items-center text-center">
+<div class="flex justify-center mb-8">
+<div class="h-20 w-20 bg-[#FF6B6B]/10 text-[#FF6B6B] rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined" style="font-size: 48px; font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+<h2 class="text-2xl font-headline font-bold text-on-surface mb-4">提領申請已送出</h2>
+<p class="text-on-surface-variant leading-relaxed mb-10 px-4">
+        我們已收到您的提領申請。款項預計將在 <strong>3-5 個工作天</strong>內匯入您的指定帳戶。
+    </p>
+<button class="w-full py-4 px-6 bg-[#FF6B6B] text-white rounded-full font-bold text-lg hover:opacity-90 transition-opacity active:scale-[0.98] shadow-lg shadow-[#FF6B6B]/20">
+        我知道了
+    </button>
+</div>
+</div>
+</div>
+</body></html>

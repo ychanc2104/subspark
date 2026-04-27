@@ -1,10 +1,5 @@
-// Mock implementations of all API calls.
-//
-// To connect the real backend:
-//   1. Set NEXT_PUBLIC_API_URL in .env.local
-//   2. Replace each function body with a fetch() call to the listed endpoint.
-//
-// All functions are async → zero-friction swap: `return MOCK_DATA` → `return fetch(...).then(r => r.json())`
+// Real API calls when NEXT_PUBLIC_API_URL is set; falls back to mock data
+// otherwise (keeps the static-export build self-contained when no backend).
 
 import type {
   CreatorProfile,
@@ -16,204 +11,493 @@ import type {
   FeedFilter,
   ViewerAudience,
   CopyrightSetting,
+  Subscription,
+  PaymentSession,
+  PaymentStatus,
+  CreatorPortalSettings,
+  CreatorStudioSummary,
+  CreatorWithdrawalSummary,
+  CreatorWithdrawal,
+  CreatorPayoutAccount,
 } from './types'
-import { mockContents, type Content } from '@/data/mockContent'
+import { mockContents, countryFlag, type Content } from '@/data/mockContent'
+import { apiFetch, hasApi } from './apiClient'
 
 // ─── Creator ID constants (must match generateStaticParams in app/creator/[id]/page.tsx) ─
-export const CREATOR_IDS = ['mindtita', 'linchi', 'rizkipratama'] as const
+export const CREATOR_IDS = [
+  'mindtita', 'linchi', 'rizkipratama',
+  'nongfah', 'linhvoice', 'miguel', 'dewi', 'arisa', 'hung',
+] as const
 
-// ─── Mock Data ────────────────────────────────────────────────────────────────
+// ─── Backend response shapes (snake_case) ─────────────────────────────────────
 
-const CREATORS: Record<string, CreatorProfile> = {
+interface FeedItemDTO {
+  id: string
+  title: string | null
+  body: string
+  audience: string
+  is_premium: boolean
+  creator_id: string
+  creator_handle: string
+  creator_display_name: string
+  creator_country_code: string | null
+  creator_avatar_color: string | null
+  like_count: number
+  save_count: number
+  tip_count: number
+  is_liked: boolean
+  is_saved: boolean
+  view_count_label: string | null
+  published_at: string
+}
+
+interface CreatorProfileDTO {
+  id: string
+  handle: string
+  display_name: string
+  country_code: string | null
+  bio: string | null
+  avatar_color: string | null
+  banner_color: string | null
+  avatar_url: string | null
+  banner_url: string | null
+  subscriber_count: number
+  post_count: number
+  like_count: number
+  plans: { id: string; slug: string; name: string; price: number; currency: string; perks: string[] }[]
+  is_subscribed?: boolean
+  my_plan_slug?: string | null
+}
+
+interface SubscriptionDTO {
+  id: string
+  creator_id: string
+  creator_handle: string
+  creator_display_name: string
+  creator_avatar_color: string | null
+  plan_id: string | null
+  plan_name: string | null
+  plan_price: number | null
+  status: 'pending' | 'active' | 'expired' | 'cancelled'
+  expires_at: string | null
+  created_at: string
+}
+
+interface CreatorPostDTO {
+  id: string
+  creator_id: string
+  title: string | null
+  body: string
+  audience: string
+  copyright: string
+  like_count: number
+  save_count: number
+  tip_count: number
+  is_liked: boolean
+  is_saved: boolean
+  view_count_label: string | null
+  published_at: string
+}
+
+interface ConversationDTO {
+  id: string
+  participant_id: string
+  participant_name: string
+  participant_handle: string
+  avatar_color: string | null
+  last_message: string
+  last_at: string
+  unread: number
+  is_priority: boolean
+  messages?: MessageDTO[]
+}
+
+interface MessageDTO {
+  id: string
+  conversation_id: string
+  sender_type: string
+  sender_id: string
+  body: string
+  tip: number | null
+  is_read: boolean
+  sent_at: string
+}
+
+interface NotificationDTO {
+  id: string
+  type: string
+  actor_name: string
+  body: string
+  read: boolean
+  created_at: string
+  link_to: string | null
+}
+
+interface UserProfileDTO {
+  id: string
+  handle: string
+  nickname: string
+  nationality: string | null
+  avatar_url: string | null
+  banner_url: string | null
+  bio: string
+  is_creator: boolean
+  creator_id: string | null
+}
+
+interface InteractionStateDTO {
+  post_id: string
+  is_liked: boolean
+  is_saved: boolean
+  like_count: number
+  save_count: number
+}
+
+interface CreatorPayoutAccountDTO {
+  id: string
+  bank_code: string
+  bank_account_masked: string
+  account_name: string | null
+  is_active: boolean
+  created_at: string
+}
+
+interface CreatorPortalSettingsDTO {
+  monthly_price: number
+  single_unlock_price: number
+  allow_non_subscriber_comment: boolean
+  watermark_enabled: boolean
+  payout_account: CreatorPayoutAccountDTO | null
+  updated_at: string
+}
+
+interface CreatorStudioPostPerformanceDTO {
+  post_id: string
+  title: string
+  published_at: string
+  engagement_label: string
+}
+
+interface CreatorStudioSummaryDTO {
+  monthly_revenue: number
+  monthly_revenue_delta_pct: number
+  active_subscribers: number
+  active_subscribers_delta_pct: number
+  message_engagement_rate: number
+  message_engagement_rate_delta_pct: number
+  weekly_tip_total: number
+  weekly_tip_total_delta_pct: number
+  recent_posts: CreatorStudioPostPerformanceDTO[]
+  reminders: string[]
+  withdrawable_balance: number
+  processing_withdrawal: number
+  minimum_withdrawal: number
+}
+
+interface CreatorWithdrawalSummaryDTO {
+  withdrawable_balance: number
+  processing_withdrawal: number
+  minimum_withdrawal: number
+  payout_accounts: CreatorPayoutAccountDTO[]
+}
+
+interface CreatorWithdrawalDTO {
+  id: string
+  request_no: string
+  amount: number
+  fee: number
+  net_amount: number
+  status: CreatorWithdrawal['status']
+  note: string | null
+  bank_code: string
+  bank_account_masked: string
+  created_at: string
+  reviewed_at: string | null
+  paid_at: string | null
+}
+
+// ─── Mappers ──────────────────────────────────────────────────────────────────
+
+function formatCount(n: number): string {
+  if (n >= 1000) return (n / 1000).toFixed(n >= 10_000 ? 0 : 1).replace(/\.0$/, '') + 'K'
+  return String(n)
+}
+
+function feedItemToContent(f: FeedItemDTO): Content {
+  return {
+    id: f.id,
+    platform: 'post',
+    creator: {
+      name: f.creator_display_name,
+      handle: `@${f.creator_handle}`,
+      slug: f.creator_handle,
+      country: f.creator_country_code ?? '',
+      avatarColor: f.creator_avatar_color ?? 'bg-gray-400',
+    },
+    description: f.title ?? f.body.slice(0, 80),
+    body: f.body,
+    postedAt: f.published_at,
+    originalUrl: '#',
+    views: f.view_count_label ?? '0',
+    likes: formatCount(f.like_count),
+    saves: formatCount(f.save_count),
+    tips: f.tip_count,
+    isPremium: f.is_premium,
+    isLiked: f.is_liked,
+    isSaved: f.is_saved,
+  }
+}
+
+function creatorProfileFromDto(d: CreatorProfileDTO): CreatorProfile {
+  return {
+    id: d.handle,
+    name: d.display_name,
+    handle: `@${d.handle}`,
+    country: d.country_code ?? '',
+    bio: d.bio ?? '',
+    avatarColor: d.avatar_color ?? 'bg-gray-400',
+    bannerColor: d.banner_color ?? 'from-gray-300 to-gray-400',
+    avatarUrl: d.avatar_url,
+    bannerUrl: d.banner_url,
+    subscriberCount: d.subscriber_count,
+    postCount: d.post_count,
+    likeCount: d.like_count,
+    plans: d.plans.map(p => ({
+      id: p.slug,
+      name: p.name,
+      price: p.price,
+      currency: p.currency as 'TWD',
+      perks: p.perks,
+    })),
+    isSubscribed: d.is_subscribed ?? false,
+    myPlanSlug: d.my_plan_slug ?? null,
+  }
+}
+
+function subscriptionFromDto(d: SubscriptionDTO): Subscription {
+  return {
+    id: d.id,
+    creatorId: d.creator_handle,
+    creatorHandle: d.creator_handle,
+    creatorName: d.creator_display_name,
+    avatarColor: d.creator_avatar_color,
+    planId: d.plan_id,
+    planName: d.plan_name,
+    planPrice: d.plan_price,
+    status: d.status,
+    expiresAt: d.expires_at,
+    createdAt: d.created_at,
+  }
+}
+
+function creatorPostFromDto(d: CreatorPostDTO, creatorSlug: string): CreatorPost {
+  return {
+    id: d.id,
+    creatorId: creatorSlug,
+    title: d.title ?? undefined,
+    body: d.body,
+    audience: d.audience as ViewerAudience,
+    likes: d.like_count,
+    saves: d.save_count,
+    tips: d.tip_count,
+    isLiked: d.is_liked,
+    isSaved: d.is_saved,
+    viewCount: d.view_count_label ?? '0',
+    publishedAt: d.published_at,
+  }
+}
+
+function messageFromDto(d: MessageDTO): Message {
+  return {
+    id: d.id,
+    conversationId: d.conversation_id,
+    senderId: d.sender_id,
+    body: d.body,
+    sentAt: d.sent_at,
+    tip: d.tip ?? undefined,
+    isRead: d.is_read,
+  }
+}
+
+function conversationFromDto(d: ConversationDTO): Conversation {
+  return {
+    id: d.id,
+    participantId: d.participant_id,
+    participantName: d.participant_name,
+    participantHandle: d.participant_handle,
+    avatarColor: d.avatar_color ?? 'bg-gray-400',
+    lastMessage: d.last_message,
+    lastAt: d.last_at,
+    unread: d.unread,
+    isPriority: d.is_priority,
+    messages: (d.messages ?? []).map(messageFromDto),
+  }
+}
+
+function notificationFromDto(d: NotificationDTO): AppNotification {
+  return {
+    id: d.id,
+    type: d.type as AppNotification['type'],
+    actorName: d.actor_name,
+    body: d.body,
+    read: d.read,
+    createdAt: d.created_at,
+    linkTo: d.link_to ?? undefined,
+  }
+}
+
+function userProfileFromDto(d: UserProfileDTO): UserProfile {
+  return {
+    id: d.id,
+    nickname: d.nickname,
+    handle: d.handle,
+    nationality: d.nationality ?? '',
+    avatarUrl: d.avatar_url,
+    bannerUrl: d.banner_url,
+    bio: d.bio,
+    isCreator: d.is_creator,
+  }
+}
+
+function payoutAccountFromDto(d: CreatorPayoutAccountDTO): CreatorPayoutAccount {
+  return {
+    id: d.id,
+    bankCode: d.bank_code,
+    bankAccountMasked: d.bank_account_masked,
+    accountName: d.account_name,
+    isActive: d.is_active,
+    createdAt: d.created_at,
+  }
+}
+
+function creatorSettingsFromDto(d: CreatorPortalSettingsDTO): CreatorPortalSettings {
+  return {
+    monthlyPrice: d.monthly_price,
+    singleUnlockPrice: d.single_unlock_price,
+    allowNonSubscriberComment: d.allow_non_subscriber_comment,
+    watermarkEnabled: d.watermark_enabled,
+    payoutAccount: d.payout_account ? payoutAccountFromDto(d.payout_account) : null,
+    updatedAt: d.updated_at,
+  }
+}
+
+function creatorStudioSummaryFromDto(d: CreatorStudioSummaryDTO): CreatorStudioSummary {
+  return {
+    monthlyRevenue: d.monthly_revenue,
+    monthlyRevenueDeltaPct: d.monthly_revenue_delta_pct,
+    activeSubscribers: d.active_subscribers,
+    activeSubscribersDeltaPct: d.active_subscribers_delta_pct,
+    messageEngagementRate: d.message_engagement_rate,
+    messageEngagementRateDeltaPct: d.message_engagement_rate_delta_pct,
+    weeklyTipTotal: d.weekly_tip_total,
+    weeklyTipTotalDeltaPct: d.weekly_tip_total_delta_pct,
+    recentPosts: d.recent_posts.map(p => ({
+      postId: p.post_id,
+      title: p.title,
+      publishedAt: p.published_at,
+      engagementLabel: p.engagement_label,
+    })),
+    reminders: d.reminders,
+    withdrawableBalance: d.withdrawable_balance,
+    processingWithdrawal: d.processing_withdrawal,
+    minimumWithdrawal: d.minimum_withdrawal,
+  }
+}
+
+function creatorWithdrawalSummaryFromDto(d: CreatorWithdrawalSummaryDTO): CreatorWithdrawalSummary {
+  return {
+    withdrawableBalance: d.withdrawable_balance,
+    processingWithdrawal: d.processing_withdrawal,
+    minimumWithdrawal: d.minimum_withdrawal,
+    payoutAccounts: d.payout_accounts.map(payoutAccountFromDto),
+  }
+}
+
+function creatorWithdrawalFromDto(d: CreatorWithdrawalDTO): CreatorWithdrawal {
+  return {
+    id: d.id,
+    requestNo: d.request_no,
+    amount: d.amount,
+    fee: d.fee,
+    netAmount: d.net_amount,
+    status: d.status,
+    note: d.note,
+    bankCode: d.bank_code,
+    bankAccountMasked: d.bank_account_masked,
+    createdAt: d.created_at,
+    reviewedAt: d.reviewed_at,
+    paidAt: d.paid_at,
+  }
+}
+
+// ─── Mock fallbacks ───────────────────────────────────────────────────────────
+// Used only when NEXT_PUBLIC_API_URL is unset (e.g. static export without backend).
+
+const MOCK_CREATORS: Record<string, CreatorProfile> = {
   mindtita: {
     id: 'mindtita', name: 'มายด์ ทิตา', handle: '@mindtita', country: 'TH',
-    bio: 'ไลฟ์สไตล์ในไต้หวัน 🇹🇭🇹🇼 | ทำงาน ใช้ชีวิต แชร์ประสบการณ์ | DM สอบถามได้เลยนะคะ',
-    avatarColor: 'bg-orange-400', bannerColor: 'from-orange-300 to-pink-400',
-    avatarUrl: null, bannerUrl: null,
+    bio: 'ไลฟ์สไตล์ในไต้หวัน 🇹🇭🇹🇼', avatarColor: 'bg-orange-400',
+    bannerColor: 'from-orange-300 to-pink-400', avatarUrl: null, bannerUrl: null,
     subscriberCount: 4200, postCount: 142, likeCount: 8300,
     plans: [
       { id: 'mt-free', name: '免費訂閱', price: 0, currency: 'TWD', perks: ['看公開內容'] },
-      { id: 'mt-basic', name: '基本方案', price: 99, currency: 'TWD', perks: ['所有貼文', '每月獨家日記'] },
-      { id: 'mt-support', name: '支持方案', price: 299, currency: 'TWD', perks: ['所有貼文', '優先私訊回覆', '每月直播'] },
-      { id: 'mt-vip', name: 'VIP 方案', price: 599, currency: 'TWD', perks: ['所有福利', '一對一視訊', '生日賀卡'] },
-    ],
-  },
-  linchi: {
-    id: 'linchi', name: 'Nguyễn Linh', handle: '@linchi.vn', country: 'VN',
-    bio: 'Chia sẻ cuộc sống ở Đài Loan 🇻🇳🇹🇼 | Ẩm thực, du lịch, tips sinh viên | Inbox nếu cần hỗ trợ nhé!',
-    avatarColor: 'bg-red-400', bannerColor: 'from-red-300 to-yellow-400',
-    avatarUrl: null, bannerUrl: null,
-    subscriberCount: 2800, postCount: 89, likeCount: 5200,
-    plans: [
-      { id: 'lc-free', name: '免費訂閱', price: 0, currency: 'TWD', perks: ['看公開內容'] },
-      { id: 'lc-basic', name: '基本方案', price: 149, currency: 'TWD', perks: ['所有貼文', '食譜下載'] },
-      { id: 'lc-premium', name: '進階方案', price: 399, currency: 'TWD', perks: ['所有貼文', '優先私訊', '每月問答直播'] },
-    ],
-  },
-  rizkipratama: {
-    id: 'rizkipratama', name: 'Rizki Pratama', handle: '@rizkipratama.id', country: 'ID',
-    bio: 'Kehidupan TKI di Taiwan 🇮🇩🇹🇼 | Berbagi info kerja, hidup, dan kultur | Follow untuk konten harian!',
-    avatarColor: 'bg-green-500', bannerColor: 'from-green-400 to-teal-500',
-    avatarUrl: null, bannerUrl: null,
-    subscriberCount: 8900, postCount: 231, likeCount: 15800,
-    plans: [
-      { id: 'rp-free', name: '免費訂閱', price: 0, currency: 'TWD', perks: ['看公開內容'] },
-      { id: 'rp-basic', name: '一般方案', price: 99, currency: 'TWD', perks: ['所有貼文'] },
-      { id: 'rp-premium', name: '進階方案', price: 249, currency: 'TWD', perks: ['所有貼文', '獨家內容', '每週問答'] },
-      { id: 'rp-super', name: '超級粉絲', price: 499, currency: 'TWD', perks: ['所有福利', '優先私訊', '每月直播', '周邊禮品'] },
+      { id: 'mt-basic', name: '基本方案', price: 99, currency: 'TWD', perks: ['所有貼文'] },
     ],
   },
 }
 
-const CREATOR_POSTS: Record<string, CreatorPost[]> = {
-  mindtita: [
-    {
-      id: 'mt-p1', creatorId: 'mindtita', platform: 'tiktok',
-      videoId: '7549079772299676936', originalUrl: 'https://www.tiktok.com/@thesmartlocalth/video/7549079772299676936',
-      body: 'เที่ยวตลาดนัดในไต้หวัน ของกินเยอะมาก 😍 #ไต้หวัน #ตลาดนัด',
-      audience: 'public', likes: 5200, saves: 340, tips: 12, viewCount: '12.1K',
-      publishedAt: new Date(Date.now() - 2 * 3600_000).toISOString(),
-    },
-    {
-      id: 'mt-p2', creatorId: 'mindtita', platform: 'native',
-      title: '【訂閱限定】台灣打工申請完整教學 2026',
-      body: '從簽證申請到找工作的每個步驟，詳細說明。包含最新 2026 年規定、常見問題解答、以及我的親身經驗分享...',
-      audience: 'subscribers', likes: 240, saves: 180, tips: 35, viewCount: '890',
-      publishedAt: new Date(Date.now() - 26 * 3600_000).toISOString(),
-    },
-    {
-      id: 'mt-p3', creatorId: 'mindtita', platform: 'youtube',
-      videoId: '9bZkp7q19f0', originalUrl: 'https://www.youtube.com/watch?v=9bZkp7q19f0',
-      body: 'ทำอาหารไทยในไต้หวัน หาวัตถุดิบที่ไหน? 🍜 #อาหารไทย #ไต้หวัน',
-      audience: 'public', likes: 820, saves: 95, tips: 5, viewCount: '3.4K',
-      publishedAt: new Date(Date.now() - 3 * 86400_000).toISOString(),
-    },
-  ],
-  linchi: [
-    {
-      id: 'lc-p1', creatorId: 'linchi', platform: 'tiktok',
-      videoId: '7502734945576553735', originalUrl: 'https://www.tiktok.com/@phingphing.series/video/7502734945576553735',
-      body: 'Ăn gì ở Đài Bắc với 100 NTD? 🍱 Rẻ mà ngon! #ĐàiLoan #đờisinhviên',
-      audience: 'public', likes: 1200, saves: 430, tips: 8, viewCount: '8.7K',
-      publishedAt: new Date(Date.now() - 5 * 3600_000).toISOString(),
-    },
-    {
-      id: 'lc-p2', creatorId: 'linchi', platform: 'native',
-      title: '【限定】Hướng dẫn xin visa Đài Loan 2026',
-      body: 'Tất cả những gì bạn cần biết để xin visa làm việc ở Đài Loan. Bao gồm các loại visa, điều kiện, hồ sơ cần chuẩn bị...',
-      audience: 'subscribers', likes: 390, saves: 260, tips: 22, viewCount: '1.5K',
-      publishedAt: new Date(Date.now() - 2 * 86400_000).toISOString(),
-    },
-  ],
-  rizkipratama: [
-    {
-      id: 'rp-p1', creatorId: 'rizkipratama', platform: 'tiktok',
-      videoId: '7343141257138457888', originalUrl: 'https://www.tiktok.com/@calumscottofficial/video/7343141257138457888',
-      body: 'Tips hemat uang di Taiwan! 💰 Cara saya nabung NT$10.000/bulan sebagai TKI #taiwan #TKI',
-      audience: 'public', likes: 3800, saves: 1200, tips: 45, viewCount: '24.5K',
-      publishedAt: new Date(Date.now() - 3600_000).toISOString(),
-    },
-    {
-      id: 'rp-p2', creatorId: 'rizkipratama', platform: 'native',
-      title: '【Member Only】Panduan kirim uang ke Indonesia',
-      body: 'Bank mana yang paling murah untuk transfer ke Indonesia? Saya sudah coba 5 bank dan ini hasilnya...',
-      audience: 'subscribers', likes: 580, saves: 420, tips: 67, viewCount: '2.1K',
-      publishedAt: new Date(Date.now() - 36 * 3600_000).toISOString(),
-    },
-    {
-      id: 'rp-p3', creatorId: 'rizkipratama', platform: 'instagram',
-      videoId: 'DPviAwJEW-j', originalUrl: 'https://www.instagram.com/reel/DPviAwJEW-j/',
-      body: 'Suasana kota Taichung 🏙️ Cantik banget! #Taiwan #TKI #Indonesia',
-      audience: 'public', likes: 920, saves: 180, tips: 9, viewCount: '6.3K',
-      publishedAt: new Date(Date.now() - 4 * 86400_000).toISOString(),
-    },
-  ],
-}
-
-const CONVERSATIONS: Conversation[] = [
-  {
-    id: 'conv-1', participantId: 'mindtita', participantName: 'มายด์ ทิตา',
-    participantHandle: '@mindtita', avatarColor: 'bg-orange-400',
-    lastMessage: 'ขอบคุณที่ติดตามนะคะ 🙏',
-    lastAt: new Date(Date.now() - 10 * 60_000).toISOString(),
-    unread: 2, isPriority: true,
-    messages: [
-      { id: 'm1', conversationId: 'conv-1', senderId: 'mindtita', body: 'สวัสดีค่ะ! ขอบคุณที่ติดตามนะคะ 🙏', sentAt: new Date(Date.now() - 30 * 60_000).toISOString() },
-      { id: 'm2', conversationId: 'conv-1', senderId: 'me', body: 'ชอบคอนเทนต์มากเลยครับ! มีแพลนทำวิดีโอเรื่องทำงานในไต้หวันไหมครับ?', sentAt: new Date(Date.now() - 25 * 60_000).toISOString() },
-      { id: 'm3', conversationId: 'conv-1', senderId: 'mindtita', body: 'มีค่ะ! กำลังทำอยู่เลยค่ะ รอชมนะคะ 😊', sentAt: new Date(Date.now() - 15 * 60_000).toISOString() },
-      { id: 'm4', conversationId: 'conv-1', senderId: 'mindtita', body: 'ขอบคุณที่ติดตามนะคะ 🙏', sentAt: new Date(Date.now() - 10 * 60_000).toISOString() },
-    ],
-  },
-  {
-    id: 'conv-2', participantId: 'rizkipratama', participantName: 'Rizki Pratama',
-    participantHandle: '@rizkipratama.id', avatarColor: 'bg-green-500',
-    lastMessage: 'Makasih sudah subscribe ya!',
-    lastAt: new Date(Date.now() - 2 * 3600_000).toISOString(),
-    unread: 3, isPriority: true,
-    messages: [
-      { id: 'm5', conversationId: 'conv-2', senderId: 'me', body: 'Halo Rizki! Saya baru subscribe nih 😊', sentAt: new Date(Date.now() - 3 * 3600_000).toISOString() },
-      { id: 'm6', conversationId: 'conv-2', senderId: 'rizkipratama', body: 'Halo! Selamat datang ya! Ada yang mau ditanyakan?', sentAt: new Date(Date.now() - 2.5 * 3600_000).toISOString() },
-      { id: 'm7', conversationId: 'conv-2', senderId: 'me', body: '打賞 NT$50 🎁', sentAt: new Date(Date.now() - 2.2 * 3600_000).toISOString(), tip: 50 },
-      { id: 'm8', conversationId: 'conv-2', senderId: 'rizkipratama', body: 'Makasih sudah subscribe ya!', sentAt: new Date(Date.now() - 2 * 3600_000).toISOString() },
-    ],
-  },
-  {
-    id: 'conv-3', participantId: 'linchi', participantName: 'Nguyễn Linh',
-    participantHandle: '@linchi.vn', avatarColor: 'bg-red-400',
-    lastMessage: 'Cảm ơn bạn đã ủng hộ!',
-    lastAt: new Date(Date.now() - 86400_000).toISOString(),
-    unread: 0, isPriority: false,
-    messages: [
-      { id: 'm9', conversationId: 'conv-3', senderId: 'linchi', body: 'Cảm ơn bạn đã ủng hộ! Nếu có câu hỏi gì cứ nhắn nhé 😊', sentAt: new Date(Date.now() - 86400_000).toISOString() },
-    ],
-  },
-]
-
-const NOTIFICATIONS: AppNotification[] = [
-  { id: 'n1', type: 'subscribe', actorName: 'Rizki Pratama', body: '訂閱了你的頻道', read: false, createdAt: new Date(Date.now() - 5 * 60_000).toISOString(), linkTo: '/creator/rizkipratama' },
-  { id: 'n2', type: 'payment', actorName: '系統通知', body: '你的訂閱方案「基本方案」已成功啟用 ✅', read: false, createdAt: new Date(Date.now() - 30 * 60_000).toISOString() },
-  { id: 'n3', type: 'new_post', actorName: 'มายด์ ทิตา', body: '發布了新貼文：台灣打工申請完整教學', read: false, createdAt: new Date(Date.now() - 2 * 3600_000).toISOString(), linkTo: '/creator/mindtita' },
-  { id: 'n4', type: 'tip', actorName: '匿名', body: '給你打賞了 NT$50 🎁', read: true, createdAt: new Date(Date.now() - 86400_000).toISOString() },
-  { id: 'n5', type: 'like', actorName: 'Nguyễn Linh', body: '按讚了你的貼文', read: true, createdAt: new Date(Date.now() - 2 * 86400_000).toISOString() },
-]
-
-const USER_PROFILE: UserProfile = {
+const MOCK_USER: UserProfile = {
   id: 'user-current', nickname: 'CCTin', handle: '@cctin',
-  nationality: 'TW', avatarUrl: null, bannerUrl: null, bio: '', isCreator: false,
+  nationality: 'TW', avatarUrl: null, bannerUrl: null, bio: '', isCreator: true,
 }
 
 // ─── Feed ─────────────────────────────────────────────────────────────────────
 
 export async function getFeed(filter: FeedFilter = 'all'): Promise<Content[]> {
-  // TODO: GET /api/v1/feed?filter={filter}
-  if (filter === 'liked') return mockContents.slice(0, 3)
-  if (filter === 'saved') return [mockContents[1], mockContents[3], mockContents[5]].filter(Boolean)
-  if (filter === 'subscribed') return mockContents.filter(c => c.isPremium)
-  return mockContents
+  if (!hasApi()) {
+    if (filter === 'liked') return mockContents.slice(0, 3)
+    if (filter === 'saved') return [mockContents[1], mockContents[3], mockContents[5]].filter(Boolean)
+    if (filter === 'subscribed') return mockContents.filter(c => c.isPremium)
+    return mockContents
+  }
+  const items = await apiFetch<FeedItemDTO[]>('/api/v1/feed/', { query: { filter } })
+  return items.map(feedItemToContent)
 }
 
 // ─── Creators ─────────────────────────────────────────────────────────────────
 
 export async function getCreatorProfile(id: string): Promise<CreatorProfile | null> {
-  // TODO: GET /api/v1/creators/{id}
-  return CREATORS[id] ?? null
+  if (!hasApi()) return MOCK_CREATORS[id] ?? null
+  try {
+    const dto = await apiFetch<CreatorProfileDTO>(`/api/v1/creators/${id}`)
+    return creatorProfileFromDto(dto)
+  } catch {
+    return null
+  }
 }
 
 export async function getCreatorPosts(id: string): Promise<CreatorPost[]> {
-  // TODO: GET /api/v1/creators/{id}/posts
-  return CREATOR_POSTS[id] ?? []
+  if (!hasApi()) return []
+  const dtos = await apiFetch<CreatorPostDTO[]>(`/api/v1/creators/${id}/posts`)
+  return dtos.map(d => creatorPostFromDto(d, id))
 }
 
 // ─── Conversations ────────────────────────────────────────────────────────────
 
 export async function getConversations(): Promise<Conversation[]> {
-  // TODO: GET /api/v1/conversations
-  return CONVERSATIONS
+  if (!hasApi()) return []
+  const dtos = await apiFetch<ConversationDTO[]>('/api/v1/conversations/')
+  return dtos.map(conversationFromDto)
 }
 
 export async function getConversation(id: string): Promise<Conversation | null> {
-  // TODO: GET /api/v1/conversations/{id}
-  return CONVERSATIONS.find(c => c.id === id) ?? null
+  if (!hasApi()) return null
+  try {
+    const dto = await apiFetch<ConversationDTO>(`/api/v1/conversations/${id}`)
+    return conversationFromDto(dto)
+  } catch {
+    return null
+  }
 }
 
 export async function sendMessage(
@@ -221,41 +505,205 @@ export async function sendMessage(
   body: string,
   tip?: number,
 ): Promise<Message> {
-  // TODO: POST /api/v1/conversations/{id}/messages
-  return {
-    id: `msg-${Date.now()}`,
-    conversationId,
-    senderId: 'me',
-    body: tip ? `打賞 NT$${tip} 🎁` : body,
-    sentAt: new Date().toISOString(),
-    tip,
+  if (!hasApi()) {
+    return {
+      id: `msg-${Date.now()}`,
+      conversationId,
+      senderId: 'me',
+      body: tip ? `打賞 NT$${tip} 🎁` : body,
+      sentAt: new Date().toISOString(),
+      tip,
+    }
   }
+  const dto = await apiFetch<MessageDTO>(
+    `/api/v1/conversations/${conversationId}/messages`,
+    { method: 'POST', body: { body, tip } },
+  )
+  return messageFromDto(dto)
 }
 
 // ─── Notifications ────────────────────────────────────────────────────────────
 
 export async function getNotifications(): Promise<AppNotification[]> {
-  // TODO: GET /api/v1/notifications
-  return NOTIFICATIONS
+  if (!hasApi()) return []
+  const dtos = await apiFetch<NotificationDTO[]>('/api/v1/notifications/')
+  return dtos.map(notificationFromDto)
 }
 
 export async function markAllNotificationsRead(): Promise<void> {
-  // TODO: POST /api/v1/notifications/read-all
+  if (!hasApi()) return
+  await apiFetch<void>('/api/v1/notifications/read-all', { method: 'POST' })
 }
 
 // ─── User Profile ─────────────────────────────────────────────────────────────
 
 export async function getUserProfile(): Promise<UserProfile> {
-  // TODO: GET /api/v1/profile/me
-  return USER_PROFILE
+  if (!hasApi()) return MOCK_USER
+  const dto = await apiFetch<UserProfileDTO>('/api/v1/profile/me')
+  return userProfileFromDto(dto)
 }
 
 export async function updateUserProfile(patch: Partial<UserProfile>): Promise<UserProfile> {
-  // TODO: PATCH /api/v1/profile/me
-  return { ...USER_PROFILE, ...patch }
+  if (!hasApi()) return { ...MOCK_USER, ...patch }
+  const dto = await apiFetch<UserProfileDTO>('/api/v1/profile/me', {
+    method: 'PATCH',
+    body: {
+      nickname: patch.nickname,
+      nationality: patch.nationality,
+      avatar_url: patch.avatarUrl,
+      banner_url: patch.bannerUrl,
+      bio: patch.bio,
+    },
+  })
+  return userProfileFromDto(dto)
 }
 
-// ─── Posts ────────────────────────────────────────────────────────────────────
+// ─── Creator Portal ────────────────────────────────────────────────────────────
+
+export async function getCreatorStudioSummary(): Promise<CreatorStudioSummary> {
+  if (!hasApi()) {
+    return {
+      monthlyRevenue: 48200,
+      monthlyRevenueDeltaPct: 12.4,
+      activeSubscribers: 1284,
+      activeSubscribersDeltaPct: 8.1,
+      messageEngagementRate: 67,
+      messageEngagementRateDeltaPct: 3.2,
+      weeklyTipTotal: 6730,
+      weeklyTipTotalDeltaPct: 5.8,
+      recentPosts: [
+        { postId: 'mock-1', title: '城市速寫 #12', publishedAt: new Date().toISOString(), engagementLabel: '1.2k' },
+        { postId: 'mock-2', title: '深夜語音日記', publishedAt: new Date().toISOString(), engagementLabel: '860' },
+        { postId: 'mock-3', title: '週末 Q&A 回顧', publishedAt: new Date().toISOString(), engagementLabel: '640' },
+      ],
+      reminders: ['提領申請審核中（預計 1-2 個工作天）'],
+      withdrawableBalance: 28560,
+      processingWithdrawal: 3400,
+      minimumWithdrawal: 500,
+    }
+  }
+  const dto = await apiFetch<CreatorStudioSummaryDTO>('/api/v1/creator/studio/summary')
+  return creatorStudioSummaryFromDto(dto)
+}
+
+export async function getCreatorPortalSettings(): Promise<CreatorPortalSettings> {
+  if (!hasApi()) {
+    return {
+      monthlyPrice: 199,
+      singleUnlockPrice: 49,
+      allowNonSubscriberComment: true,
+      watermarkEnabled: true,
+      payoutAccount: {
+        id: 'mock-payout',
+        bankCode: '807',
+        bankAccountMasked: '****0123',
+        accountName: null,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      },
+      updatedAt: new Date().toISOString(),
+    }
+  }
+  const dto = await apiFetch<CreatorPortalSettingsDTO>('/api/v1/creator/settings')
+  return creatorSettingsFromDto(dto)
+}
+
+export async function updateCreatorPortalSettings(patch: {
+  monthlyPrice?: number
+  singleUnlockPrice?: number
+  allowNonSubscriberComment?: boolean
+  watermarkEnabled?: boolean
+  payoutBankCode?: string
+  payoutBankAccount?: string
+  payoutAccountName?: string
+}): Promise<CreatorPortalSettings> {
+  if (!hasApi()) {
+    const current = await getCreatorPortalSettings()
+    return {
+      ...current,
+      monthlyPrice: patch.monthlyPrice ?? current.monthlyPrice,
+      singleUnlockPrice: patch.singleUnlockPrice ?? current.singleUnlockPrice,
+      allowNonSubscriberComment: patch.allowNonSubscriberComment ?? current.allowNonSubscriberComment,
+      watermarkEnabled: patch.watermarkEnabled ?? current.watermarkEnabled,
+      updatedAt: new Date().toISOString(),
+    }
+  }
+  const dto = await apiFetch<CreatorPortalSettingsDTO>('/api/v1/creator/settings', {
+    method: 'PATCH',
+    body: {
+      monthly_price: patch.monthlyPrice,
+      single_unlock_price: patch.singleUnlockPrice,
+      allow_non_subscriber_comment: patch.allowNonSubscriberComment,
+      watermark_enabled: patch.watermarkEnabled,
+      payout_bank_code: patch.payoutBankCode,
+      payout_bank_account: patch.payoutBankAccount,
+      payout_account_name: patch.payoutAccountName,
+    },
+  })
+  return creatorSettingsFromDto(dto)
+}
+
+export async function getCreatorWithdrawalSummary(): Promise<CreatorWithdrawalSummary> {
+  if (!hasApi()) {
+    return {
+      withdrawableBalance: 28560,
+      processingWithdrawal: 3400,
+      minimumWithdrawal: 500,
+      payoutAccounts: [
+        {
+          id: 'mock-payout',
+          bankCode: '807',
+          bankAccountMasked: '****0123',
+          accountName: null,
+          isActive: true,
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    }
+  }
+  const dto = await apiFetch<CreatorWithdrawalSummaryDTO>('/api/v1/creator/withdrawals/summary')
+  return creatorWithdrawalSummaryFromDto(dto)
+}
+
+export async function createCreatorWithdrawal(payload: {
+  amount: number
+  payoutAccountId?: string
+  note?: string
+}): Promise<CreatorWithdrawal> {
+  if (!hasApi()) {
+    return {
+      id: `wd-mock-${Date.now()}`,
+      requestNo: `WD-${new Date().toISOString().slice(0, 7).replace('-', '')}-MOCK01`,
+      amount: payload.amount,
+      fee: 15,
+      netAmount: Math.max(payload.amount - 15, 0),
+      status: 'pending',
+      note: payload.note ?? null,
+      bankCode: '807',
+      bankAccountMasked: '****0123',
+      createdAt: new Date().toISOString(),
+      reviewedAt: null,
+      paidAt: null,
+    }
+  }
+  const dto = await apiFetch<CreatorWithdrawalDTO>('/api/v1/creator/withdrawals', {
+    method: 'POST',
+    body: {
+      amount: payload.amount,
+      payout_account_id: payload.payoutAccountId,
+      note: payload.note,
+    },
+  })
+  return creatorWithdrawalFromDto(dto)
+}
+
+export async function listCreatorWithdrawals(): Promise<CreatorWithdrawal[]> {
+  if (!hasApi()) return []
+  const dtos = await apiFetch<CreatorWithdrawalDTO[]>('/api/v1/creator/withdrawals')
+  return dtos.map(creatorWithdrawalFromDto)
+}
+
+// ─── Posts (create) ───────────────────────────────────────────────────────────
 
 export async function createPost(data: {
   title?: string
@@ -264,6 +712,276 @@ export async function createPost(data: {
   copyright: CopyrightSetting
   scheduledAt: string | null
 }): Promise<void> {
-  // TODO: POST /api/v1/posts
-  console.log('[mock] createPost', data)
+  if (!hasApi()) {
+    console.log('[mock] createPost', data)
+    return
+  }
+  await apiFetch<unknown>('/api/v1/posts/', {
+    method: 'POST',
+    body: {
+      title: data.title,
+      body: data.body,
+      audience: data.audience,
+      copyright: data.copyright,
+      scheduled_at: data.scheduledAt,
+    },
+  })
 }
+
+
+
+// ─── Interactions: like / save ────────────────────────────────────────────────
+
+export interface InteractionState {
+  postId: string
+  isLiked: boolean
+  isSaved: boolean
+  likeCount: number
+  saveCount: number
+}
+
+function interactionFromDto(d: InteractionStateDTO): InteractionState {
+  return {
+    postId: d.post_id,
+    isLiked: d.is_liked,
+    isSaved: d.is_saved,
+    likeCount: d.like_count,
+    saveCount: d.save_count,
+  }
+}
+
+export async function likePost(postId: string): Promise<InteractionState> {
+  if (!hasApi()) {
+    return { postId, isLiked: true, isSaved: false, likeCount: 1, saveCount: 0 }
+  }
+  const dto = await apiFetch<InteractionStateDTO>(`/api/v1/posts/${postId}/like`, { method: 'POST' })
+  return interactionFromDto(dto)
+}
+
+export async function unlikePost(postId: string): Promise<InteractionState> {
+  if (!hasApi()) {
+    return { postId, isLiked: false, isSaved: false, likeCount: 0, saveCount: 0 }
+  }
+  const dto = await apiFetch<InteractionStateDTO>(`/api/v1/posts/${postId}/like`, { method: 'DELETE' })
+  return interactionFromDto(dto)
+}
+
+export async function savePost(postId: string): Promise<InteractionState> {
+  if (!hasApi()) {
+    return { postId, isLiked: false, isSaved: true, likeCount: 0, saveCount: 1 }
+  }
+  const dto = await apiFetch<InteractionStateDTO>(`/api/v1/posts/${postId}/save`, { method: 'POST' })
+  return interactionFromDto(dto)
+}
+
+export async function unsavePost(postId: string): Promise<InteractionState> {
+  if (!hasApi()) {
+    return { postId, isLiked: false, isSaved: false, likeCount: 0, saveCount: 0 }
+  }
+  const dto = await apiFetch<InteractionStateDTO>(`/api/v1/posts/${postId}/save`, { method: 'DELETE' })
+  return interactionFromDto(dto)
+}
+
+// ─── Subscriptions ────────────────────────────────────────────────────────────
+
+export async function subscribeToCreator(
+  creatorId: string,
+  planId?: string,
+): Promise<Subscription> {
+  if (!hasApi()) {
+    return {
+      id: `sub-mock-${Date.now()}`,
+      creatorId,
+      creatorHandle: creatorId,
+      creatorName: creatorId,
+      avatarColor: null,
+      planId: planId ?? null,
+      planName: planId ?? null,
+      planPrice: null,
+      status: 'active',
+      expiresAt: null,
+      createdAt: new Date().toISOString(),
+    }
+  }
+  const dto = await apiFetch<SubscriptionDTO>('/api/v1/subscriptions/', {
+    method: 'POST',
+    body: { creator_id: creatorId, plan_id: planId },
+  })
+  return subscriptionFromDto(dto)
+}
+
+export async function unsubscribeFromCreator(creatorId: string): Promise<void> {
+  if (!hasApi()) return
+  await apiFetch<void>(`/api/v1/subscriptions/${creatorId}`, { method: 'DELETE' })
+}
+
+export async function listSubscriptions(): Promise<Subscription[]> {
+  if (!hasApi()) return []
+  const dtos = await apiFetch<SubscriptionDTO[]>('/api/v1/subscriptions/')
+  return dtos.map(subscriptionFromDto)
+}
+
+// ─── Payments (ECPay) ─────────────────────────────────────────────────────────
+
+interface PaymentSessionDTO {
+  payment_id: string
+  merchant_trade_no: string
+  action_url: string
+  params: Record<string, string>
+}
+
+interface PaymentStatusDTO {
+  id: string
+  status: PaymentStatus['status']
+  amount: number
+  currency: string
+  merchant_trade_no: string
+  provider: string
+  provider_payment_type: string | null
+  provider_trade_no: string | null
+  verified_at: string | null
+  created_at: string
+}
+
+export async function createPayment(
+  creatorId: string,
+  planId: string,
+  paymentType: 'ALL' | 'Credit' | 'ATM' | 'CVS' | 'WebATM' = 'ALL',
+): Promise<PaymentSession> {
+  if (!hasApi()) {
+    throw new Error('Payment gateway requires backend. NEXT_PUBLIC_API_URL not set.')
+  }
+  const dto = await apiFetch<PaymentSessionDTO>('/api/v1/payments/', {
+    method: 'POST',
+    body: { creator_id: creatorId, plan_id: planId, payment_type: paymentType },
+  })
+  return {
+    paymentId: dto.payment_id,
+    merchantTradeNo: dto.merchant_trade_no,
+    actionUrl: dto.action_url,
+    params: dto.params,
+  }
+}
+
+export async function getPaymentStatus(paymentId: string): Promise<PaymentStatus> {
+  const dto = await apiFetch<PaymentStatusDTO>(`/api/v1/payments/${paymentId}`)
+  return {
+    id: dto.id,
+    status: dto.status,
+    amount: dto.amount,
+    currency: dto.currency,
+    merchantTradeNo: dto.merchant_trade_no,
+    provider: dto.provider,
+    providerPaymentType: dto.provider_payment_type,
+    providerTradeNo: dto.provider_trade_no,
+    verifiedAt: dto.verified_at,
+    createdAt: dto.created_at,
+  }
+}
+
+// ─── Auth / phone OTP / creator application ──────────────────────────────────
+
+interface AuthMeDTO {
+  id: string
+  handle: string
+  nickname: string
+  email: string | null
+  phone: string | null
+  phone_verified: boolean
+  is_creator: boolean
+  creator_id: string | null
+  avatar_url: string | null
+}
+
+export interface AuthMe {
+  id: string
+  handle: string
+  nickname: string
+  email: string | null
+  phone: string | null
+  phoneVerified: boolean
+  isCreator: boolean
+  creatorId: string | null
+  avatarUrl: string | null
+}
+
+function authMeFromDto(d: AuthMeDTO): AuthMe {
+  return {
+    id: d.id,
+    handle: d.handle,
+    nickname: d.nickname,
+    email: d.email,
+    phone: d.phone,
+    phoneVerified: d.phone_verified,
+    isCreator: d.is_creator,
+    creatorId: d.creator_id,
+    avatarUrl: d.avatar_url,
+  }
+}
+
+export async function getAuthMe(): Promise<AuthMe | null> {
+  if (!hasApi()) return null
+  try {
+    const dto = await apiFetch<AuthMeDTO>('/api/v1/auth/me')
+    return authMeFromDto(dto)
+  } catch {
+    return null
+  }
+}
+
+export async function sendPhoneOtp(
+  phone: string,
+  purpose: 'creator_verify' | 'login' | 'update_phone' = 'creator_verify',
+): Promise<{ challengeId: string; expiresInSeconds: number }> {
+  const dto = await apiFetch<{ challenge_id: string; expires_in_seconds: number }>(
+    '/api/v1/auth/phone/send-otp',
+    { method: 'POST', body: { phone, purpose } },
+  )
+  return { challengeId: dto.challenge_id, expiresInSeconds: dto.expires_in_seconds }
+}
+
+export async function verifyPhoneOtp(challengeId: string, code: string): Promise<AuthMe> {
+  const dto = await apiFetch<AuthMeDTO>('/api/v1/auth/phone/verify-otp', {
+    method: 'POST',
+    body: { challenge_id: challengeId, code },
+  })
+  return authMeFromDto(dto)
+}
+
+export async function applyAsCreator(data: {
+  handle: string
+  displayName: string
+  bio?: string
+  countryCode?: string
+}): Promise<AuthMe> {
+  const dto = await apiFetch<AuthMeDTO>('/api/v1/auth/creator/apply', {
+    method: 'POST',
+    body: {
+      handle: data.handle,
+      display_name: data.displayName,
+      bio: data.bio,
+      country_code: data.countryCode,
+    },
+  })
+  return authMeFromDto(dto)
+}
+
+/** Submit a hidden form to ECPay — navigates away from the current page. */
+export function redirectToEcpay(session: PaymentSession): void {
+  const form = document.createElement('form')
+  form.method = 'POST'
+  form.action = session.actionUrl
+  form.style.display = 'none'
+  for (const [key, value] of Object.entries(session.params)) {
+    const input = document.createElement('input')
+    input.type = 'hidden'
+    input.name = key
+    input.value = String(value)
+    form.appendChild(input)
+  }
+  document.body.appendChild(form)
+  form.submit()
+}
+
+// Re-export for components that imported countryFlag via api (unused but safe)
+export { countryFlag }
