@@ -68,6 +68,7 @@ The frontend auto-attaches the Supabase access token (if any) to every API call 
 | `getUserProfile()`             | GET    | `/api/v1/profile/me`                         |
 | `listSubscriptions()`          | GET    | `/api/v1/subscriptions/`                     |
 | `getAuthMe()`                  | GET    | `/api/v1/auth/me`                            |
+| `getMyCreatorApplication()`    | GET    | `/api/v1/auth/creator/application/me`        |
 | `getPaymentStatus(id)`         | GET    | `/api/v1/payments/{id}`                      |
 
 ### Writes
@@ -84,12 +85,17 @@ The frontend auto-attaches the Supabase access token (if any) to every API call 
 | `createPayment(creatorId, planId)`   | POST   | `/api/v1/payments/`                          |
 | `sendPhoneOtp(phone)`                | POST   | `/api/v1/auth/phone/send-otp`                |
 | `verifyPhoneOtp(id, code)`           | POST   | `/api/v1/auth/phone/verify-otp`              |
+| `sendPublicPhoneOtp(phone)`          | POST   | `/api/v1/auth/phone/public/send-otp`         |
+| `verifyPublicPhoneOtp(id, code)`     | POST   | `/api/v1/auth/phone/public/verify-otp`       |
 | `applyAsCreator(data)`               | POST   | `/api/v1/auth/creator/apply`                 |
 
 ### Admin (require `X-Admin-Secret` header)
 | Purpose                        | Method | Path                                         |
 |:-------------------------------|:-------|:---------------------------------------------|
 | Creator CRUD (list/create/patch/soft-delete) | * | `/api/v1/admin/creators[/{handle}]`        |
+| List creator applications      | GET    | `/api/v1/admin/creator-applications`         |
+| Approve creator application    | POST   | `/api/v1/admin/creator-applications/{id}/approve` |
+| Reject creator application     | POST   | `/api/v1/admin/creator-applications/{id}/reject`  |
 
 ### Webhooks
 | Provider | Path                              |
@@ -129,7 +135,8 @@ curl -s -X POST http://localhost:8000/api/v1/payments/ \
 `app/dependencies.py::get_current_user` resolves the request user in this order:
 
 1. **Supabase JWT** — `Authorization: Bearer <supabase access token>`. Token is verified with HS256 against `SUPABASE_JWT_SECRET`. Unknown users are auto-provisioned in `user_profiles` on first sight.
-2. **Dev user fallback** — when no Authorization header is present (or `SUPABASE_JWT_SECRET` is empty), returns the dev user seeded by `003_seed.sql` (configurable via `DEV_USER_ID`).
+2. **App JWT** — `Authorization: Bearer <app access token>` from `/api/v1/auth/phone/public/verify-otp`.
+3. **Dev user fallback** — when no Authorization header is present (or `SUPABASE_JWT_SECRET` is empty), returns the dev user seeded by `003_seed.sql` (configurable via `DEV_USER_ID`).
 
 ### Phone verification & creator application
 
@@ -138,8 +145,18 @@ Before a user can publish posts as a creator they must verify a phone number:
 ```
 POST /api/v1/auth/phone/send-otp     body: {phone, purpose}
 POST /api/v1/auth/phone/verify-otp   body: {challenge_id, code}
-POST /api/v1/auth/creator/apply      body: {handle, display_name, bio?, country_code?}
+POST /api/v1/auth/phone/public/send-otp   body: {phone}
+POST /api/v1/auth/phone/public/verify-otp body: {challenge_id, code, nickname?}
+POST /api/v1/auth/creator/apply      body: {handle, display_name, bio?, country_code?, category?, website?, instagram?, social_handle?}
+GET  /api/v1/auth/creator/application/me
 ```
+
+`/auth/phone/public/verify-otp` returns an app bearer token (`aud=aiqan-app`) for
+frontend login/signup when Supabase env vars are not configured.
+
+`/auth/creator/apply` now creates a **pending creator application**; it does not
+immediately promote the user to creator. Admin approval endpoints create the
+creator row and link `user_profiles.creator_id`.
 
 `SMS_PROVIDER` controls delivery:
 
@@ -222,7 +239,9 @@ backend/
 │   ├── 005_subscriptions.sql   # subscriptions
 │   ├── 006_payments.sql        # payment_requests
 │   ├── 007_auth.sql            # phone, supabase_user_id, OTP challenges
-│   └── 008_drop_scraper.sql    # drops pre-MVP contents + pending_creators
+│   ├── 008_drop_scraper.sql    # drops pre-MVP contents + pending_creators
+│   ├── 011_creator_applications.sql  # creator application review workflow
+│   └── 012_test_otp_overrides.sql    # test-only fixed phone OTP overrides
 ├── Dockerfile                  # Slim python:3.11-slim image
 ├── docker-compose.yml          # postgres + redis + api
 ├── requirements.txt            # Runtime deps (fastapi, asyncpg, pyjwt, httpx, …)

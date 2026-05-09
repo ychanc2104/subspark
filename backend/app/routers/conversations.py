@@ -175,6 +175,54 @@ async def get_conversation(
     return ConversationDetail(**summary.model_dump(), messages=messages)
 
 
+@router.post("/by-creator/{creator_handle}", response_model=ConversationDetail)
+async def get_or_create_conversation_by_creator(
+    creator_handle: str,
+    conn: asyncpg.Connection = Depends(get_db),
+    user: asyncpg.Record = Depends(get_current_user),
+) -> ConversationDetail:
+    creator = await conn.fetchrow(
+        """
+        SELECT id, handle
+        FROM creators
+        WHERE lower(handle) = lower($1)
+        """,
+        creator_handle,
+    )
+    if creator is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Creator not found.")
+
+    conv_id = await conn.fetchval(
+        """
+        INSERT INTO conversations (user_id, participant_creator_id, is_priority, last_message_at)
+        VALUES ($1, $2, false, NOW())
+        ON CONFLICT (user_id, participant_creator_id)
+        DO UPDATE SET last_message_at = conversations.last_message_at
+        RETURNING id
+        """,
+        user["id"],
+        creator["id"],
+    )
+
+    summary = await _conversation_summary(conn, conv_id)
+    assert summary is not None
+
+    message_rows = await conn.fetch(
+        """
+        SELECT id, conversation_id, sender_type, body, tip_amount, is_read, sent_at
+        FROM messages
+        WHERE conversation_id = $1
+        ORDER BY sent_at ASC
+        """,
+        conv_id,
+    )
+    messages = [
+        _message_to_response(m, user_handle=user["handle"], creator_handle=summary.participant_id)
+        for m in message_rows
+    ]
+    return ConversationDetail(**summary.model_dump(), messages=messages)
+
+
 @router.post(
     "/{conv_id}/messages",
     response_model=MessageResponse,

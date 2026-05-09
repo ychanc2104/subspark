@@ -32,6 +32,10 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Verify i18n parity
+        working-directory: frontend
+        run: npm run i18n:check
+
       - name: Build
         working-directory: frontend
         env:

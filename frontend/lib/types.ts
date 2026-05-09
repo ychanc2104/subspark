@@ -42,6 +42,8 @@ export interface CreatorProfile {
   isSubscribed?: boolean
   /** The plan slug the viewer is subscribed to, if any */
   myPlanSlug?: string | null
+  /** Whether current viewer is allowed to send private messages to this creator */
+  canMessage?: boolean
 }
 
 export interface Subscription {

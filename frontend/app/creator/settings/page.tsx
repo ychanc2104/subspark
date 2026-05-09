@@ -36,7 +36,7 @@ export default function CreatorSettingsPage() {
       })
       .catch((e) => {
         if (!mounted) return
-        setError(e instanceof Error ? e.message : '載入設定失敗')
+        setError(e instanceof Error ? e.message : t('creatorSettings.errors.load'))
       })
       .finally(() => {
         if (!mounted) return
@@ -63,10 +63,10 @@ export default function CreatorSettingsPage() {
         payoutBankAccount: payoutBankCode && payoutBankAccount ? payoutBankAccount : undefined,
         payoutAccountName: accountName.trim() || undefined,
       })
-      setNotice('設定已儲存')
+      setNotice(t('creatorSettings.saved'))
       setBankAccount('')
     } catch (e) {
-      setError(e instanceof Error ? e.message : '儲存失敗')
+      setError(e instanceof Error ? e.message : t('creatorSettings.errors.save'))
     } finally {
       setSaving(false)
     }
@@ -79,7 +79,7 @@ export default function CreatorSettingsPage() {
         title={t('creatorSettings.title')}
         subtitle={t('creatorSettings.subtitle')}
       >
-        {loading && <p className="mb-4 text-sm text-on-surface-variant">載入中...</p>}
+        {loading && <p className="mb-4 text-sm text-on-surface-variant">{t('creatorSettings.loading')}</p>}
         {error && <p className="mb-4 text-sm text-error">{error}</p>}
         {notice && <p className="mb-4 text-sm text-tertiary">{notice}</p>}
         <div className="space-y-4">
@@ -116,9 +116,9 @@ export default function CreatorSettingsPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <input placeholder={t('creatorSettings.sections.payout.bankCode')} className="rounded-xl bg-surface-container-low border-0 px-3 py-3 text-sm" value={bankCode} onChange={e => setBankCode(e.target.value)} />
               <input placeholder={t('creatorSettings.sections.payout.account')} className="rounded-xl bg-surface-container-low border-0 px-3 py-3 text-sm md:col-span-2" value={bankAccount} onChange={e => setBankAccount(e.target.value)} />
-              <input placeholder="戶名（選填）" className="rounded-xl bg-surface-container-low border-0 px-3 py-3 text-sm md:col-span-3" value={accountName} onChange={e => setAccountName(e.target.value)} />
+              <input placeholder={t('creatorSettings.sections.payout.accountNameOptional')} className="rounded-xl bg-surface-container-low border-0 px-3 py-3 text-sm md:col-span-3" value={accountName} onChange={e => setAccountName(e.target.value)} />
             </div>
-            <button onClick={handleSave} disabled={saving || loading} className="mt-4 px-5 py-2.5 rounded-full bg-gradient-to-br from-primary to-primary-container text-on-primary font-semibold disabled:opacity-50">{saving ? '儲存中...' : t('creatorSettings.sections.payout.save')}</button>
+            <button onClick={handleSave} disabled={saving || loading} className="mt-4 px-5 py-2.5 rounded-full bg-gradient-to-br from-primary to-primary-container text-on-primary font-semibold disabled:opacity-50">{saving ? t('creatorSettings.saving') : t('creatorSettings.sections.payout.save')}</button>
           </section>
         </div>
       </CreatorStudioShell>

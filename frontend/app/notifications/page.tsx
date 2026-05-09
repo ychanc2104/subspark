@@ -7,12 +7,14 @@ import BottomNav from '@/components/layout/BottomNav'
 import { getNotifications, markAllNotificationsRead } from '@/lib/api'
 import type { AppNotification } from '@/lib/types'
 import { timeAgo } from '@/lib/utils'
+import { useT } from '@/lib/i18n'
 
 const notifIcon: Record<string, string> = {
   like: '❤️', comment: '💬', subscribe: '👤', tip: '🎁', payment: '✅', new_post: '📝',
 }
 
 export default function NotificationsPage() {
+  const t = useT()
   const [notifs, setNotifs] = useState<AppNotification[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -37,9 +39,9 @@ export default function NotificationsPage() {
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
-              回上一步
+              {t('nav.back')}
             </Link>
-            <h1 className="text-base font-semibold text-gray-900 dark:text-white">通知</h1>
+            <h1 className="text-base font-semibold text-gray-900 dark:text-white">{t('notifications.title')}</h1>
           </div>
 
           {loading ? (
@@ -59,7 +61,7 @@ export default function NotificationsPage() {
           ) : notifs.length === 0 ? (
             <div className="text-center py-16 text-gray-400 dark:text-gray-600">
               <div className="text-4xl mb-3">🔔</div>
-              <p className="text-sm">目前沒有通知</p>
+              <p className="text-sm">{t('notifications.empty')}</p>
             </div>
           ) : (
             <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 overflow-hidden">

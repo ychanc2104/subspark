@@ -8,7 +8,8 @@
     "subscribe": "Langganan",
     "language": "Bahasa",
     "back": "Kembali",
-    "close": "Tutup"
+    "close": "Tutup",
+    "logout": "Log out"
   },
   "sidebar": {
     "personalize": "Personalisasi",
@@ -20,7 +21,10 @@
     "recommended": "Kreator Pilihan",
     "searchPlaceholder": "Cari kreator, konten...",
     "searchHint": "Cari \"{query}\" (fitur segera hadir)",
-    "sidebarSubscribe": "Ikuti"
+    "sidebarSubscribe": "Ikuti",
+    "gallery": "Creator gallery",
+    "creatorStudio": "Creator studio",
+    "creatorSettings": "Creator settings"
   },
   "feed": {
     "latest": "Konten Terbaru",
@@ -48,7 +52,14 @@
     "like": "Suka",
     "unlike": "Batal suka",
     "save": "Simpan",
-    "unsave": "Hapus simpanan"
+    "unsave": "Hapus simpanan",
+    "pro": "PRO",
+    "timeAgo": {
+      "s": "{n}s ago",
+      "m": "{n}m ago",
+      "h": "{n}h ago",
+      "d": "{n}d ago"
+    }
   },
   "notifications": {
     "title": "Notifikasi",
@@ -132,7 +143,8 @@
       "audience": {
         "title": "Jangkau audiens tepat",
         "description": "Tool discovery dan optimasi SEO membantu penggemar baru menemukan kontenmu lebih cepat."
-      }
+      },
+      "audienceImageAlt": "Analytics board"
     },
     "creators": {
       "heading": "Kreator rekomendasi",
@@ -174,7 +186,9 @@
     "footerRefund": "Kebijakan Pengembalian Dana",
     "footerContacts": "Contacts",
     "footerReport": "Laporkan Masalah",
-    "footerCopyright": "Copyright 2026 AiQanCorp. All Rights Reserved."
+    "footerCopyright": "Copyright 2026 AiQanCorp. All Rights Reserved.",
+    "heroImageAlt": "Creator working in a bright studio",
+    "footerTagline": "Empowering creators to build sustainable businesses with fair revenue share and polished tools."
   },
   "post": {
     "title": "Postingan baru",
@@ -271,8 +285,16 @@
         "title": "Pengaturan pencairan",
         "bankCode": "Kode bank",
         "account": "Nomor rekening",
-        "save": "Simpan pengaturan"
+        "save": "Simpan pengaturan",
+        "accountNameOptional": "Account name (optional)"
       }
+    },
+    "loading": "Loading...",
+    "saved": "Settings saved",
+    "saving": "Saving...",
+    "errors": {
+      "load": "Failed to load settings",
+      "save": "Failed to save settings"
     }
   },
   "faq": {
@@ -307,5 +329,526 @@
     "a12": "Pembayaran diproses bulanan dan ditransfer sebelum tanggal 15 bulan berikutnya. Minimum penarikan: NT$500.",
     "q13": "Fitur blokir dan pesan langsung",
     "a13": "Kreator dapat memblokir pengguna untuk mencegah langganan atau DM. Pengguna juga dapat memblokir satu sama lain."
+  },
+  "header": {
+    "theme": {
+      "toLight": "Switch to light mode",
+      "toDark": "Switch to dark mode"
+    },
+    "role": {
+      "label": "Role",
+      "guest": "Guest",
+      "member": "Member",
+      "creator": "Creator"
+    }
+  },
+  "loginPage": {
+    "title": "Sign in to AiQan",
+    "subtitle": "Choose your preferred sign-in method",
+    "authDisabled": {
+      "title": "Auth is not enabled",
+      "desc": "Please set environment variables {urlVar} and {keyVar}."
+    },
+    "emailSent": {
+      "title": "Check your inbox",
+      "desc": "We sent a sign-in link to {email}. Tap it to continue."
+    },
+    "providers": {
+      "google": "Continue with Google",
+      "instagramComingSoon": "Continue with Instagram (coming soon)",
+      "tiktokComingSoon": "Continue with TikTok (coming soon)"
+    },
+    "or": "or",
+    "emailPlaceholder": "your@email.com",
+    "send": {
+      "cta": "Send sign-in link",
+      "sending": "Sending..."
+    },
+    "notCreatorPrefix": "Not a creator yet? After signing in, go to",
+    "becomeCreator": "Become a creator",
+    "localAuth": {
+      "title": "Phone login / signup",
+      "subtitle": "Use SMS OTP to sign in. New phone numbers are registered automatically.",
+      "phonePlaceholder": "+886912345678",
+      "nicknamePlaceholder": "Nickname (optional for new users)",
+      "sendOtp": "Send verification code",
+      "sending": "Sending...",
+      "otpPlaceholder": "Enter 6-digit code",
+      "verifyOtp": "Verify and continue",
+      "verifying": "Verifying...",
+      "editPhone": "Edit phone number",
+      "sendOtpError": "Failed to send OTP",
+      "verifyOtpError": "OTP verification failed"
+    }
+  },
+  "messagesPage": {
+    "authRequired": {
+      "title": "Please sign in",
+      "desc": "Guests cannot use direct messages. Sign in to start chatting.",
+      "login": "Go to login"
+    },
+    "searchPlaceholder": "Search conversations...",
+    "read": {
+      "read": "Read",
+      "sent": "Sent"
+    },
+    "input": {
+      "uploadFile": "Upload file"
+    },
+    "messages": {
+      "filePrefix": "📎 ",
+      "tipSuccess": "Tip sent 🎁"
+    },
+    "special": {
+      "title": "Special message",
+      "prefix": "✨ Special message:",
+      "messageFormat": "✨ Special message: {title}\n{body}",
+      "templates": {
+        "welcome": {
+          "title": "Welcome new fan",
+          "body": "Welcome aboard! I will share a special preview with you this week."
+        },
+        "reminder": {
+          "title": "Live reminder",
+          "body": "There is an exclusive live session at 9:00 PM tonight. See you in chat."
+        },
+        "thanks": {
+          "title": "Tip appreciation",
+          "body": "Thank you for your support. I will prioritize your next message."
+        }
+      }
+    },
+    "call": {
+      "voice": "Voice",
+      "video": "Video",
+      "startTitle": "Start a {type} call",
+      "limitedWith": "Limited-time call with {name}",
+      "durationLimit": "Call limit",
+      "minutesShort": "{n}m",
+      "custom": "Custom",
+      "minutesPlaceholder": "Minutes",
+      "autoEnd": "Call will end automatically after {minutes} minutes",
+      "cancel": "Cancel",
+      "start": "Start call",
+      "inviteMessage": "{icon} {label} call invite - limit {minutes} min",
+      "endedMessage": "{icon} {label} call ended",
+      "ended": "Call ended",
+      "waiting": "Waiting for the other side to answer...",
+      "remaining": "Remaining",
+      "micOff": "Turn off microphone",
+      "micOn": "Turn on microphone",
+      "cameraOff": "Turn off camera",
+      "cameraOn": "Turn on camera",
+      "end": "End call",
+      "expiredHint": "Time limit reached. You can no longer send messages.",
+      "chatPlaceholder": "Send a message during call..."
+    }
+  },
+  "tipModal": {
+    "title": "Tip {name}",
+    "groups": {
+      "taiwan": "Taiwan",
+      "international": "International"
+    },
+    "methods": {
+      "creditTw": {
+        "label": "Credit card (Taiwan)",
+        "note": "Settles within 60 seconds"
+      },
+      "atm": {
+        "label": "ATM transfer",
+        "note": "Settles within 90 minutes"
+      },
+      "familymart": {
+        "label": "FamilyMart code",
+        "note": "Settles within 5 business days"
+      },
+      "sevenEleven": {
+        "label": "7-11 code",
+        "note": "Settles within 5 business days"
+      },
+      "creditGlobal": {
+        "label": "Credit card (global)",
+        "note": "Settles within 60 seconds"
+      }
+    },
+    "done": {
+      "title": "Tip sent",
+      "amountThanks": "Thank you for tipping NT${amount}!",
+      "desc": "Your support helps creators keep going"
+    },
+    "confirm": {
+      "amount": "Tip amount",
+      "paymentMethod": "Payment method",
+      "message": "Message",
+      "noteEta": "Estimated {eta}",
+      "payCta": "Confirm payment NT$ {amount}",
+      "backEdit": "Back to edit"
+    },
+    "select": {
+      "amountTitle": "Select amount (NT$)",
+      "customPlaceholder": "Custom amount (minimum 30)",
+      "paymentMethod": "Payment method",
+      "messageOptional": "Message to creator (optional)",
+      "messagePlaceholder": "Thanks for your content!",
+      "tipCta": "Tip NT$ {amount}",
+      "tipCtaDisabled": "Please select or enter an amount",
+      "notice": "Guests and members can tip. Payments are non-refundable."
+    }
+  },
+  "creatorStudioShell": {
+    "brand": "AiQan Creator Studio",
+    "withdrawCta": "Withdraw funds",
+    "center": "Creator center",
+    "nav": {
+      "studio": "Analytics",
+      "withdraw": "Withdrawals",
+      "settings": "Creator settings"
+    }
+  },
+  "requireCreator": {
+    "title": "This page is for creators only",
+    "descMember": "Please complete creator application before using creator studio features.",
+    "descGuest": "Please sign in and complete creator application before using creator studio features.",
+    "backHome": "Back to home",
+    "toCreator": "Apply to become a creator",
+    "toLogin": "Go to login"
+  },
+  "creatorStudioPage": {
+    "title": "Creator dashboard",
+    "subtitle": "Overview of your creator performance",
+    "loading": "Loading...",
+    "errors": {
+      "load": "Failed to load dashboard"
+    },
+    "cards": {
+      "monthlyRevenue": "Monthly revenue",
+      "activeSubscribers": "Active subscribers",
+      "messageEngagement": "Message engagement",
+      "weeklyTips": "Weekly tips"
+    },
+    "recent": {
+      "title": "Recent post performance",
+      "publishedAt": "Published on {date}",
+      "engagement": "Engagement {label}",
+      "empty": "No post data yet."
+    },
+    "reminders": {
+      "title": "System reminders"
+    }
+  },
+  "creatorWithdrawPage": {
+    "title": "Withdrawal flow (Step 1)",
+    "subtitle": "Select payout account and amount",
+    "errors": {
+      "load": "Failed to load withdrawal data",
+      "create": "Failed to create withdrawal request"
+    },
+    "form": {
+      "title": "Create withdrawal request",
+      "account": "Payout account",
+      "amount": "Withdrawal amount",
+      "amountPlaceholder": "Enter amount (NT$)",
+      "note": "Note (optional)",
+      "notePlaceholder": "e.g. April revenue share",
+      "cancel": "Cancel",
+      "submitting": "Submitting...",
+      "next": "Next: Confirm withdrawal"
+    },
+    "summary": {
+      "title": "Withdrawable summary",
+      "withdrawable": "Withdrawable balance",
+      "processing": "Processing",
+      "minimum": "Minimum withdrawal",
+      "note": "Funds usually arrive within 1-2 business days after submission."
+    }
+  },
+  "creatorWithdrawHistoryPage": {
+    "title": "Withdrawal flow (Step 2)",
+    "subtitle": "Confirmation and history",
+    "errors": {
+      "load": "Failed to load withdrawal history"
+    },
+    "created": {
+      "title": "Withdrawal request created",
+      "desc": "Your request was submitted. We will notify you after review via the notification center.",
+      "backEdit": "Back to edit",
+      "backDashboard": "Back to dashboard"
+    },
+    "table": {
+      "title": "Withdrawal history",
+      "requestNo": "Request no.",
+      "date": "Date",
+      "amount": "Amount",
+      "status": "Status",
+      "empty": "No withdrawal records yet.",
+      "loading": "Loading..."
+    },
+    "status": {
+      "reviewing": "Reviewing",
+      "paid": "Paid",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    }
+  },
+  "paymentReturnPage": {
+    "loading": "Loading...",
+    "errorTitle": "Something went wrong",
+    "loadingTitle": "Checking payment status...",
+    "backHome": "Back to home",
+    "providers": {
+      "ecpay": "ECPay"
+    },
+    "errors": {
+      "missingId": "Missing payment id in URL.",
+      "unknown": "Unknown error"
+    },
+    "pending": {
+      "title": "Waiting for payment confirmation",
+      "amount": "Amount: NT$ {amount}",
+      "providerChecking": "{provider} is confirming payment. Please wait..."
+    },
+    "paid": {
+      "title": "Payment successful!",
+      "desc": "Your subscription is active. Enjoy your member benefits."
+    },
+    "failed": {
+      "title": "Payment not completed",
+      "desc": "Please try again or contact support for help."
+    }
+  },
+  "creatorPage": {
+    "notFound": "Creator not found",
+    "unlock": {
+      "title": "Unlock content",
+      "followTitle": "Follow creator",
+      "followDesc": "Follow for free to read this content",
+      "planPrice": "NT${price} / month",
+      "perksMore": " and {n} more perks"
+    },
+    "post": {
+      "unlockRead": "Unlock to read"
+    },
+    "actions": {
+      "message": "Message",
+      "follow": "Follow",
+      "subscribed": "Subscribed",
+      "subscribePrice": "Subscribe ${price}/mo"
+    },
+    "stats": {
+      "posts": "POSTS",
+      "likes": "LIKES",
+      "tips": "TIPS"
+    },
+    "tabs": {
+      "allPosts": "All Posts",
+      "lockedContent": "Locked Content"
+    }
+  },
+  "profilePage": {
+    "subtitle": "Manage your profile and account preferences.",
+    "loading": "Loading...",
+    "saved": "✓ Settings saved",
+    "tabs": {
+      "general": "General",
+      "creatorSettings": "Creator settings",
+      "creatorStudio": "Creator studio"
+    },
+    "authRequired": {
+      "title": "Please sign in",
+      "desc": "Sign in to view and edit your profile settings.",
+      "login": "Go to login"
+    },
+    "joinBanner": {
+      "title": "Elevate Your Presence",
+      "desc": "Join our creator network and monetize your content.",
+      "cta": "Apply to be a creator"
+    },
+    "banner": {
+      "title": "Want to share your creations?",
+      "desc": "Join the AiQan creator program to build your own community and earn income.",
+      "toCreatorSettings": "Go to creator settings",
+      "applyNow": "Apply now"
+    },
+    "visual": {
+      "title": "Visual identity",
+      "avatar": {
+        "title": "Avatar",
+        "hint": "Recommended: 400x400px, max 5MB",
+        "change": "Change image"
+      },
+      "banner": {
+        "title": "Cover image",
+        "upload": "Click or drag to upload cover",
+        "hint": "Recommended: 1200x400px"
+      }
+    },
+    "basic": {
+      "title": "Basic info",
+      "displayName": "Display name",
+      "nationality": "Nationality",
+      "bio": "Bio",
+      "bioPlaceholder": "Tell everyone about yourself...",
+      "save": "Save changes",
+      "saving": "Saving..."
+    },
+    "delete": {
+      "title": "Delete account",
+      "confirmTitle": "Delete account?",
+      "confirmDesc": "This action cannot be undone. Please make sure all posts are removed first."
+    },
+    "nationalities": {
+      "none": "Unset",
+      "TW": "Taiwan",
+      "TH": "Thailand",
+      "VN": "Vietnam",
+      "ID": "Indonesia",
+      "PH": "Philippines",
+      "MY": "Malaysia",
+      "MM": "Myanmar",
+      "KH": "Cambodia",
+      "SG": "Singapore"
+    },
+    "creatorApply": {
+      "title": "Apply to become a creator",
+      "lowFeeTitle": "Low processing fee",
+      "lowFeeDesc": "Early-bird creators enjoy lower platform fees after approval.",
+      "learnMore": "Learn more",
+      "category": "Category",
+      "categoryPlaceholder": "Select a category",
+      "categoryHint": "Adult-content categories are restricted to adult posts only.",
+      "socialPlaceholder": "What social channels do you run? (add URL)",
+      "socialHint": "Currently we review Twitter/IG/FB fan pages only.",
+      "referral": "Referral code",
+      "referralHint": "(see help center article 19)",
+      "referralPlaceholder": "Referral code (optional)",
+      "tasksTitle": "Tasks (optional, but improve approval chance)",
+      "tasks": {
+        "bioRequired": "Set a bio over 50 characters (required)",
+        "avatarRequired": "Upload avatar (required)"
+      },
+      "categories": {
+        "lifestyle": "Lifestyle",
+        "tech": "Tech/3C",
+        "relationship": "Relationships",
+        "beauty": "Beauty/Fashion",
+        "parenting": "Parenting",
+        "pets": "Pets",
+        "illustration": "Illustration/Comics",
+        "foodTravel": "Food/Travel",
+        "fitness": "Fitness",
+        "astrology": "Astrology",
+        "photoModel": "Photography/Model",
+        "adultMF": "Adult content (male/female)",
+        "adultMM": "Adult content (male/male)"
+      },
+      "submit": "Submit",
+      "note1": "If approved, we will notify you by email (usually within 3 days).",
+      "note2": "If you do not receive a message, your application was not approved.",
+      "note3": "If you believe this is incorrect, contact support@fansone.co"
+    },
+    "creatorSettings": {
+      "planTitle": "Monthly subscription price",
+      "planDesc": "Set the monthly price for subscriber-only content.",
+      "custom": "Custom:",
+      "amountPlaceholder": "Enter amount",
+      "dmTitle": "Allow private messages",
+      "dmDesc": "Allow non-subscribed users to send private messages.",
+      "bankTitle": "Withdrawal bank account",
+      "bankDesc": "Provide correct bank code and account number for payouts.",
+      "bankCode": "Bank code",
+      "bankCodePlaceholder": "e.g. 822",
+      "bankAccount": "Account",
+      "bankAccountPlaceholder": "Enter your bank account",
+      "bankNotice": "Bank account verification usually takes 1-3 business days.",
+      "save": "Save creator settings",
+      "saving": "Saving..."
+    },
+    "wallet": {
+      "title": "FO coin management",
+      "current": "Current balance",
+      "topup": "Top up FO coins",
+      "records": "Coin history",
+      "recordsHint": "(last 3 months only)",
+      "empty": "No data yet"
+    }
+  },
+  "becomeCreator": {
+    "heroTitle": "Join the creator canvas",
+    "heroDesc": "Your art deserves a premium stage. Apply as an AiQan creator and build your audience.",
+    "ctaTitle": "Start your journey",
+    "ctaDesc": "Keep 80% of revenue and build a sustainable creator business.",
+    "errors": {
+      "sendOtp": "Failed to send OTP",
+      "verifyOtp": "Verification failed",
+      "apply": "Application failed"
+    },
+    "phone": {
+      "title": "Phone verification",
+      "desc": "Complete phone verification before submitting your creator application.",
+      "send": "Send verification code",
+      "sending": "Sending..."
+    },
+    "otp": {
+      "title": "Enter verification code",
+      "sentTo": "A 6-digit code was sent to {phone}",
+      "verify": "Verify",
+      "verifying": "Verifying...",
+      "back": "Back to edit phone number"
+    },
+    "form": {
+      "displayName": "Display name",
+      "required": "(required)",
+      "displayNamePlaceholder": "Your creator name",
+      "category": "Category",
+      "categoryPlaceholder": "Select your main category...",
+      "footprint": "Digital footprint",
+      "footprintDesc": "Optional, but it improves approval chances.",
+      "website": "Personal website",
+      "instagram": "Instagram handle",
+      "social": "TikTok / Twitter handle",
+      "readiness": "Profile readiness",
+      "readinessAvatar": "Avatar (required)",
+      "readinessBio": "Bio (minimum 50 chars) (required)",
+      "readinessCover": "Cover photo (optional)",
+      "done": "Done",
+      "complete": "Please complete",
+      "noAction": "No action needed",
+      "bio": "Bio",
+      "bioPlaceholder": "Share your style, story, and what you want to create...",
+      "bioCount": "{n} / 500 (minimum 50)",
+      "country": "Country / region",
+      "submit": "Submit application",
+      "submitting": "Submitting...",
+      "agreementPrefix": "By submitting, you agree to our",
+      "agreementAnd": "and",
+      "terms": "Terms of Service",
+      "guideline": "Creator Guidelines"
+    },
+    "categories": {
+      "digitalArt": "Digital art",
+      "photography": "Photography",
+      "music": "Music",
+      "video": "Video",
+      "lifestyle": "Lifestyle",
+      "travelFood": "Food & Travel",
+      "education": "Education",
+      "other": "Other"
+    },
+    "countries": {
+      "TW": "Taiwan",
+      "VN": "Vietnam",
+      "ID": "Indonesia",
+      "TH": "Thailand",
+      "PH": "Philippines"
+    },
+    "done": {
+      "title": "Welcome, creator!",
+      "desc": "Taking you to your creator page..."
+    },
+    "pending": {
+      "title": "Application submitted",
+      "desc": "Your creator application is under review. We will notify you once it is processed."
+    }
   }
 }

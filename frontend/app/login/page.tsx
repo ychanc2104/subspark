@@ -5,14 +5,21 @@ import Link from 'next/link'
 import Header from '@/components/layout/Header'
 import BottomNav from '@/components/layout/BottomNav'
 import { supabase, hasSupabase } from '@/lib/supabase'
+import { useT } from '@/lib/i18n'
+import { sendPublicPhoneOtp, verifyPublicPhoneOtp } from '@/lib/api'
 
 type Mode = 'landing' | 'email-sent'
 
 export default function LoginPage() {
+  const t = useT()
   const [mode, setMode] = useState<Mode>('landing')
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [phone, setPhone] = useState('+886')
+  const [otp, setOtp] = useState('')
+  const [nickname, setNickname] = useState('')
+  const [challengeId, setChallengeId] = useState<string | null>(null)
 
   useEffect(() => {
     if (!supabase) return
@@ -50,16 +57,108 @@ export default function LoginPage() {
     setBusy(false)
   }
 
+  async function handlePhoneSendOtp(e: React.FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    try {
+      const res = await sendPublicPhoneOtp(phone.trim())
+      setChallengeId(res.challengeId)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('loginPage.localAuth.sendOtpError'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handlePhoneVerifyOtp(e: React.FormEvent) {
+    e.preventDefault()
+    if (!challengeId) return
+    setBusy(true)
+    setError(null)
+    try {
+      await verifyPublicPhoneOtp(challengeId, otp.trim(), nickname.trim() || undefined)
+      window.location.href = '/home'
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('loginPage.localAuth.verifyOtpError'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (!hasSupabase()) {
     return (
       <>
         <Header />
-        <main className="pt-14 min-h-screen flex items-center justify-center px-4 pb-20">
-          <div className="text-center max-w-md">
-            <h1 className="text-lg font-semibold mb-2 text-gray-900 dark:text-white">Auth 尚未啟用</h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              請設定 <code>NEXT_PUBLIC_SUPABASE_URL</code> 和{' '}
-              <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> 環境變數。
+        <main className="pt-14 min-h-screen flex items-center justify-center px-4 pb-20 md:pb-10 bg-gray-50 dark:bg-gray-950">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-8 max-w-md w-full">
+            <h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-1">{t('loginPage.localAuth.title')}</h1>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">{t('loginPage.localAuth.subtitle')}</p>
+
+            {!challengeId ? (
+              <form onSubmit={handlePhoneSendOtp} className="space-y-3">
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={e => setPhone(e.target.value)}
+                  required
+                  placeholder={t('loginPage.localAuth.phonePlaceholder')}
+                  className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-xl py-2.5 px-3 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <input
+                  type="text"
+                  value={nickname}
+                  onChange={e => setNickname(e.target.value)}
+                  placeholder={t('loginPage.localAuth.nicknamePlaceholder')}
+                  className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-xl py-2.5 px-3 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <button
+                  type="submit"
+                  disabled={busy || !phone.trim()}
+                  className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors"
+                >
+                  {busy ? t('loginPage.localAuth.sending') : t('loginPage.localAuth.sendOtp')}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handlePhoneVerifyOtp} className="space-y-3">
+                <input
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={otp}
+                  onChange={e => setOtp(e.target.value.replace(/\D/g, ''))}
+                  required
+                  placeholder={t('loginPage.localAuth.otpPlaceholder')}
+                  className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-xl py-2.5 px-3 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <button
+                  type="submit"
+                  disabled={busy || otp.length < 6}
+                  className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors"
+                >
+                  {busy ? t('loginPage.localAuth.verifying') : t('loginPage.localAuth.verifyOtp')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChallengeId(null)
+                    setOtp('')
+                    setError(null)
+                  }}
+                  className="w-full border border-gray-200 dark:border-gray-700 rounded-xl py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300"
+                >
+                  {t('loginPage.localAuth.editPhone')}
+                </button>
+              </form>
+            )}
+
+            {error && <p className="mt-4 text-xs text-red-500">{error}</p>}
+
+            <p className="text-xs text-gray-400 dark:text-gray-500 mt-6">
+              {t('loginPage.authDisabled.desc', {
+                urlVar: 'NEXT_PUBLIC_SUPABASE_URL',
+                keyVar: 'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+              })}
             </p>
           </div>
         </main>
@@ -73,17 +172,17 @@ export default function LoginPage() {
       <Header />
       <main className="pt-14 min-h-screen flex items-center justify-center px-4 pb-20 md:pb-10 bg-gray-50 dark:bg-gray-950">
         <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-8 max-w-md w-full">
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-1">登入 AiQan</h1>
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-1">{t('loginPage.title')}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-            選擇你偏好的登入方式
+            {t('loginPage.subtitle')}
           </p>
 
           {mode === 'email-sent' ? (
             <div className="text-center py-6">
               <div className="text-4xl mb-3">📧</div>
-              <h2 className="font-semibold text-gray-900 dark:text-white mb-2">請查收信箱</h2>
+              <h2 className="font-semibold text-gray-900 dark:text-white mb-2">{t('loginPage.emailSent.title')}</h2>
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                已寄出登入連結到 <strong>{email}</strong>，點擊即可登入。
+                {t('loginPage.emailSent.desc', { email })}
               </p>
             </div>
           ) : (
@@ -101,21 +200,21 @@ export default function LoginPage() {
                     <path fill="#FBBC05" d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.61z"/>
                     <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/>
                   </svg>
-                  使用 Google 登入
+                  {t('loginPage.providers.google')}
                 </button>
 
                 <button
                   disabled
                   className="w-full flex items-center justify-center gap-3 border border-gray-200 dark:border-gray-800 rounded-xl py-2.5 text-sm font-medium text-gray-400 cursor-not-allowed"
                 >
-                  📷 使用 Instagram 登入（準備中）
+                  📷 {t('loginPage.providers.instagramComingSoon')}
                 </button>
 
                 <button
                   disabled
                   className="w-full flex items-center justify-center gap-3 border border-gray-200 dark:border-gray-800 rounded-xl py-2.5 text-sm font-medium text-gray-400 cursor-not-allowed"
                 >
-                  🎵 使用 TikTok 登入（準備中）
+                  🎵 {t('loginPage.providers.tiktokComingSoon')}
                 </button>
               </div>
 
@@ -124,7 +223,7 @@ export default function LoginPage() {
                   <div className="w-full border-t border-gray-200 dark:border-gray-700" />
                 </div>
                 <div className="relative flex justify-center">
-                  <span className="px-3 bg-white dark:bg-gray-900 text-xs text-gray-400">或</span>
+                  <span className="px-3 bg-white dark:bg-gray-900 text-xs text-gray-400">{t('loginPage.or')}</span>
                 </div>
               </div>
 
@@ -135,7 +234,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   required
-                  placeholder="your@email.com"
+                  placeholder={t('loginPage.emailPlaceholder')}
                   className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-xl py-2.5 px-3 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <button
@@ -143,7 +242,7 @@ export default function LoginPage() {
                   disabled={busy || !email.trim()}
                   className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors"
                 >
-                  {busy ? '寄送中…' : '寄送登入連結'}
+                  {busy ? t('loginPage.send.sending') : t('loginPage.send.cta')}
                 </button>
               </form>
 
@@ -152,9 +251,9 @@ export default function LoginPage() {
               )}
 
               <p className="mt-6 text-xs text-gray-400 dark:text-gray-500 text-center">
-                還不是創作者？登入後到{' '}
+                {t('loginPage.notCreatorPrefix')}{' '}
                 <Link href="/become-creator" className="text-blue-600 dark:text-blue-400 hover:underline">
-                  成為創作者
+                  {t('loginPage.becomeCreator')}
                 </Link>
               </p>
             </>

@@ -7,8 +7,10 @@ import Header from '@/components/layout/Header'
 import BottomNav from '@/components/layout/BottomNav'
 import { getPaymentStatus } from '@/lib/api'
 import type { PaymentStatus } from '@/lib/types'
+import { useT } from '@/lib/i18n'
 
 function PaymentReturnContent() {
+  const t = useT()
   const searchParams = useSearchParams()
   const paymentId = searchParams.get('id')
   const [payment, setPayment] = useState<PaymentStatus | null>(null)
@@ -16,7 +18,7 @@ function PaymentReturnContent() {
 
   useEffect(() => {
     if (!paymentId) {
-      setError('Missing payment id in URL.')
+      setError(t('paymentReturnPage.errors.missingId'))
       return
     }
 
@@ -34,7 +36,7 @@ function PaymentReturnContent() {
         }
       } catch (err) {
         if (cancelled) return
-        setError(err instanceof Error ? err.message : 'Unknown error')
+        setError(err instanceof Error ? err.message : t('paymentReturnPage.errors.unknown'))
       }
     }
 
@@ -50,7 +52,7 @@ function PaymentReturnContent() {
       {error && (
         <>
           <div className="text-5xl mb-4">⚠️</div>
-          <h1 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">發生錯誤</h1>
+          <h1 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{t('paymentReturnPage.errorTitle')}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">{error}</p>
         </>
       )}
@@ -58,17 +60,17 @@ function PaymentReturnContent() {
       {!error && !payment && (
         <>
           <div className="text-5xl mb-4">⏳</div>
-          <h1 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">查詢付款狀態中…</h1>
+          <h1 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{t('paymentReturnPage.loadingTitle')}</h1>
         </>
       )}
 
       {payment && payment.status === 'pending' && (
         <>
           <div className="text-5xl mb-4 animate-pulse">⏳</div>
-          <h1 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">等待付款確認</h1>
+          <h1 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{t('paymentReturnPage.pending.title')}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            金額：NT$ {payment.amount}<br />
-            {payment.provider === 'ecpay' ? '綠界' : payment.provider} 確認入帳中，請稍候…
+            {t('paymentReturnPage.pending.amount', { amount: payment.amount })}<br />
+            {t('paymentReturnPage.pending.providerChecking', { provider: payment.provider === 'ecpay' ? t('paymentReturnPage.providers.ecpay') : payment.provider })}
           </p>
         </>
       )}
@@ -76,15 +78,15 @@ function PaymentReturnContent() {
       {payment && payment.status === 'paid' && (
         <>
           <div className="text-5xl mb-4">✅</div>
-          <h1 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">付款成功！</h1>
+          <h1 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{t('paymentReturnPage.paid.title')}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-            訂閱已啟用，可以開始享受會員權益。
+            {t('paymentReturnPage.paid.desc')}
           </p>
           <Link
             href="/"
             className="inline-block bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
           >
-            回到首頁
+            {t('paymentReturnPage.backHome')}
           </Link>
         </>
       )}
@@ -92,15 +94,15 @@ function PaymentReturnContent() {
       {payment && (payment.status === 'failed' || payment.status === 'cancelled' || payment.status === 'expired') && (
         <>
           <div className="text-5xl mb-4">❌</div>
-          <h1 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">付款未完成</h1>
+          <h1 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{t('paymentReturnPage.failed.title')}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-            請再試一次，或聯絡客服協助。
+            {t('paymentReturnPage.failed.desc')}
           </p>
           <Link
             href="/"
             className="inline-block border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium px-6 py-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
-            回到首頁
+            {t('paymentReturnPage.backHome')}
           </Link>
         </>
       )}
@@ -109,11 +111,13 @@ function PaymentReturnContent() {
 }
 
 export default function PaymentReturnPage() {
+  const t = useT()
+
   return (
     <>
       <Header />
       <main className="pt-14 min-h-screen flex items-center justify-center px-4 pb-20 md:pb-10 bg-gray-50 dark:bg-gray-950">
-        <Suspense fallback={<div className="text-sm text-gray-500">載入中…</div>}>
+        <Suspense fallback={<div className="text-sm text-gray-500">{t('paymentReturnPage.loading')}</div>}>
           <PaymentReturnContent />
         </Suspense>
       </main>

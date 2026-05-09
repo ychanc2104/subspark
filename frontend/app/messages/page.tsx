@@ -5,10 +5,17 @@ import Link from 'next/link'
 import Header from '@/components/layout/Header'
 import BottomNav from '@/components/layout/BottomNav'
 import TipModal from '@/components/content/TipModal'
-import { getConversations, getConversation, sendMessage, getUserProfile } from '@/lib/api'
+import {
+  getConversations,
+  getConversation,
+  ensureConversationWithCreator,
+  sendMessage,
+  getUserProfile,
+} from '@/lib/api'
 import type { Conversation, Message, UserProfile } from '@/lib/types'
 import { timeAgo } from '@/lib/utils'
 import { useViewerRole } from '@/lib/viewerRole'
+import { useT } from '@/lib/i18n'
 
 type TabFilter = 'all' | 'priority' | 'unread'
 type CallType = 'video' | 'voice'
@@ -30,11 +37,25 @@ interface SpecialTemplate {
   body: string
 }
 
-const SPECIAL_TEMPLATES: SpecialTemplate[] = [
-  { id: 'welcome', title: '新粉歡迎', body: '歡迎加入！這週會先提供你專屬內容預告。' },
-  { id: 'reminder', title: '直播提醒', body: '今晚 9:00 有限定直播，記得準時來聊天室。' },
-  { id: 'thanks', title: '打賞感謝', body: '謝謝你的支持，我會優先回覆你的下一則訊息。' },
-]
+function getSpecialTemplates(t: (key: string, vars?: Record<string, string | number>) => string): SpecialTemplate[] {
+  return [
+    {
+      id: 'welcome',
+      title: t('messagesPage.special.templates.welcome.title'),
+      body: t('messagesPage.special.templates.welcome.body'),
+    },
+    {
+      id: 'reminder',
+      title: t('messagesPage.special.templates.reminder.title'),
+      body: t('messagesPage.special.templates.reminder.body'),
+    },
+    {
+      id: 'thanks',
+      title: t('messagesPage.special.templates.thanks.title'),
+      body: t('messagesPage.special.templates.thanks.body'),
+    },
+  ]
+}
 
 function StartCallModal({
   callType,
@@ -47,6 +68,7 @@ function StartCallModal({
   onClose: () => void
   onStart: (minutes: number) => void
 }) {
+  const t = useT()
   const [duration, setDuration] = useState<number>(30)
   const [custom, setCustom] = useState('')
   const [useCustom, setUseCustom] = useState(false)
@@ -74,7 +96,9 @@ function StartCallModal({
                 <span className="material-symbols-outlined text-primary text-[22px]">{isVideo ? 'videocam' : 'call'}</span>
               </div>
               <h2 className="font-bold text-on-surface text-base">
-                發起{isVideo ? '視訊' : '語音'}通話
+                {t('messagesPage.call.startTitle', {
+                  type: isVideo ? t('messagesPage.call.video') : t('messagesPage.call.voice'),
+                })}
               </h2>
             </div>
             <button
@@ -85,13 +109,13 @@ function StartCallModal({
             </button>
           </div>
           <p className="text-sm text-on-surface-variant mt-2">
-            與 <span className="font-medium text-on-surface">{participantName}</span> 的限時通話
+            {t('messagesPage.call.limitedWith', { name: participantName })}
           </p>
         </div>
 
         {/* Duration picker */}
         <div className="px-6 py-5">
-          <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-3">通話時限</p>
+          <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-3">{t('messagesPage.call.durationLimit')}</p>
 
           <div className="grid grid-cols-4 gap-2 mb-3">
             {DURATION_OPTIONS.map(mins => (
@@ -104,7 +128,7 @@ function StartCallModal({
                     : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'
                 }`}
               >
-                {mins}分
+                {t('messagesPage.call.minutesShort', { n: mins })}
               </button>
             ))}
           </div>
@@ -119,7 +143,7 @@ function StartCallModal({
                   : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'
               }`}
             >
-              自訂
+              {t('messagesPage.call.custom')}
             </button>
             {useCustom && (
               <input
@@ -128,7 +152,7 @@ function StartCallModal({
                 max={240}
                 value={custom}
                 onChange={e => setCustom(e.target.value)}
-                placeholder="分鐘數"
+                placeholder={t('messagesPage.call.minutesPlaceholder')}
                 autoFocus
                 className="w-24 text-sm border-0 rounded-xl px-3 py-2 bg-surface-container-low text-on-surface focus:outline-none focus:ring-1 focus:ring-primary/30"
               />
@@ -137,7 +161,7 @@ function StartCallModal({
 
           {effectiveMinutes > 0 && (
             <p className="text-xs text-on-surface-variant mt-2">
-              通話將於 <span className="font-medium text-on-surface">{effectiveMinutes} 分鐘</span>後自動結束
+              {t('messagesPage.call.autoEnd', { minutes: effectiveMinutes })}
             </p>
           )}
         </div>
@@ -148,14 +172,14 @@ function StartCallModal({
             onClick={onClose}
             className="flex-1 py-3 rounded-xl bg-surface-container-low text-on-surface-variant text-sm font-medium hover:bg-surface-container transition-colors"
           >
-            取消
+            {t('messagesPage.call.cancel')}
           </button>
           <button
             onClick={() => effectiveMinutes > 0 && onStart(effectiveMinutes)}
             disabled={effectiveMinutes <= 0}
             className="flex-1 py-3 rounded-xl bg-gradient-to-br from-primary to-primary-container text-on-primary text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed shadow-md shadow-primary/20 hover:shadow-primary/30 transition-shadow"
           >
-            發起通話
+            {t('messagesPage.call.start')}
           </button>
         </div>
       </div>
@@ -173,6 +197,7 @@ interface CallWindowProps {
 }
 
 function CallWindow({ call, onEnd, onSendMessage, onSendFile }: CallWindowProps) {
+  const t = useT()
   const [elapsed, setElapsed] = useState(0)
   const [micOn, setMicOn] = useState(true)
   const [camOn, setCamOn] = useState(call.type === 'video')
@@ -228,13 +253,13 @@ function CallWindow({ call, onEnd, onSendMessage, onSendFile }: CallWindowProps)
             <p className="text-sm text-gray-300 font-medium">{call.participantName}</p>
             <p className="text-xs text-gray-500">
               {/* TODO: replace with Agora connection status */}
-              {expired ? '通話已結束' : '等待對方接聽...'}
+              {expired ? t('messagesPage.call.ended') : t('messagesPage.call.waiting')}
             </p>
           </div>
 
           {/* Timer badge */}
           <div className="absolute top-3 right-3 flex items-center gap-1 bg-black/40 backdrop-blur-sm rounded-full px-3 py-1">
-            <span className="text-xs text-gray-400">剩餘</span>
+            <span className="text-xs text-gray-400">{t('messagesPage.call.remaining')}</span>
             <span className={`text-sm font-mono font-bold ${urgentColor}`}>{fmt(remaining)}</span>
           </div>
         </div>
@@ -247,7 +272,7 @@ function CallWindow({ call, onEnd, onSendMessage, onSendFile }: CallWindowProps)
             className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors ${
               micOn ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-red-600 hover:bg-red-700 text-white'
             }`}
-            title={micOn ? '關閉麥克風' : '開啟麥克風'}
+            title={micOn ? t('messagesPage.call.micOff') : t('messagesPage.call.micOn')}
           >
             <span className="material-symbols-outlined text-[22px]">{micOn ? 'mic' : 'mic_off'}</span>
           </button>
@@ -256,7 +281,7 @@ function CallWindow({ call, onEnd, onSendMessage, onSendFile }: CallWindowProps)
           <button
             onClick={onEnd}
             className="w-14 h-14 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center text-white transition-colors"
-            title="結束通話"
+            title={t('messagesPage.call.end')}
           >
             <span className="material-symbols-outlined text-[24px]">call_end</span>
           </button>
@@ -268,7 +293,7 @@ function CallWindow({ call, onEnd, onSendMessage, onSendFile }: CallWindowProps)
               className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors ${
                 camOn ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-red-600 hover:bg-red-700 text-white'
               }`}
-              title={camOn ? '關閉鏡頭' : '開啟鏡頭'}
+              title={camOn ? t('messagesPage.call.cameraOff') : t('messagesPage.call.cameraOn')}
             >
               <span className="material-symbols-outlined text-[22px]">{camOn ? 'videocam' : 'videocam_off'}</span>
             </button>
@@ -280,7 +305,7 @@ function CallWindow({ call, onEnd, onSendMessage, onSendFile }: CallWindowProps)
         {/* In-call chat input */}
         <div className={`border-t border-gray-800 px-3 py-2.5 flex-shrink-0 ${expired ? 'opacity-50' : ''}`}>
           {expired && (
-            <p className="text-center text-xs text-gray-500 mb-2">通話時限已到，無法繼續傳送訊息</p>
+            <p className="text-center text-xs text-gray-500 mb-2">{t('messagesPage.call.expiredHint')}</p>
           )}
           <div className="flex items-center gap-2">
             <input ref={callFileRef} type="file" className="hidden" onChange={handleCallFileChange} disabled={expired} />
@@ -288,7 +313,7 @@ function CallWindow({ call, onEnd, onSendMessage, onSendFile }: CallWindowProps)
               onClick={() => !expired && callFileRef.current?.click()}
               disabled={expired}
               className="w-8 h-8 flex items-center justify-center rounded-full text-gray-500 hover:text-gray-300 transition-colors disabled:cursor-not-allowed flex-shrink-0"
-              aria-label="上傳檔案"
+              aria-label={t('messagesPage.input.uploadFile')}
             >
               <span className="material-symbols-outlined text-[18px]">attach_file</span>
             </button>
@@ -296,7 +321,7 @@ function CallWindow({ call, onEnd, onSendMessage, onSendFile }: CallWindowProps)
               value={chatInput}
               onChange={e => setChatInput(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleChatSend()}
-              placeholder={expired ? '通話已結束' : '通話中傳送訊息...'}
+              placeholder={expired ? t('messagesPage.call.ended') : t('messagesPage.call.chatPlaceholder')}
               disabled={expired}
               className="flex-1 text-xs border-0 rounded-xl px-3 py-2 bg-gray-800 text-gray-200 placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-primary/50 disabled:cursor-not-allowed"
             />
@@ -321,6 +346,9 @@ function SpecialMessageModal({
   onClose: () => void
   onSend: (template: SpecialTemplate) => void
 }) {
+  const t = useT()
+  const templates = getSpecialTemplates(t)
+
   useEffect(() => {
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = '' }
@@ -331,13 +359,13 @@ function SpecialMessageModal({
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
       <div className="relative z-10 w-full max-w-md rounded-2xl bg-surface-container-lowest shadow-2xl" onClick={e => e.stopPropagation()}>
         <div className="px-6 pt-6 pb-4 border-b border-outline-variant/10 flex items-center justify-between">
-          <h3 className="text-base font-bold">專屬訊息</h3>
+          <h3 className="text-base font-bold">{t('messagesPage.special.title')}</h3>
           <button onClick={onClose} className="w-8 h-8 rounded-full hover:bg-surface-container-low">
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
         </div>
         <div className="p-5 space-y-3">
-          {SPECIAL_TEMPLATES.map(tpl => (
+          {templates.map(tpl => (
             <button
               key={tpl.id}
               onClick={() => onSend(tpl)}
@@ -356,6 +384,7 @@ function SpecialMessageModal({
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function MessagesPage() {
+  const t = useT()
   const { canUseAuthFeatures } = useViewerRole()
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -371,8 +400,47 @@ export default function MessagesPage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    getConversations().then(setConversations)
-    getUserProfile().then(setUserProfile)
+    let cancelled = false
+    async function loadInitialData() {
+      try {
+        const targetCreator = typeof window !== 'undefined'
+          ? (new URLSearchParams(window.location.search).get('creator')?.trim().toLowerCase() ?? '')
+          : ''
+        const [convList, profile] = await Promise.all([getConversations(), getUserProfile()])
+        if (cancelled) return
+
+        let resolvedConversations = convList
+        const preferred = targetCreator
+          ? convList.find(c => (
+            c.participantId.toLowerCase() === targetCreator
+            || c.participantHandle.replace(/^@/, '').toLowerCase() === targetCreator
+          ))
+          : null
+        let nextActiveId = preferred?.id ?? convList[0]?.id ?? null
+
+        if (targetCreator && !preferred) {
+          const ensured = await ensureConversationWithCreator(targetCreator)
+          if (cancelled) return
+          if (ensured) {
+            resolvedConversations = [
+              ensured,
+              ...convList.filter(c => c.id !== ensured.id),
+            ]
+            nextActiveId = ensured.id
+          }
+        }
+
+        setConversations(resolvedConversations)
+        setUserProfile(profile)
+        if (nextActiveId) {
+          setActiveId(prev => prev ?? nextActiveId)
+        }
+      } catch (err) {
+        console.error('failed to load messages page', err)
+      }
+    }
+    loadInitialData()
+    return () => { cancelled = true }
   }, [])
 
   const activeConv = conversations.find(c => c.id === activeId)
@@ -419,30 +487,34 @@ export default function MessagesPage() {
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file || !activeId) return
-    const msg = await sendMessage(activeId, `📎 ${file.name}`)
+    const msg = await sendMessage(activeId, `${t('messagesPage.messages.filePrefix')}${file.name}`)
     setMessages(prev => [...prev, msg])
     e.target.value = ''
   }
 
   async function handleTipSuccess() {
     if (!activeId) return
-    const msg = await sendMessage(activeId, '打賞成功 🎁', 0)
+    const msg = await sendMessage(activeId, t('messagesPage.messages.tipSuccess'), 0)
     setMessages(prev => [...prev, msg])
     setShowTip(false)
   }
 
   async function handleSendSpecial(template: SpecialTemplate) {
     if (!activeId) return
-    const msg = await sendMessage(activeId, `✨ 專屬訊息：${template.title}\n${template.body}`)
+    const msg = await sendMessage(
+      activeId,
+      t('messagesPage.special.messageFormat', { title: template.title, body: template.body }),
+    )
     setMessages(prev => [...prev, msg])
     setShowSpecialModal(false)
   }
 
   async function handleStartCall(minutes: number) {
     if (!activeId || !callType || !activeConv) return
-    const label = callType === 'video' ? '視訊' : '語音'
+    const label = callType === 'video' ? t('messagesPage.call.video') : t('messagesPage.call.voice')
+    const icon = callType === 'video' ? '📹' : '🎙️'
     // TODO: integrate Agora — POST /api/v1/calls/token → join Agora channel
-    const msg = await sendMessage(activeId, `${callType === 'video' ? '📹' : '🎙️'} ${label}通話邀請 · 時限 ${minutes} 分鐘`)
+    const msg = await sendMessage(activeId, t('messagesPage.call.inviteMessage', { icon, label, minutes }))
     setMessages(prev => [...prev, msg])
     setActiveCall({ type: callType, participantName: activeConv.participantName, limitMinutes: minutes, startedAt: new Date() })
     setCallType(null)
@@ -450,16 +522,17 @@ export default function MessagesPage() {
 
   async function handleEndCall() {
     if (!activeId || !activeCall) return
-    const label = activeCall.type === 'video' ? '視訊' : '語音'
-    const msg = await sendMessage(activeId, `${activeCall.type === 'video' ? '📹' : '🎙️'} ${label}通話已結束`)
+    const label = activeCall.type === 'video' ? t('messagesPage.call.video') : t('messagesPage.call.voice')
+    const icon = activeCall.type === 'video' ? '📹' : '🎙️'
+    const msg = await sendMessage(activeId, t('messagesPage.call.endedMessage', { icon, label }))
     setMessages(prev => [...prev, msg])
     setActiveCall(null)
   }
 
   const tabs: { key: TabFilter; label: string; count?: number }[] = [
-    { key: 'all', label: '全部' },
-    { key: 'priority', label: '優先級', count: priorityCount },
-    { key: 'unread', label: '未讀', count: unreadCount },
+    { key: 'all', label: t('messages.all') },
+    { key: 'priority', label: t('messages.priority'), count: priorityCount },
+    { key: 'unread', label: t('messages.unread'), count: unreadCount },
   ]
 
   if (!canUseAuthFeatures) {
@@ -468,10 +541,10 @@ export default function MessagesPage() {
         <Header />
         <div className="pt-24 min-h-screen bg-surface px-6">
           <div className="max-w-xl mx-auto bg-surface-container-lowest rounded-2xl p-8 shadow-card text-center">
-            <h1 className="text-2xl font-bold text-on-surface mb-3">請先登入</h1>
-            <p className="text-on-surface-variant mb-6">訪客無法使用私訊功能，登入後即可開始對話。</p>
+            <h1 className="text-2xl font-bold text-on-surface mb-3">{t('messagesPage.authRequired.title')}</h1>
+            <p className="text-on-surface-variant mb-6">{t('messagesPage.authRequired.desc')}</p>
             <Link href="/login" className="inline-block bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-2.5 rounded-full font-medium">
-              前往登入
+              {t('messagesPage.authRequired.login')}
             </Link>
           </div>
         </div>
@@ -490,14 +563,14 @@ export default function MessagesPage() {
           {/* ── Left: conversation list ── */}
           <div className="w-80 flex-shrink-0 flex flex-col gap-4 hidden lg:flex overflow-y-auto">
             <div className="bg-surface-container-lowest rounded-xl shadow-card p-6">
-              <h2 className="text-xl font-bold text-on-surface font-headline mb-4">訊息</h2>
+              <h2 className="text-xl font-bold text-on-surface font-headline mb-4">{t('nav.messages')}</h2>
 
               {/* Search */}
               <div className="relative mb-5">
                 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/60 text-[18px]">search</span>
                 <input
                   className="w-full bg-surface-container-low rounded-lg pl-9 pr-4 py-2.5 text-sm focus:ring-1 focus:ring-outline-variant focus:bg-surface-container-lowest transition-colors placeholder:text-on-surface-variant/50 border-0 focus:outline-none"
-                  placeholder="搜尋對話..."
+                  placeholder={t('messagesPage.searchPlaceholder')}
                 />
               </div>
 
@@ -527,7 +600,7 @@ export default function MessagesPage() {
             {/* Conversation list */}
             <div className="flex flex-col gap-2">
               {filtered.length === 0 ? (
-                <p className="text-center text-sm text-on-surface-variant py-8">無對話</p>
+                <p className="text-center text-sm text-on-surface-variant py-8">{t('messages.noConversations')}</p>
               ) : (
                 filtered.map(conv => (
                   <button
@@ -566,7 +639,7 @@ export default function MessagesPage() {
               <div className="flex-1 flex items-center justify-center">
                 <div className="text-center text-on-surface-variant">
                   <span className="material-symbols-outlined text-5xl mb-3 block">chat</span>
-                  <p className="text-sm">選擇一個對話開始聊天</p>
+                  <p className="text-sm">{t('messages.selectConversation')}</p>
                 </div>
               </div>
             ) : (
@@ -577,7 +650,7 @@ export default function MessagesPage() {
                     <button
                       onClick={() => setActiveId(null)}
                       className="lg:hidden text-on-surface-variant"
-                      aria-label="關閉"
+                      aria-label={t('nav.close')}
                     >
                       <span className="material-symbols-outlined">arrow_back</span>
                     </button>
@@ -596,14 +669,14 @@ export default function MessagesPage() {
                       <button
                         onClick={() => setCallType('voice')}
                         className="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors"
-                        aria-label="語音通話"
+                        aria-label={t('messagesPage.call.voice')}
                       >
                         <span className="material-symbols-outlined text-[22px]">call</span>
                       </button>
                       <button
                         onClick={() => setCallType('video')}
                         className="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors"
-                        aria-label="視訊通話"
+                        aria-label={t('messagesPage.call.video')}
                       >
                         <span className="material-symbols-outlined text-[22px]">videocam</span>
                       </button>
@@ -618,7 +691,8 @@ export default function MessagesPage() {
                 <div className="flex-1 overflow-y-auto p-6 pt-28 pb-24 flex flex-col gap-6 bg-surface">
                   {messages.map(msg => {
                     const mine = msg.senderId === 'me'
-                    const isSpecial = msg.body.startsWith('✨ 專屬訊息：')
+                    const specialPrefix = t('messagesPage.special.prefix')
+                    const isSpecial = msg.body.startsWith(specialPrefix) || msg.body.startsWith('✨ 專屬訊息：')
                     return (
                       <div key={msg.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
                         {msg.tip ? (
@@ -651,13 +725,13 @@ export default function MessagesPage() {
                             className={`mt-0.5 text-[10px] flex items-center gap-0.5 ${
                               msg.isRead ? 'text-primary' : 'text-on-surface-variant/60'
                             }`}
-                            aria-label={msg.isRead ? '已讀' : '已傳送'}
-                            title={msg.isRead ? '已讀' : '已傳送'}
+                            aria-label={msg.isRead ? t('messagesPage.read.read') : t('messagesPage.read.sent')}
+                            title={msg.isRead ? t('messagesPage.read.read') : t('messagesPage.read.sent')}
                           >
                             <span className="material-symbols-outlined text-[12px]">
                               {msg.isRead ? 'done_all' : 'done'}
                             </span>
-                            <span>{msg.isRead ? '已讀' : '已傳送'}</span>
+                            <span>{msg.isRead ? t('messagesPage.read.read') : t('messagesPage.read.sent')}</span>
                           </span>
                         )}
                       </div>
@@ -675,7 +749,7 @@ export default function MessagesPage() {
                         <button
                           onClick={() => setShowSpecialModal(true)}
                           className="p-3 text-on-surface-variant hover:text-primary transition-colors bg-surface-container-low hover:bg-primary/5 rounded-full flex-shrink-0"
-                          aria-label="專屬訊息"
+                          aria-label={t('messagesPage.special.title')}
                         >
                           <span className="material-symbols-outlined">add</span>
                         </button>
@@ -684,7 +758,7 @@ export default function MessagesPage() {
                     <button
                       onClick={() => setShowTip(true)}
                       className="p-3 text-on-surface-variant hover:text-primary transition-colors bg-surface-container-low hover:bg-primary/5 rounded-full flex-shrink-0"
-                      aria-label="打賞"
+                      aria-label={t('messages.tipButton')}
                     >
                       <span className="material-symbols-outlined">payments</span>
                     </button>
@@ -693,7 +767,7 @@ export default function MessagesPage() {
                         value={input}
                         onChange={e => setInput(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}
-                        placeholder="輸入訊息..."
+                        placeholder={t('messages.inputPlaceholder')}
                         rows={1}
                         className="w-full bg-transparent border-0 rounded-2xl pl-4 pr-12 py-3.5 text-sm resize-none focus:ring-0 placeholder:text-on-surface-variant/50 max-h-32 min-h-[52px]"
                       />
@@ -748,7 +822,7 @@ export default function MessagesPage() {
             setMessages(prev => [...prev, msg])
           }}
           onSendFile={async (file) => {
-            const msg = await sendMessage(activeId, `📎 ${file.name}`)
+            const msg = await sendMessage(activeId, `${t('messagesPage.messages.filePrefix')}${file.name}`)
             setMessages(prev => [...prev, msg])
           }}
         />

@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { getAccessToken } from '@/lib/supabase'
 
 export type ViewerRole = 'guest' | 'member' | 'creator'
 
@@ -27,35 +28,75 @@ function isViewerRole(value: string | null): value is ViewerRole {
 }
 
 export function ViewerRoleProvider({ children }: { children: React.ReactNode }) {
-  const [role, setRoleState] = useState<ViewerRole>('creator')
+  const [role, setRoleState] = useState<ViewerRole>('guest')
   const [showRoleSwitcher, setShowRoleSwitcher] = useState(false)
 
   useEffect(() => {
     if (typeof window === 'undefined') return
 
-    const params = new URLSearchParams(window.location.search)
-    const hasDevRoleParam = params.has('devRole')
-    const roleFromQuery = params.get('devRole')
-    const roleFromStorage = localStorage.getItem(STORAGE_KEY)
-    setShowRoleSwitcher(hasDevRoleParam)
+    let mounted = true
 
-    if (!hasDevRoleParam) {
-      setRoleState('creator')
-      return
+    async function resolveRole() {
+      const params = new URLSearchParams(window.location.search)
+      const hasDevRoleParam = params.has('devRole')
+      const roleFromQuery = params.get('devRole')
+      const roleFromStorage = localStorage.getItem(STORAGE_KEY)
+      setShowRoleSwitcher(hasDevRoleParam)
+
+      if (hasDevRoleParam) {
+        if (isViewerRole(roleFromQuery)) {
+          if (!mounted) return
+          setRoleState(roleFromQuery)
+          localStorage.setItem(STORAGE_KEY, roleFromQuery)
+          return
+        }
+
+        if (isViewerRole(roleFromStorage)) {
+          if (!mounted) return
+          setRoleState(roleFromStorage)
+          return
+        }
+
+        if (!mounted) return
+        setRoleState('creator')
+        return
+      }
+
+      const token = await getAccessToken()
+      if (!mounted) return
+      if (!token) {
+        setRoleState('guest')
+        return
+      }
+
+      const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '')
+      if (!apiBase) {
+        setRoleState('member')
+        return
+      }
+
+      try {
+        const res = await fetch(`${apiBase}/api/v1/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        if (!mounted) return
+        if (!res.ok) {
+          setRoleState('member')
+          return
+        }
+        const me = await res.json() as { is_creator?: boolean }
+        setRoleState(me.is_creator ? 'creator' : 'member')
+      } catch {
+        if (!mounted) return
+        setRoleState('member')
+      }
     }
 
-    if (isViewerRole(roleFromQuery)) {
-      setRoleState(roleFromQuery)
-      localStorage.setItem(STORAGE_KEY, roleFromQuery)
-      return
-    }
+    void resolveRole()
 
-    if (isViewerRole(roleFromStorage)) {
-      setRoleState(roleFromStorage)
-      return
+    return () => {
+      mounted = false
     }
-
-    setRoleState('creator')
   }, [])
 
   function setRole(next: ViewerRole) {

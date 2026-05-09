@@ -50,7 +50,7 @@ export default function NewPostPage() {
   const router = useRouter()
   const t = useT()
   const { locale } = useLocale()
-  const { canPost, canUseAuthFeatures } = useViewerRole()
+  const { canPost, canUseAuthFeatures, role } = useViewerRole()
   const [title, setTitle]             = useState('')
   const [body, setBody]               = useState('')
   const [audience, setAudience]       = useState<ViewerAudience>('public')
@@ -129,7 +129,7 @@ export default function NewPostPage() {
             <div className="flex gap-3">
               <button onClick={() => router.push('/home')} className="px-5 py-2.5 rounded-full bg-surface-container-low text-on-surface">{t('post.accessDenied.backHome')}</button>
               <button
-                onClick={() => router.push(canUseAuthFeatures ? '/become-creator' : '/login')}
+                onClick={() => router.push(canUseAuthFeatures ? `/become-creator?devRole=${role}` : '/login')}
                 className="px-5 py-2.5 rounded-full bg-gradient-to-br from-primary to-primary-container text-on-primary"
               >
                 {canUseAuthFeatures ? t('post.accessDenied.toCreator') : t('post.accessDenied.toLogin')}

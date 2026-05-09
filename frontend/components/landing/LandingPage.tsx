@@ -85,10 +85,10 @@ function LandingHeader() {
         <Link href="/" className="font-black text-primary text-2xl tracking-tight font-headline">AiQan</Link>
 
         <div className="flex items-center gap-3">
-          <Link href="/home" className="hidden md:flex items-center justify-center w-10 h-10 text-on-surface-variant hover:text-on-surface transition-colors">
+          <Link href="/home" aria-label={t('nav.home')} className="hidden md:flex items-center justify-center w-10 h-10 text-on-surface-variant hover:text-on-surface transition-colors">
             <span className="material-symbols-outlined">home</span>
           </Link>
-          <Link href="/messages" className="hidden md:flex items-center justify-center w-10 h-10 text-on-surface-variant hover:text-on-surface transition-colors">
+          <Link href="/messages" aria-label={t('nav.messages')} className="hidden md:flex items-center justify-center w-10 h-10 text-on-surface-variant hover:text-on-surface transition-colors">
             <span className="material-symbols-outlined">mail</span>
           </Link>
           <Link
@@ -137,7 +137,7 @@ function HeroSection() {
           <div className="relative rounded-[2rem] overflow-hidden shadow-[0_24px_40px_rgba(25,28,30,0.08)] aspect-[4/5] lg:aspect-square">
             <img
               src="https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1400&q=80"
-              alt="Creator working in a bright studio"
+              alt={t('landing.heroImageAlt')}
               className="w-full h-full object-cover"
             />
             <div className="absolute bottom-6 left-6 right-6 bg-surface-container-lowest/80 backdrop-blur-[24px] p-5 rounded-2xl shadow-[0_16px_34px_rgba(25,28,30,0.1)] flex items-center gap-4">
@@ -207,7 +207,7 @@ function FeaturesBento() {
             </div>
             <img
               src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=80"
-              alt="Analytics board"
+              alt={t('landing.features.audienceImageAlt')}
               className="w-full sm:w-1/2 h-40 rounded-xl object-cover"
             />
           </article>
@@ -287,7 +287,7 @@ function Footer() {
       <div className="max-w-7xl mx-auto px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-3 gap-10">
         <div>
           <div className="font-black text-2xl text-primary font-headline tracking-tight">AiQan</div>
-          <p className="text-sm text-on-surface-variant mt-4 max-w-xs leading-relaxed">賦能創作者透過公平分潤和精美工具建立永續事業。</p>
+          <p className="text-sm text-on-surface-variant mt-4 max-w-xs leading-relaxed">{t('landing.footerTagline')}</p>
           <p className="text-xs text-on-surface-variant/70 mt-6">{t('landing.footerCopyright')}</p>
         </div>
 

@@ -1,8 +1,11 @@
 'use client'
 
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useT } from '@/lib/i18n'
 import type { FeedFilter } from '@/lib/types'
+import { useViewerRole } from '@/lib/viewerRole'
+import BecomeCreatorPromptModal from '@/components/creator/BecomeCreatorPromptModal'
 
 interface MobileActionBarProps {
   activeFilter: FeedFilter
@@ -12,6 +15,9 @@ interface MobileActionBarProps {
 export default function MobileActionBar({ activeFilter, onFilterChange }: MobileActionBarProps) {
   const t = useT()
   const router = useRouter()
+  const { canUseAuthFeatures, canPost, role } = useViewerRole()
+  const [showBecomeCreatorModal, setShowBecomeCreatorModal] = useState(false)
+  const becomeCreatorPath = `/become-creator?devRole=${role}`
 
   function toggle(f: FeedFilter) {
     onFilterChange(activeFilter === f ? 'all' : f)
@@ -20,9 +26,19 @@ export default function MobileActionBar({ activeFilter, onFilterChange }: Mobile
   const items = [
     {
       key: 'post',
-      label: t('sidebar.post'),
+      label: canPost ? t('sidebar.post') : canUseAuthFeatures ? t('profile.becomeCreator') : t('nav.login'),
       isActive: false,
-      onClick: () => router.push('/post/new'),
+      onClick: () => {
+        if (canPost) {
+          router.push('/post/new')
+          return
+        }
+        if (canUseAuthFeatures) {
+          setShowBecomeCreatorModal(true)
+          return
+        }
+        router.push('/login')
+      },
     },
     {
       key: 'liked',
@@ -61,6 +77,15 @@ export default function MobileActionBar({ activeFilter, onFilterChange }: Mobile
           </button>
         ))}
       </div>
+
+      <BecomeCreatorPromptModal
+        open={showBecomeCreatorModal}
+        onClose={() => setShowBecomeCreatorModal(false)}
+        onConfirm={() => {
+          setShowBecomeCreatorModal(false)
+          router.push(becomeCreatorPath)
+        }}
+      />
     </div>
   )
 }

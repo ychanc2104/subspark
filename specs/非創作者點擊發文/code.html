@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AiQan - Creator Platform</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed-dim": "#52dea2",
+                        "secondary-container": "#95f2f4",
+                        "surface": "#f8f9fb",
+                        "surface-container-high": "#e7e8ea",
+                        "secondary-fixed-dim": "#78d5d7",
+                        "surface-dim": "#d9dadc",
+                        "surface-container-low": "#f3f4f6",
+                        "primary-container": "#ff6b6b",
+                        "on-primary-container": "#6d0010",
+                        "surface-variant": "#e1e2e4",
+                        "surface-tint": "#ae2f34",
+                        "inverse-surface": "#2e3132",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-tertiary-fixed": "#002113",
+                        "outline-variant": "#e0bfbd",
+                        "on-error-container": "#93000a",
+                        "inverse-on-surface": "#f0f1f3",
+                        "on-primary-fixed": "#410006",
+                        "on-background": "#191c1e",
+                        "outline": "#8c706f",
+                        "primary-fixed-dim": "#ffb3b0",
+                        "on-secondary-fixed-variant": "#004f51",
+                        "background": "#f8f9fb",
+                        "tertiary-container": "#00b179",
+                        "primary-fixed": "#ffdad8",
+                        "tertiary-fixed": "#72fbbc",
+                        "tertiary": "#006c48",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed-variant": "#8c1520",
+                        "surface-container": "#edeef0",
+                        "surface-bright": "#f8f9fb",
+                        "on-secondary-fixed": "#002020",
+                        "on-error": "#ffffff",
+                        "error": "#ba1a1a",
+                        "surface-container-highest": "#e1e2e4",
+                        "on-primary": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary": "#00696b",
+                        "on-tertiary-container": "#003b26",
+                        "on-surface-variant": "#584140",
+                        "on-surface": "#191c1e",
+                        "on-secondary-container": "#007072",
+                        "secondary-fixed": "#95f2f4",
+                        "primary": "#ae2f34",
+                        "inverse-primary": "#ffb3b0",
+                        "on-secondary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Be Vietnam Pro", "sans-serif"],
+                        "body": ["Be Vietnam Pro", "sans-serif"],
+                        "label": ["Be Vietnam Pro", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Be Vietnam Pro', sans-serif; }
+        .ghost-border { border: 1px solid rgba(224, 191, 189, 0.2); }
+        .ambient-shadow { box-shadow: 0 24px 40px -8px rgba(25, 28, 30, 0.08); }
+        .text-shadow-sm { text-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-surface text-on-surface antialiased overflow-hidden">
+<!-- TopAppBar (Mobile Only) -->
+<header class="md:hidden bg-[#f8f9fb]/80 dark:bg-gray-950/80 backdrop-blur-xl text-[#ae2f34] dark:text-[#ff6b6b] font-['Be_Vietnam_Pro'] tracking-tight fixed top-0 w-full z-40 bg-[#f3f4f6] dark:bg-gray-900 shadow-[0_24px_40px_-8px_rgba(25,28,30,0.06)] flex items-center justify-between px-8 h-16">
+<div class="text-2xl font-bold bg-gradient-to-br from-[#ae2f34] to-[#ff6b6b] bg-clip-text text-transparent">AiQan</div>
+<div class="flex items-center gap-4">
+<button class="hover:text-[#ae2f34] dark:hover:text-[#ff6b6b] transition-colors duration-300 active:scale-95 transition-transform duration-200">
+<span class="material-symbols-outlined text-on-surface">notifications</span>
+</button>
+<button class="hover:text-[#ae2f34] dark:hover:text-[#ff6b6b] transition-colors duration-300 active:scale-95 transition-transform duration-200">
+<span class="material-symbols-outlined text-on-surface">mail</span>
+</button>
+<img alt="User profile" class="w-8 h-8 rounded-full object-cover" data-alt="close-up portrait of young woman with natural makeup in warm sunlight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA98hJj3VSPa4aUfxTzFvrfxjWY1ssPiWXIihlGlO5CrAgKMz1HuSTSdxSe6Aa9tfeNvIyH0uupLJnhy9yyXKUlUJMKwt54x64lfKmG2m85r19W5QubGXZ9JjT37-HdELXwR1IKZsCU8vGx9UWTxX5uNQHoYa2L4ajLWafRktrlHyUVvFHlIKSYuwqzFDEX1yjhGYdevFyXGHMejIZQW23fFdp6WAFYD3UGm4NXBegpRJhfJWpqsZk-we87diBj1BtuUTiAGrbIvQ"/>
+</div>
+</header>
+<div class="flex h-screen w-full relative">
+<!-- SideNavBar (Desktop Only) -->
+<nav class="hidden md:flex flex-col p-6 gap-2 bg-[#f3f4f6] dark:bg-gray-900 text-[#ae2f34] dark:text-[#ff6b6b] font-['Be_Vietnam_Pro'] text-sm fixed left-0 top-0 h-full w-64 z-40 shadow-xl dark:shadow-none">
+<div class="flex items-center gap-4 mb-8 px-2">
+<img alt="Creator Hub Logo" class="w-10 h-10 rounded-xl object-cover shadow-sm" data-alt="abstract fluid gradient art in coral and soft aqua tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwm43KYuVOQru_4nx7h8wvib-mbWVKDyersdyCfylpQF5gNPzbzpagyXLsKR50t5m3B1X3Kd25g5wfvLmrXzT-4O-CMLaqyXJdU8kxVLjNs0L8vsr3SoxS0geTQqky2S3VW24egtoifB-e00fazNL7ipsoa1BS0ajQe5-tMrlf-j3OWnWPdLLogCUV4k7guyM7Gfm1a1cNE_wuci1qo2uhH37bY_3OaRrDhIXsJtKJaFNJ7hYHTrl-a7vevQpdVvNWTQtG1aVynA"/>
+<div>
+<h1 class="text-xl font-black tracking-tighter text-[#191c1e] dark:text-white">AiQan</h1>
+<p class="text-xs text-on-surface-variant font-medium">Creator Platform</p>
+</div>
+</div>
+<div class="flex flex-col gap-2 flex-grow">
+<!-- Active Tab: Feed -->
+<a class="flex items-center gap-3 px-4 py-3 bg-white dark:bg-gray-800 text-[#ae2f34] dark:text-[#ff6b6b] rounded-xl font-semibold shadow-sm hover:translate-x-1 duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<span>Feed</span>
+</a>
+<!-- Inactive Tabs -->
+<a class="flex items-center gap-3 px-4 py-3 text-[#191c1e] dark:text-gray-400 hover:bg-white/50 dark:hover:bg-gray-800/50 rounded-xl transition-all hover:translate-x-1 duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span>Discover</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-[#191c1e] dark:text-gray-400 hover:bg-white/50 dark:hover:bg-gray-800/50 rounded-xl transition-all hover:translate-x-1 duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined">insights</span>
+<span>Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-[#191c1e] dark:text-gray-400 hover:bg-white/50 dark:hover:bg-gray-800/50 rounded-xl transition-all hover:translate-x-1 duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined">loyalty</span>
+<span>Subscriptions</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-[#191c1e] dark:text-gray-400 hover:bg-white/50 dark:hover:bg-gray-800/50 rounded-xl transition-all hover:translate-x-1 duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span>Settings</span>
+</a>
+</div>
+<div class="mt-auto">
+<button class="w-full py-3 px-4 rounded-full bg-gradient-to-br from-primary to-primary-container text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all active:scale-[0.98]">
+                    Apply to be a Creator
+                </button>
+</div>
+<!-- User Profile in Nav -->
+<div class="mt-6 flex items-center gap-3 px-2">
+<img alt="User profile" class="w-10 h-10 rounded-full object-cover shadow-sm" data-alt="close-up portrait of young woman with natural makeup in warm sunlight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBiz8lHuiFaUVTER7IR8PIvkFlOJUw1q1cqJ4wWhN0ZZ27XSTA_m1_FOrTZ_l6iPFWuypvZnwA3ixzq7rwQlaaICPnQrzBcLnyyS5P14pVlZFGw_a81oCFBnR2RlRTnWm86-RuMwLfRlOIFIaH3qnv9xUbZEtP-7NB4ntbIg2Ej1gH8AfgdxRMLCqT4Hd5n5hPrNEW0dY9FbuOIqUcIRf4dSVCTSwVEs1wNSYMI5MUfDvSGhn2GhZY-V8knUCLzzBx3Ym6I_QvxQg"/>
+<div class="flex flex-col">
+<span class="text-sm font-semibold text-on-surface">使用者帳號</span>
+<span class="text-xs text-on-surface-variant">一般會員</span>
+</div>
+</div>
+</nav>
+<!-- Main Content Area (Background blurred/dimmed by overlay) -->
+<main class="md:ml-64 w-full h-full p-6 md:p-12 overflow-y-auto pt-24 md:pt-12 filter blur-sm transition-all duration-300 select-none pointer-events-none">
+<h2 class="text-3xl font-headline font-bold text-on-surface tracking-tight mb-8">推薦動態</h2>
+<!-- Bento Grid Dummy Content -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="md:col-span-2 bg-surface-container-lowest rounded-xl p-6 ambient-shadow h-80 relative overflow-hidden group">
+<img alt="Post bg" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700" data-alt="minimalist modern workspace with aesthetic lighting and digital displays" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAi3gVgBlrSYRrjKlpqdOpFXj-Xli3nakjvYB6Z0EGvPqZ42b_g-ykT6cHO_TEYlN9Q0wSd0kqwFotheDQ7KDVH5OLbLatFC2P6P6g-uiCnC0Q2I0D_zAwR0YZESbM7bpOFM6AKZFm0zsHGYzCLtdWAau9ZISCfy8tgOJkkoBlRt2ugTYK14RxiaUIA0sQyidrW6vbea0P_dkGRG4Hnw9JABm_a1htgZvKgAxQqzh-r8OFOyIfzQixY4E0kSXTDdFXUZBt6z4ga6w"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+<div class="absolute bottom-6 left-6 text-white">
+<span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full text-xs font-semibold mb-3 inline-block">獨家內容</span>
+<h3 class="text-2xl font-bold font-headline mb-2 text-shadow-sm">攝影大師的取景技巧</h3>
+<p class="text-sm opacity-90">探索光影的無限可能，捕捉完美瞬間...</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-6 ambient-shadow flex flex-col justify-between">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-12 h-12 rounded-full bg-surface-container-low overflow-hidden">
+<img alt="Creator" class="w-full h-full object-cover" data-alt="portrait of creative professional man in casual attire" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4kphDVMtszjVUXttO7bU0YZsL0He9xJsQBpE3ADRRNdLtzjAlkHjn-EOkNyZsAFljeU3P3gjzJ5GGWXpnfpYqQ57vcBBJhdwVQCyGLV-3wNe7h2CQiqgIxonHgvzBJPytMil7QckZSNKcoxL6-AmpqjnnH530zYvLORl6HpsrG2s0sqKoTp3fLjbBzNXZ4MZFGjXZZiQnKlJMs5sDM6ckB3_xwMMny67fr_zUgseZYzgKXAEx-T4EzoVkDPuoLl0fdhfn12msMQ"/>
+</div>
+<div>
+<h4 class="font-bold text-on-surface">Alex Studio</h4>
+<p class="text-xs text-on-surface-variant">3.2k 訂閱者</p>
+</div>
+</div>
+<p class="text-sm text-on-surface-variant line-clamp-3 mb-4">最新一集的設計工作坊已經上線囉！這次我們邀請到了業界知名設計師來分享...</p>
+<button class="w-full py-2 bg-surface-container-low text-primary font-medium rounded-full text-sm ghost-border">查看內容</button>
+</div>
+</div>
+</main>
+<!-- Modal Overlay -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 backdrop-blur-md px-4">
+<!-- Modal Container -->
+<div class="bg-surface-container-lowest w-full max-w-md rounded-[1.5rem] p-8 ambient-shadow relative transform transition-all scale-100 opacity-100">
+<!-- Close Icon (Top Right) -->
+<button class="absolute top-6 right-6 text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">close</span>
+</button>
+<!-- Icon/Illustration -->
+<div class="w-16 h-16 rounded-full bg-surface-container-low flex items-center justify-center mb-6 mx-auto">
+<span class="material-symbols-outlined text-4xl text-primary" data-weight="fill" style="font-variation-settings: 'FILL' 1;">stars</span>
+</div>
+<!-- Text Content -->
+<div class="text-center mb-8">
+<h2 class="text-2xl font-headline font-bold text-on-surface mb-3 tracking-tight">您目前尚非創作者</h2>
+<p class="text-on-surface-variant leading-relaxed text-sm px-2">
+                        立即申請成為創作者，開啟您的創作之旅，享受 <span class="font-bold text-primary">80%</span> 的高額分潤！
+                    </p>
+</div>
+<!-- Actions -->
+<div class="flex flex-col gap-3">
+<button class="w-full py-3.5 rounded-full bg-gradient-to-br from-primary to-primary-container text-white font-semibold text-base shadow-md hover:shadow-lg transition-all active:scale-[0.98]">
+                        申請成為創作者
+                    </button>
+<button class="w-full py-3.5 rounded-full bg-surface-container-lowest text-on-surface font-medium text-base ghost-border hover:bg-surface-container-low transition-colors active:scale-[0.98]">
+                        取消
+                    </button>
+</div>
+</div>
+</div>
+</div>
+</body></html>

@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     supabase_jwt_secret: Optional[str] = None
     supabase_project_url: Optional[str] = None
 
+    # Internal app JWT secret for backend-native phone login/signup flow.
+    app_jwt_secret: str = "dev_app_jwt_secret_change_me"
+
     # SMS provider — 'console' (log-only, dev), 'firebase', 'mitake', 'every8d'
     sms_provider: str = "console"
     sms_api_key: Optional[str] = None
@@ -43,6 +46,7 @@ class Settings(BaseSettings):
     otp_code_length: int = 6
     otp_ttl_seconds: int = 300  # 5 min
     otp_max_attempts: int = 5
+    enable_test_otp_override: bool = False
 
     # OAuth providers — fill these only when your apps are approved.
     google_oauth_client_id: Optional[str] = None

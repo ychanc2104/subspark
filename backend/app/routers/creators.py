@@ -65,10 +65,12 @@ async def get_public_creator(
 
     creator = await conn.fetchrow(
         f"""
-        SELECT id, handle, display_name, bio, country_code,
-               avatar_color, banner_color, avatar_url, banner_url, like_count
-        FROM creators
-        WHERE {where} AND is_active = true
+        SELECT c.id, c.handle, c.display_name, c.bio, c.country_code,
+               c.avatar_color, c.banner_color, c.avatar_url, c.banner_url, c.like_count,
+               COALESCE(cs.allow_non_subscriber_comment, true) AS allow_non_subscriber_comment
+        FROM creators c
+        LEFT JOIN creator_settings cs ON cs.creator_id = c.id
+        WHERE c.{where} AND c.is_active = true
         """,
         value,
     )
@@ -108,6 +110,7 @@ async def get_public_creator(
     )
     is_subscribed = bool(my_sub and my_sub["status"] == "active")
     my_plan_slug = my_sub["plan_slug"] if my_sub else None
+    can_message = bool(creator["allow_non_subscriber_comment"] or is_subscribed)
 
     return CreatorProfile(
         id=creator["id"],
@@ -125,6 +128,7 @@ async def get_public_creator(
         plans=[SubscriptionPlan(**dict(p)) for p in plan_rows],
         is_subscribed=is_subscribed,
         my_plan_slug=my_plan_slug,
+        can_message=can_message,
     )
 
 

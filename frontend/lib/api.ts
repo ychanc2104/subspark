@@ -22,6 +22,7 @@ import type {
 } from './types'
 import { mockContents, countryFlag, type Content } from '@/data/mockContent'
 import { apiFetch, hasApi } from './apiClient'
+import { setLocalAccessToken } from './supabase'
 
 // ─── Creator ID constants (must match generateStaticParams in app/creator/[id]/page.tsx) ─
 export const CREATOR_IDS = [
@@ -67,6 +68,7 @@ interface CreatorProfileDTO {
   plans: { id: string; slug: string; name: string; price: number; currency: string; perks: string[] }[]
   is_subscribed?: boolean
   my_plan_slug?: string | null
+  can_message?: boolean
 }
 
 interface SubscriptionDTO {
@@ -271,6 +273,7 @@ function creatorProfileFromDto(d: CreatorProfileDTO): CreatorProfile {
     })),
     isSubscribed: d.is_subscribed ?? false,
     myPlanSlug: d.my_plan_slug ?? null,
+    canMessage: d.can_message ?? true,
   }
 }
 
@@ -494,6 +497,19 @@ export async function getConversation(id: string): Promise<Conversation | null> 
   if (!hasApi()) return null
   try {
     const dto = await apiFetch<ConversationDTO>(`/api/v1/conversations/${id}`)
+    return conversationFromDto(dto)
+  } catch {
+    return null
+  }
+}
+
+export async function ensureConversationWithCreator(creatorHandle: string): Promise<Conversation | null> {
+  if (!hasApi()) return null
+  try {
+    const dto = await apiFetch<ConversationDTO>(
+      `/api/v1/conversations/by-creator/${encodeURIComponent(creatorHandle)}`,
+      { method: 'POST' },
+    )
     return conversationFromDto(dto)
   } catch {
     return null
@@ -893,6 +909,22 @@ interface AuthMeDTO {
   avatar_url: string | null
 }
 
+interface CreatorApplicationDTO {
+  id: string
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled'
+  handle: string
+  display_name: string
+  bio: string | null
+  country_code: string | null
+  category: string | null
+  website: string | null
+  instagram: string | null
+  social_handle: string | null
+  review_note: string | null
+  created_at: string
+  reviewed_at: string | null
+}
+
 export interface AuthMe {
   id: string
   handle: string
@@ -903,6 +935,28 @@ export interface AuthMe {
   isCreator: boolean
   creatorId: string | null
   avatarUrl: string | null
+}
+
+export interface CreatorApplication {
+  id: string
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled'
+  handle: string
+  displayName: string
+  bio: string | null
+  countryCode: string | null
+  category: string | null
+  website: string | null
+  instagram: string | null
+  socialHandle: string | null
+  reviewNote: string | null
+  createdAt: string
+  reviewedAt: string | null
+}
+
+export interface AuthLoginResult {
+  accessToken: string
+  tokenType: string
+  user: AuthMe
 }
 
 function authMeFromDto(d: AuthMeDTO): AuthMe {
@@ -919,11 +973,39 @@ function authMeFromDto(d: AuthMeDTO): AuthMe {
   }
 }
 
+function creatorApplicationFromDto(d: CreatorApplicationDTO): CreatorApplication {
+  return {
+    id: d.id,
+    status: d.status,
+    handle: d.handle,
+    displayName: d.display_name,
+    bio: d.bio,
+    countryCode: d.country_code,
+    category: d.category,
+    website: d.website,
+    instagram: d.instagram,
+    socialHandle: d.social_handle,
+    reviewNote: d.review_note,
+    createdAt: d.created_at,
+    reviewedAt: d.reviewed_at,
+  }
+}
+
 export async function getAuthMe(): Promise<AuthMe | null> {
   if (!hasApi()) return null
   try {
     const dto = await apiFetch<AuthMeDTO>('/api/v1/auth/me')
     return authMeFromDto(dto)
+  } catch {
+    return null
+  }
+}
+
+export async function getMyCreatorApplication(): Promise<CreatorApplication | null> {
+  if (!hasApi()) return null
+  try {
+    const dto = await apiFetch<CreatorApplicationDTO | null>('/api/v1/auth/creator/application/me')
+    return dto ? creatorApplicationFromDto(dto) : null
   } catch {
     return null
   }
@@ -948,11 +1030,49 @@ export async function verifyPhoneOtp(challengeId: string, code: string): Promise
   return authMeFromDto(dto)
 }
 
+export async function sendPublicPhoneOtp(
+  phone: string,
+): Promise<{ challengeId: string; expiresInSeconds: number }> {
+  const dto = await apiFetch<{ challenge_id: string; expires_in_seconds: number }>(
+    '/api/v1/auth/phone/public/send-otp',
+    { method: 'POST', body: { phone } },
+  )
+  return { challengeId: dto.challenge_id, expiresInSeconds: dto.expires_in_seconds }
+}
+
+export async function verifyPublicPhoneOtp(
+  challengeId: string,
+  code: string,
+  nickname?: string,
+): Promise<AuthLoginResult> {
+  const dto = await apiFetch<{ access_token: string; token_type: string; user: AuthMeDTO }>(
+    '/api/v1/auth/phone/public/verify-otp',
+    {
+      method: 'POST',
+      body: {
+        challenge_id: challengeId,
+        code,
+        nickname,
+      },
+    },
+  )
+  setLocalAccessToken(dto.access_token)
+  return {
+    accessToken: dto.access_token,
+    tokenType: dto.token_type,
+    user: authMeFromDto(dto.user),
+  }
+}
+
 export async function applyAsCreator(data: {
   handle: string
   displayName: string
   bio?: string
   countryCode?: string
+  category?: string
+  website?: string
+  instagram?: string
+  socialHandle?: string
 }): Promise<AuthMe> {
   const dto = await apiFetch<AuthMeDTO>('/api/v1/auth/creator/apply', {
     method: 'POST',
@@ -961,6 +1081,10 @@ export async function applyAsCreator(data: {
       display_name: data.displayName,
       bio: data.bio,
       country_code: data.countryCode,
+      category: data.category,
+      website: data.website,
+      instagram: data.instagram,
+      social_handle: data.socialHandle,
     },
   })
   return authMeFromDto(dto)

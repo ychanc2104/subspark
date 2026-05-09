@@ -7,6 +7,8 @@
     "dev:https": "next dev --experimental-https",
     "build": "next build",
     "start": "next start",
+    "i18n:check": "node scripts/check-locale-parity.mjs",
+    "verify": "npm run i18n:check && npx tsc --noEmit",
     "test": "playwright test",
     "test:ui": "playwright test --ui"
   },

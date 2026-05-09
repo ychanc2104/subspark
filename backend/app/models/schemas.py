@@ -67,6 +67,7 @@ class CreatorProfile(BaseModel):
     plans: list[SubscriptionPlan]
     is_subscribed: bool = False
     my_plan_slug: Optional[str] = None
+    can_message: bool = True
 
 
 class CreatorSummary(BaseModel):
@@ -226,11 +227,51 @@ class VerifyOtpRequest(BaseModel):
     code: str
 
 
+class PublicSendOtpRequest(BaseModel):
+    phone: str
+
+
+class PublicVerifyOtpRequest(BaseModel):
+    challenge_id: UUID
+    code: str
+    nickname: Optional[str] = None
+
+
+class AuthLoginResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: AuthMeResponse
+
+
 class ApplyCreatorRequest(BaseModel):
     handle: str              # the creator handle (@username)
     display_name: str
     bio: Optional[str] = None
     country_code: Optional[str] = None
+    category: Optional[str] = None
+    website: Optional[str] = None
+    instagram: Optional[str] = None
+    social_handle: Optional[str] = None
+
+
+class CreatorApplicationResponse(BaseModel):
+    id: UUID
+    status: str
+    handle: str
+    display_name: str
+    bio: Optional[str]
+    country_code: Optional[str]
+    category: Optional[str]
+    website: Optional[str]
+    instagram: Optional[str]
+    social_handle: Optional[str]
+    review_note: Optional[str]
+    created_at: datetime
+    reviewed_at: Optional[datetime]
+
+
+class ReviewCreatorApplicationRequest(BaseModel):
+    review_note: Optional[str] = None
 
 
 # ---------------------------------------------------------------------------

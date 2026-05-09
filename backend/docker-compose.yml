@@ -41,6 +41,7 @@ services:
       ADMIN_SECRET: dev_secret_change_me
       DEV_USER_ID: 00000000-0000-0000-0000-000000000001
       ALLOWED_ORIGINS: "*"
+      ENABLE_TEST_OTP_OVERRIDE: "true"
     ports:
       - "8000:8000"
     volumes:

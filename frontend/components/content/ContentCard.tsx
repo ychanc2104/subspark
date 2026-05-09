@@ -6,16 +6,16 @@ import { useRouter } from 'next/navigation'
 import type { Content } from '@/data/mockContent'
 import { countryFlag } from '@/data/mockContent'
 import TipModal from './TipModal'
-import { useT } from '@/lib/i18n'
 import { likePost, unlikePost, savePost, unsavePost } from '@/lib/api'
 import { useViewerRole } from '@/lib/viewerRole'
+import { useT } from '@/lib/i18n'
 
-function timeAgoFromIso(iso: string): string {
+function timeAgoFromIso(iso: string, t: (key: string, vars?: Record<string, string | number>) => string): string {
   const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000)
-  if (diff < 60)    return `${diff}s ago`
-  if (diff < 3600)  return `${Math.floor(diff / 60)}m ago`
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`
-  return `${Math.floor(diff / 86400)}d ago`
+  if (diff < 60) return t('card.timeAgo.s', { n: diff })
+  if (diff < 3600) return t('card.timeAgo.m', { n: Math.floor(diff / 60) })
+  if (diff < 86400) return t('card.timeAgo.h', { n: Math.floor(diff / 3600) })
+  return t('card.timeAgo.d', { n: Math.floor(diff / 86400) })
 }
 
 function formatCount(n: number): string {
@@ -25,7 +25,7 @@ function formatCount(n: number): string {
 }
 
 function parseInitialCount(s: string): number {
-  const m = s.match(/^([\d.]+)(K|M)?$/i)
+  const m = s.match(/^([\d.]+)([KM])?$/i)
   if (!m) return 0
   const n = parseFloat(m[1])
   if (m[2]?.toUpperCase() === 'K') return Math.round(n * 1000)
@@ -34,6 +34,7 @@ function parseInitialCount(s: string): number {
 }
 
 export default function ContentCard({ content }: { content: Content }) {
+  const t = useT()
   const router = useRouter()
   const [isLiked, setIsLiked]     = useState(content.isLiked ?? false)
   const [isSaved, setIsSaved]     = useState(content.isSaved ?? false)
@@ -43,7 +44,6 @@ export default function ContentCard({ content }: { content: Content }) {
   const [tipCount, setTipCount]   = useState(content.tips)
   const [showTip, setShowTip]     = useState(false)
 
-  const t = useT()
   const { canUseAuthFeatures } = useViewerRole()
   const flag = countryFlag[content.creator.country] ?? ''
 
@@ -102,11 +102,11 @@ export default function ContentCard({ content }: { content: Content }) {
             </Link>
             <p className="text-xs text-on-surface-variant">
               {content.creator.handle}
-              {content.postedAt && <span suppressHydrationWarning> · {timeAgoFromIso(content.postedAt)}</span>}
+              {content.postedAt && <span suppressHydrationWarning> · {timeAgoFromIso(content.postedAt, t)}</span>}
             </p>
           </div>
           {content.isPremium && (
-            <span className="text-[10px] font-bold bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full">PRO</span>
+            <span className="text-[10px] font-bold bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full">{t('card.pro')}</span>
           )}
           <span suppressHydrationWarning className="text-base">{flag}</span>
         </div>
@@ -153,12 +153,12 @@ export default function ContentCard({ content }: { content: Content }) {
               {content.creator.name}
             </Link>
             <p className="text-xs text-on-surface-variant">
-              {content.postedAt && <span suppressHydrationWarning>{timeAgoFromIso(content.postedAt)}</span>}
+              {content.postedAt && <span suppressHydrationWarning>{timeAgoFromIso(content.postedAt, t)}</span>}
             </p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             {content.isPremium && (
-              <span className="text-[10px] font-bold bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full">PRO</span>
+              <span className="text-[10px] font-bold bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full">{t('card.pro')}</span>
             )}
             <span suppressHydrationWarning className="text-base">{flag}</span>
           </div>

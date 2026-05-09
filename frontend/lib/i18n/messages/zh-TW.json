@@ -5,6 +5,7 @@
     "notifications": "通知",
     "profile": "我的",
     "login": "登入",
+    "logout": "登出",
     "subscribe": "訂閱",
     "language": "語言",
     "back": "回上一步",
@@ -18,6 +19,9 @@
     "saved": "收藏",
     "subscribed": "訂閱貼文",
     "recommended": "推薦創作者",
+    "gallery": "創作者藝廊",
+    "creatorStudio": "創作者後台",
+    "creatorSettings": "創作者設定",
     "searchPlaceholder": "搜尋創作者、內容...",
     "searchHint": "搜尋「{query}」（後端功能，敬請期待）",
     "sidebarSubscribe": "訂閱"
@@ -48,11 +52,30 @@
     "like": "加入喜愛",
     "unlike": "取消喜愛",
     "save": "加入收藏",
-    "unsave": "取消收藏"
+    "unsave": "取消收藏",
+    "pro": "PRO",
+    "timeAgo": {
+      "s": "{n}秒前",
+      "m": "{n}分鐘前",
+      "h": "{n}小時前",
+      "d": "{n}天前"
+    }
   },
   "notifications": {
     "title": "通知",
     "empty": "目前沒有通知"
+  },
+  "header": {
+    "theme": {
+      "toLight": "切換淺色模式",
+      "toDark": "切換深色模式"
+    },
+    "role": {
+      "label": "身份",
+      "guest": "訪客",
+      "member": "登入者",
+      "creator": "創作者"
+    }
   },
   "messages": {
     "all": "全部",
@@ -64,6 +87,108 @@
     "tipButton": "打賞",
     "send": "傳送",
     "inputPlaceholder": "輸入訊息..."
+  },
+  "loginPage": {
+    "title": "登入 AiQan",
+    "subtitle": "選擇你偏好的登入方式",
+    "authDisabled": {
+      "title": "Auth 尚未啟用",
+      "desc": "請設定環境變數 {urlVar} 和 {keyVar}。"
+    },
+    "emailSent": {
+      "title": "請查收信箱",
+      "desc": "已寄出登入連結到 {email}，點擊即可登入。"
+    },
+    "providers": {
+      "google": "使用 Google 登入",
+      "instagramComingSoon": "使用 Instagram 登入（準備中）",
+      "tiktokComingSoon": "使用 TikTok 登入（準備中）"
+    },
+    "or": "或",
+    "emailPlaceholder": "your@email.com",
+    "send": {
+      "cta": "寄送登入連結",
+      "sending": "寄送中..."
+    },
+    "localAuth": {
+      "title": "手機登入／註冊",
+      "subtitle": "使用手機驗證碼登入；新手機號碼會自動建立帳號。",
+      "phonePlaceholder": "+886912345678",
+      "nicknamePlaceholder": "暱稱（新用戶可選填）",
+      "sendOtp": "發送驗證碼",
+      "sending": "送出中...",
+      "otpPlaceholder": "輸入 6 位驗證碼",
+      "verifyOtp": "驗證並繼續",
+      "verifying": "驗證中...",
+      "editPhone": "修改手機號碼",
+      "sendOtpError": "發送驗證碼失敗",
+      "verifyOtpError": "驗證失敗"
+    },
+    "notCreatorPrefix": "還不是創作者？登入後到",
+    "becomeCreator": "成為創作者"
+  },
+  "messagesPage": {
+    "authRequired": {
+      "title": "請先登入",
+      "desc": "訪客無法使用私訊功能，登入後即可開始對話。",
+      "login": "前往登入"
+    },
+    "searchPlaceholder": "搜尋對話...",
+    "read": {
+      "read": "已讀",
+      "sent": "已傳送"
+    },
+    "input": {
+      "uploadFile": "上傳檔案"
+    },
+    "messages": {
+      "filePrefix": "📎 ",
+      "tipSuccess": "打賞成功 🎁"
+    },
+    "special": {
+      "title": "專屬訊息",
+      "prefix": "✨ 專屬訊息：",
+      "messageFormat": "✨ 專屬訊息：{title}\n{body}",
+      "templates": {
+        "welcome": {
+          "title": "新粉歡迎",
+          "body": "歡迎加入！這週會先提供你專屬內容預告。"
+        },
+        "reminder": {
+          "title": "直播提醒",
+          "body": "今晚 9:00 有限定直播，記得準時來聊天室。"
+        },
+        "thanks": {
+          "title": "打賞感謝",
+          "body": "謝謝你的支持，我會優先回覆你的下一則訊息。"
+        }
+      }
+    },
+    "call": {
+      "voice": "語音",
+      "video": "視訊",
+      "startTitle": "發起{type}通話",
+      "limitedWith": "與 {name} 的限時通話",
+      "durationLimit": "通話時限",
+      "minutesShort": "{n}分",
+      "custom": "自訂",
+      "minutesPlaceholder": "分鐘數",
+      "autoEnd": "通話將於 {minutes} 分鐘後自動結束",
+      "cancel": "取消",
+      "start": "發起通話",
+      "inviteMessage": "{icon} {label}通話邀請 - 時限 {minutes} 分鐘",
+      "endedMessage": "{icon} {label}通話已結束",
+      "ended": "通話已結束",
+      "waiting": "等待對方接聽...",
+      "remaining": "剩餘",
+      "micOff": "關閉麥克風",
+      "micOn": "開啟麥克風",
+      "cameraOff": "關閉鏡頭",
+      "cameraOn": "開啟鏡頭",
+      "end": "結束通話",
+      "expiredHint": "通話時限已到，無法繼續傳送訊息",
+      "chatPlaceholder": "通話中傳送訊息..."
+    }
   },
   "creator": {
     "posts": "貼文",
@@ -114,6 +239,7 @@
       "secondaryCta": "了解更多",
       "revenueLabel": "每月營收"
     },
+    "heroImageAlt": "在明亮工作室創作的創作者",
     "features": {
       "heading": "為你的成功而打造。",
       "subheading": "擴大受眾群體和內容變現所需的一切，不再有技術上的困擾。",
@@ -132,7 +258,8 @@
       "audience": {
         "title": "觸及目標受眾",
         "description": "進階探索工具和 SEO 最佳化，協助新粉絲輕鬆找到你的內容。"
-      }
+      },
+      "audienceImageAlt": "分析儀表板"
     },
     "creators": {
       "heading": "推薦創作者",
@@ -174,6 +301,7 @@
     "footerRefund": "退款政策",
     "footerContacts": "Contacts",
     "footerReport": "回報問題",
+    "footerTagline": "賦能創作者透過公平分潤和精美工具建立永續事業。",
     "footerCopyright": "Copyright 2026 AiQanCorp. All Rights Reserved."
   },
   "post": {
@@ -253,9 +381,53 @@
       "all-rights-reserved": "保留所有權利"
     }
   },
+  "tipModal": {
+    "title": "打賞 {name}",
+    "groups": {
+      "taiwan": "台灣地區",
+      "international": "國際支付"
+    },
+    "methods": {
+      "creditTw": { "label": "信用卡（台灣）", "note": "60秒內入帳" },
+      "atm": { "label": "ATM轉帳", "note": "90分鐘內入帳" },
+      "familymart": { "label": "全家超商代碼", "note": "5個工作天入帳" },
+      "sevenEleven": { "label": "7-11超商代碼", "note": "5個工作天入帳" },
+      "creditGlobal": { "label": "信用卡（全球）", "note": "60秒內入帳" }
+    },
+    "done": {
+      "title": "打賞成功",
+      "amountThanks": "感謝您打賞 NT${amount}！",
+      "desc": "您的支持讓創作者繼續前行"
+    },
+    "confirm": {
+      "amount": "打賞金額",
+      "paymentMethod": "付款方式",
+      "message": "留言",
+      "noteEta": "預計 {eta}",
+      "payCta": "確認付款 NT$ {amount}",
+      "backEdit": "返回修改"
+    },
+    "select": {
+      "amountTitle": "選擇金額（NT$）",
+      "customPlaceholder": "自訂金額（最低 30）",
+      "paymentMethod": "付款方式",
+      "messageOptional": "留言給創作者（選填）",
+      "messagePlaceholder": "感謝你的內容！",
+      "tipCta": "打賞 NT$ {amount}",
+      "tipCtaDisabled": "請選擇或輸入金額",
+      "notice": "訪客與會員皆可打賞・付款後不退款"
+    }
+  },
   "creatorSettings": {
     "title": "創作者設定",
     "subtitle": "對應 specs/創作者設定（創作者側）",
+    "loading": "載入中...",
+    "saved": "設定已儲存",
+    "saving": "儲存中...",
+    "errors": {
+      "load": "載入設定失敗",
+      "save": "儲存失敗"
+    },
     "sections": {
       "plan": {
         "title": "訂閱與購買頻道設定",
@@ -271,8 +443,364 @@
         "title": "出金方式設定",
         "bankCode": "銀行代碼",
         "account": "帳號",
+        "accountNameOptional": "戶名（選填）",
         "save": "儲存設定"
       }
+    }
+  },
+  "creatorStudioShell": {
+    "brand": "AiQan Creator Studio",
+    "withdrawCta": "提領資金",
+    "center": "創作者中心",
+    "nav": {
+      "studio": "數據分析",
+      "withdraw": "提領管理",
+      "settings": "創作者設定"
+    }
+  },
+  "requireCreator": {
+    "title": "此頁面僅開放創作者",
+    "descMember": "請先完成創作者申請後再使用後台功能。",
+    "descGuest": "請先登入，並完成創作者申請後再使用後台功能。",
+    "backHome": "回首頁",
+    "toCreator": "前往申請創作者",
+    "toLogin": "前往登入"
+  },
+  "creatorStudioPage": {
+    "title": "創作者後台",
+    "subtitle": "主控台總覽",
+    "loading": "載入中...",
+    "errors": {
+      "load": "載入失敗"
+    },
+    "cards": {
+      "monthlyRevenue": "本月營收",
+      "activeSubscribers": "有效訂閱",
+      "messageEngagement": "訊息互動率",
+      "weeklyTips": "本週打賞"
+    },
+    "recent": {
+      "title": "近期內容表現",
+      "publishedAt": "發布於 {date}",
+      "engagement": "互動 {label}",
+      "empty": "目前還沒有貼文資料。"
+    },
+    "reminders": {
+      "title": "系統提醒"
+    }
+  },
+  "creatorWithdrawPage": {
+    "title": "提領流程（步驟 1）",
+    "subtitle": "選擇提領帳戶與金額",
+    "errors": {
+      "load": "載入提領資料失敗",
+      "create": "建立提領申請失敗"
+    },
+    "form": {
+      "title": "建立提領申請",
+      "account": "提領帳戶",
+      "amount": "提領金額",
+      "amountPlaceholder": "輸入金額 (NT$)",
+      "note": "備註（選填）",
+      "notePlaceholder": "例如：四月份分潤",
+      "cancel": "取消",
+      "submitting": "送出中...",
+      "next": "下一步：確認提領"
+    },
+    "summary": {
+      "title": "可提領摘要",
+      "withdrawable": "可提領餘額",
+      "processing": "處理中",
+      "minimum": "最低提領",
+      "note": "提交後通常 1-2 個工作天入帳。"
+    }
+  },
+  "creatorWithdrawHistoryPage": {
+    "title": "提領流程（步驟 2）",
+    "subtitle": "確認結果與歷史紀錄",
+    "errors": {
+      "load": "載入提領紀錄失敗"
+    },
+    "created": {
+      "title": "提領申請已建立",
+      "desc": "你的申請已送出，系統會在審核完成後透過通知中心提醒。",
+      "backEdit": "返回修改",
+      "backDashboard": "回主控台"
+    },
+    "table": {
+      "title": "歷史提領紀錄",
+      "requestNo": "申請編號",
+      "date": "日期",
+      "amount": "金額",
+      "status": "狀態",
+      "empty": "目前還沒有提領紀錄。",
+      "loading": "載入中..."
+    },
+    "status": {
+      "reviewing": "審核中",
+      "paid": "已入帳",
+      "rejected": "已拒絕",
+      "cancelled": "已取消"
+    }
+  },
+  "paymentReturnPage": {
+    "loading": "載入中...",
+    "errorTitle": "發生錯誤",
+    "loadingTitle": "查詢付款狀態中...",
+    "backHome": "回到首頁",
+    "providers": {
+      "ecpay": "綠界"
+    },
+    "errors": {
+      "missingId": "網址缺少 payment id。",
+      "unknown": "未知錯誤"
+    },
+    "pending": {
+      "title": "等待付款確認",
+      "amount": "金額：NT$ {amount}",
+      "providerChecking": "{provider} 確認入帳中，請稍候..."
+    },
+    "paid": {
+      "title": "付款成功！",
+      "desc": "訂閱已啟用，可以開始享受會員權益。"
+    },
+    "failed": {
+      "title": "付款未完成",
+      "desc": "請再試一次，或聯絡客服協助。"
+    }
+  },
+  "creatorPage": {
+    "notFound": "找不到創作者",
+    "unlock": {
+      "title": "解鎖內容",
+      "followTitle": "追蹤創作者",
+      "followDesc": "免費追蹤，即可閱讀此內容",
+      "planPrice": "NT${price} / 月",
+      "perksMore": " 等 {n} 項"
+    },
+    "post": {
+      "unlockRead": "解鎖閱讀"
+    },
+    "actions": {
+      "message": "訊息",
+      "follow": "追蹤",
+      "subscribed": "已訂閱",
+      "subscribePrice": "訂閱 ${price}/月"
+    },
+    "stats": {
+      "posts": "貼文",
+      "likes": "按讚",
+      "tips": "打賞"
+    },
+    "tabs": {
+      "allPosts": "全部貼文",
+      "lockedContent": "鎖定內容"
+    }
+  },
+  "profilePage": {
+    "subtitle": "管理你的個人資料與帳戶偏好設定。",
+    "loading": "載入中...",
+    "saved": "✓ 設定已儲存",
+    "tabs": {
+      "general": "一般設定",
+      "creatorSettings": "創作者設定",
+      "creatorStudio": "創作者後台"
+    },
+    "authRequired": {
+      "title": "請先登入",
+      "desc": "登入後才能查看與編輯個人資料設定。",
+      "login": "前往登入"
+    },
+    "joinBanner": {
+      "title": "提升你的影響力",
+      "desc": "加入創作者網絡，開始把你的內容變現。",
+      "cta": "申請成為創作者"
+    },
+    "banner": {
+      "title": "想要分享您的創作嗎？",
+      "desc": "加入 AiQan 創作者計畫，開始建立您的專屬社群，並獲得收益。",
+      "toCreatorSettings": "前往創作者設定",
+      "applyNow": "立即申請"
+    },
+    "visual": {
+      "title": "視覺形象",
+      "avatar": {
+        "title": "大頭貼照",
+        "hint": "建議尺寸: 400x400px，最大 5MB",
+        "change": "變更圖片"
+      },
+      "banner": {
+        "title": "封面照片",
+        "upload": "點擊或拖曳上傳封面",
+        "hint": "建議尺寸: 1200x400px"
+      }
+    },
+    "basic": {
+      "title": "基本資料",
+      "displayName": "顯示名稱",
+      "nationality": "國籍",
+      "bio": "自我介紹",
+      "bioPlaceholder": "向大家介紹一下自己吧...",
+      "save": "儲存變更",
+      "saving": "儲存中..."
+    },
+    "delete": {
+      "title": "刪除帳戶",
+      "confirmTitle": "確認刪除帳號？",
+      "confirmDesc": "此操作無法復原。請確認已刪除所有頻道貼文。"
+    },
+    "nationalities": {
+      "none": "未設定",
+      "TW": "台灣",
+      "TH": "泰國",
+      "VN": "越南",
+      "ID": "印尼",
+      "PH": "菲律賓",
+      "MY": "馬來西亞",
+      "MM": "緬甸",
+      "KH": "柬埔寨",
+      "SG": "新加坡"
+    },
+    "creatorApply": {
+      "title": "申請成為創作者",
+      "lowFeeTitle": "超低手續費",
+      "lowFeeDesc": "現階段早鳥優惠，通過創作者申請後可享有更低手續費。",
+      "learnMore": "瞭解更多",
+      "category": "創作類型",
+      "categoryPlaceholder": "請選擇創作類型",
+      "categoryHint": "成人內容分類僅可用於發布成人內容，其他分類禁止發布成人內容。",
+      "socialPlaceholder": "目前經營的社群是？(請附上網址)",
+      "socialHint": "目前審核僅能使用 Twitter / IG / FB 粉絲團",
+      "referral": "推薦碼",
+      "referralHint": "(說明，請參考幫助中心第19條)",
+      "referralPlaceholder": "推薦碼（可不填）",
+      "tasksTitle": "任務（不是必須，但完成任務會提高審核通過機率）",
+      "tasks": {
+        "bioRequired": "設定自我介紹，需超過50字（必須）",
+        "avatarRequired": "上傳大頭貼（必須）"
+      },
+      "categories": {
+        "lifestyle": "生活風格",
+        "tech": "科技/3C",
+        "relationship": "戀愛/兩性",
+        "beauty": "美妝保養/時尚穿搭",
+        "parenting": "親子",
+        "pets": "寵物",
+        "illustration": "圖文插畫與漫畫",
+        "foodTravel": "美食/旅遊",
+        "fitness": "運動/健身",
+        "astrology": "星座/命理",
+        "photoModel": "正妹/寫真",
+        "adultMF": "成人內容(文章/照片/影片)(男女)",
+        "adultMM": "成人內容(文章/照片/影片)(男男)"
+      },
+      "submit": "送出",
+      "note1": "審核成功我們會透過 Email 通知您（通常 3 天內）",
+      "note2": "若未收到消息，表示未通過審核，不另行通知",
+      "note3": "若你認為應通過但未通過，請來信 support@fansone.co"
+    },
+    "creatorSettings": {
+      "planTitle": "頻道月費設定",
+      "planDesc": "設定粉絲每月訂閱專屬內容的金額。",
+      "custom": "自訂:",
+      "amountPlaceholder": "輸入金額",
+      "dmTitle": "開放私人訊息",
+      "dmDesc": "允許一般未訂閱使用者向您發送私人訊息。",
+      "bankTitle": "提款銀行帳號",
+      "bankDesc": "請填寫正確的銀行代碼與帳號，以確保收益順利撥款。",
+      "bankCode": "銀行代碼",
+      "bankCodePlaceholder": "例: 822",
+      "bankAccount": "帳號",
+      "bankAccountPlaceholder": "請輸入您的銀行帳號",
+      "bankNotice": "提款帳號審核約需 1-3 個工作天，審核通過後方可進行提領。",
+      "save": "儲存創作者設定",
+      "saving": "儲存中..."
+    },
+    "wallet": {
+      "title": "FO幸運幣管理",
+      "current": "目前持有",
+      "topup": "儲值 FO 幸運幣",
+      "records": "幸運幣明細",
+      "recordsHint": "（僅保留最近三個月）",
+      "empty": "這裡目前沒有任何資料"
+    }
+  },
+  "becomeCreator": {
+    "heroTitle": "加入創作者畫布",
+    "heroDesc": "您的藝術值得擁有最高級的舞台。申請成為 AiQan 創作者，擁有專屬受眾。",
+    "ctaTitle": "開始您的旅程",
+    "ctaDesc": "保留 80% 收益，建立永續的創作事業。",
+    "errors": {
+      "sendOtp": "發送失敗",
+      "verifyOtp": "驗證失敗",
+      "apply": "申請失敗"
+    },
+    "phone": {
+      "title": "手機驗證",
+      "desc": "請先完成手機驗證，再送出創作者申請。",
+      "send": "發送驗證碼",
+      "sending": "送出中..."
+    },
+    "otp": {
+      "title": "輸入驗證碼",
+      "sentTo": "已將 6 位數驗證碼發送到 {phone}",
+      "verify": "完成驗證",
+      "verifying": "驗證中...",
+      "back": "返回修改手機號碼"
+    },
+    "form": {
+      "displayName": "顯示名稱",
+      "required": "(必要)",
+      "displayNamePlaceholder": "您的創作者名稱",
+      "category": "創作領域",
+      "categoryPlaceholder": "選擇您的主要領域...",
+      "footprint": "數位足跡",
+      "footprintDesc": "此欄位為非必要，但提供後會增加審核通過的機率",
+      "website": "個人網站 (Personal Website)",
+      "instagram": "Instagram 帳號",
+      "social": "TikTok / Twitter 帳號",
+      "readiness": "檔案整備度",
+      "readinessAvatar": "大頭貼 (必要)",
+      "readinessBio": "自我介紹 (最少 50 字) (必要)",
+      "readinessCover": "封面照片 (非必要)",
+      "done": "已完成",
+      "complete": "請補齊",
+      "noAction": "無需處理",
+      "bio": "自我介紹",
+      "bioPlaceholder": "分享你的創作故事、風格與想傳遞的內容...",
+      "bioCount": "{n} / 500（至少 50 字）",
+      "country": "國家 / 地區",
+      "submit": "提交申請",
+      "submitting": "提交中...",
+      "agreementPrefix": "送出申請即表示您同意我們的",
+      "agreementAnd": "與",
+      "terms": "服務條款",
+      "guideline": "創作者規範"
+    },
+    "categories": {
+      "digitalArt": "數位藝術",
+      "photography": "攝影",
+      "music": "音樂",
+      "video": "影片",
+      "lifestyle": "生活風格",
+      "travelFood": "美食旅遊",
+      "education": "教育知識",
+      "other": "其他"
+    },
+    "countries": {
+      "TW": "台灣",
+      "VN": "越南",
+      "ID": "印尼",
+      "TH": "泰國",
+      "PH": "菲律賓"
+    },
+    "done": {
+      "title": "歡迎加入創作者！",
+      "desc": "正在將你帶到創作者頁面..."
+    },
+    "pending": {
+      "title": "申請已送出",
+      "desc": "你的創作者申請正在審核中，完成後會通知你。"
     }
   },
   "faq": {

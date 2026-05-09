@@ -9,10 +9,12 @@ import { timeAgo } from '@/lib/utils'
 import { useT, useLocale, LOCALES } from '@/lib/i18n'
 import type { Locale } from '@/lib/i18n'
 import { useViewerRole, type ViewerRole } from '@/lib/viewerRole'
+import { supabase, setLocalAccessToken } from '@/lib/supabase'
 
 // ─── Theme Toggle ────────────────────────────────────────────────────────────
 
 function ThemeToggle() {
+  const t = useT()
   const { resolvedTheme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
@@ -22,7 +24,7 @@ function ThemeToggle() {
     <button
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       className="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:opacity-80 transition-all duration-300"
-      aria-label={isDark ? '切換淺色模式' : '切換深色模式'}
+      aria-label={isDark ? t('header.theme.toLight') : t('header.theme.toDark')}
     >
       <span className="material-symbols-outlined text-[22px]">
         {isDark ? 'light_mode' : 'dark_mode'}
@@ -159,21 +161,22 @@ function NotifDropdown() {
 }
 
 function DevRoleSwitcher() {
+  const t = useT()
   const { role, setRole, showRoleSwitcher } = useViewerRole()
 
   if (!showRoleSwitcher) return null
 
   return (
     <label className="hidden lg:flex items-center gap-2 text-xs text-on-surface-variant">
-      <span>身份</span>
+      <span>{t('header.role.label')}</span>
       <select
         value={role}
         onChange={(e) => setRole(e.target.value as ViewerRole)}
         className="bg-surface-container-low rounded-md px-2 py-1 border-0 focus:outline-none focus:ring-1 focus:ring-primary/30 text-on-surface"
       >
-        <option value="guest">訪客</option>
-        <option value="member">登入者</option>
-        <option value="creator">創作者</option>
+        <option value="guest">{t('header.role.guest')}</option>
+        <option value="member">{t('header.role.member')}</option>
+        <option value="creator">{t('header.role.creator')}</option>
       </select>
     </label>
   )
@@ -184,6 +187,15 @@ function DevRoleSwitcher() {
 export default function Header() {
   const t = useT()
   const { canUseAuthFeatures } = useViewerRole()
+
+  async function handleLogout() {
+    // Clear both auth modes: Supabase session + backend app token.
+    if (supabase) {
+      await supabase.auth.signOut().catch(() => {})
+    }
+    setLocalAccessToken(null)
+    window.location.href = '/login'
+  }
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/80 backdrop-blur-[20px] shadow-nav h-20 transition-colors">
@@ -215,12 +227,20 @@ export default function Header() {
           <DevRoleSwitcher />
 
           {canUseAuthFeatures ? (
-            <Link
-              href="/profile"
-              className="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20 ml-1 flex-shrink-0 bg-surface-container-high flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity"
-            >
-              <span className="material-symbols-outlined text-on-surface-variant text-[20px]">person</span>
-            </Link>
+            <>
+              <Link
+                href="/profile"
+                className="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/20 ml-1 flex-shrink-0 bg-surface-container-high flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity"
+              >
+                <span className="material-symbols-outlined text-on-surface-variant text-[20px]">person</span>
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="hidden sm:inline-flex items-center justify-center h-10 px-3 rounded-full border border-outline-variant/30 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors"
+              >
+                {t('nav.logout')}
+              </button>
+            </>
           ) : (
             <Link
               href="/login"

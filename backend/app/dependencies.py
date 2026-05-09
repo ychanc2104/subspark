@@ -47,24 +47,37 @@ def _decode_bearer(authorization: Optional[str]) -> Optional[dict]:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Malformed Authorization header.")
     token = authorization.split(" ", 1)[1].strip()
 
-    if not settings.supabase_jwt_secret:
-        # Local dev without Supabase configured — treat as anonymous.
-        return None
+    if settings.supabase_jwt_secret:
+        try:
+            claims = jwt.decode(
+                token,
+                settings.supabase_jwt_secret,
+                algorithms=["HS256"],
+                # Supabase tokens use `aud="authenticated"` for signed-in users.
+                audience="authenticated",
+                options={"require": ["exp", "sub"]},
+            )
+            return {"token_type": "supabase", "claims": claims}
+        except jwt.PyJWTError:
+            pass
 
     try:
-        return jwt.decode(
+        claims = jwt.decode(
             token,
-            settings.supabase_jwt_secret,
+            settings.app_jwt_secret,
             algorithms=["HS256"],
-            # Supabase tokens use `aud="authenticated"` for signed-in users.
-            audience="authenticated",
+            audience="aiqan-app",
             options={"require": ["exp", "sub"]},
         )
-    except jwt.PyJWTError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Invalid token: {exc}",
-        ) from exc
+        if claims.get("typ") == "app":
+            return {"token_type": "app", "claims": claims}
+    except jwt.PyJWTError:
+        pass
+
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid token.",
+    )
 
 
 async def get_current_user(
@@ -80,38 +93,58 @@ async def get_current_user(
     2. No Authorization header → return the seeded dev user (local dev convenience).
     3. Authorization header present but invalid → 401.
     """
-    claims = _decode_bearer(authorization)
+    auth_payload = _decode_bearer(authorization)
 
-    if claims is not None:
-        supa_id = UUID(claims["sub"])
-        email = claims.get("email")
-        row = await conn.fetchrow(
-            "SELECT id, handle, nickname, nationality, avatar_url, banner_url, bio, "
-            "       is_creator, creator_id, phone_verified, email, phone "
-            "FROM user_profiles WHERE supabase_user_id = $1",
-            supa_id,
-        )
-        if row is None:
-            # First request with this Supabase user — auto-provision.
-            nickname = email.split("@")[0] if email else f"user-{str(supa_id)[:8]}"
-            handle = f"@{nickname}"
+    if auth_payload is not None:
+        claims = auth_payload["claims"]
+        if auth_payload["token_type"] == "supabase":
+            supa_id = UUID(claims["sub"])
+            email = claims.get("email")
+            row = await conn.fetchrow(
+                "SELECT id, handle, nickname, nationality, avatar_url, banner_url, bio, "
+                "       is_creator, creator_id, phone_verified, email, phone "
+                "FROM user_profiles WHERE supabase_user_id = $1",
+                supa_id,
+            )
+            if row is None:
+                # First request with this Supabase user — auto-provision.
+                nickname = email.split("@")[0] if email else f"user-{str(supa_id)[:8]}"
+                handle = f"@{nickname}"
+                row = await conn.fetchrow(
+                    """
+                    INSERT INTO user_profiles (
+                        supabase_user_id, email, handle, nickname, oauth_provider
+                    ) VALUES ($1, $2, $3, $4, $5)
+                    ON CONFLICT (handle) DO UPDATE
+                        SET supabase_user_id = EXCLUDED.supabase_user_id
+                    RETURNING id, handle, nickname, nationality, avatar_url, banner_url, bio,
+                              is_creator, creator_id, phone_verified, email, phone
+                    """,
+                    supa_id,
+                    email,
+                    handle,
+                    nickname,
+                    claims.get("app_metadata", {}).get("provider", "email"),
+                )
+            return row
+
+        if auth_payload["token_type"] == "app":
+            user_uuid = UUID(claims["sub"])
             row = await conn.fetchrow(
                 """
-                INSERT INTO user_profiles (
-                    supabase_user_id, email, handle, nickname, oauth_provider
-                ) VALUES ($1, $2, $3, $4, $5)
-                ON CONFLICT (handle) DO UPDATE
-                    SET supabase_user_id = EXCLUDED.supabase_user_id
-                RETURNING id, handle, nickname, nationality, avatar_url, banner_url, bio,
-                          is_creator, creator_id, phone_verified, email, phone
+                SELECT id, handle, nickname, nationality, avatar_url, banner_url, bio,
+                       is_creator, creator_id, phone_verified, email, phone
+                FROM user_profiles
+                WHERE id = $1
                 """,
-                supa_id,
-                email,
-                handle,
-                nickname,
-                claims.get("app_metadata", {}).get("provider", "email"),
+                user_uuid,
             )
-        return row
+            if row is None:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="User not found for app token.",
+                )
+            return row
 
     # Fallback: dev user (no auth configured or no header sent)
     try:
